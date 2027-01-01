@@ -1,0 +1,66 @@
+command: git clone -q -c core.autocrlf=true /home/dipen/toolaah-wt/470-cr-219-windows-lf /tmp/cr219-crlf && cd /tmp/cr219-crlf && git log --oneline -1 && git config core.autocrlf && git ls-files --eol crates/toolaah-alloc/src/pg/commit.rs contracts/sql/lock_order.txt README.md && git check-attr text eol -- crates/toolaah-alloc/src/pg/commit.rs && CARGO_TARGET_DIR=/tmp/cr219-crlf-target cargo test --locked -p toolaah-alloc --test commit_lock_lint
+exit_code: 0
+timestamp: 2027-01-01T20:06:15Z
+os: linux (Linux 6.6.87.2-microsoft-standard-WSL2, WSL2 Ubuntu)
+---
+8fd5f14c CR-219: pending_delivery_route request() reports write and read errors; 413 test checks the problem body
+true
+i/lf    w/crlf  attr/                 	README.md
+i/lf    w/lf    attr/text eol=lf      	contracts/sql/lock_order.txt
+i/lf    w/lf    attr/text eol=lf      	crates/toolaah-alloc/src/pg/commit.rs
+crates/toolaah-alloc/src/pg/commit.rs: text: set
+crates/toolaah-alloc/src/pg/commit.rs: eol: lf
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling predicates-core v1.0.10
+   Compiling parking_lot_core v0.9.12
+   Compiling smallvec v1.16.6
+   Compiling mockall_derive v0.15.0
+   Compiling termtree v0.5.1
+   Compiling scopeguard v1.2.0
+   Compiling anstyle v1.0.14
+   Compiling mockall v0.15.0
+   Compiling futures-core v0.3.34
+   Compiling fragile v2.1.0
+   Compiling predicates v3.1.4
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling predicates-tree v1.0.13
+   Compiling downcast v0.11.0
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.8
+   Compiling parking_lot v0.12.5
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling toolaah-clock v0.1.0 (/tmp/cr219-crlf/contracts/clock)
+   Compiling bytes v1.12.2
+   Compiling toolaah-types v0.1.0 (/tmp/cr219-crlf/contracts/types)
+   Compiling toolaah-alloc v0.1.0 (/tmp/cr219-crlf/crates/toolaah-alloc)
+   Compiling pin-project-lite v0.2.18
+   Compiling async-trait v0.1.92
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.54.1
+   Compiling toolaah-ports v0.1.0 (/tmp/cr219-crlf/contracts/ports)
+    Finished `test` profile [unoptimized] target(s) in 17.67s
+     Running tests/commit_lock_lint/main.rs (/tmp/cr219-crlf-target/debug/build/toolaah-alloc/9618209cc4eb2356/out/commit_lock_lint-9618209cc4eb2356)
+
+running 9 tests
+test static_lint::commit_lock_lint_classifier ... ok
+test static_lint::commit_lock_lint_check_lock_order_rule ... ok
+test static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade ... ok
+test static_lint::commit_lock_lint_fail_c_unknown_table ... ok
+test static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert ... ok
+test static_lint::commit_lock_lint_fail_d_no_trade_sort ... ok
+test static_lint::commit_lock_lint_lock_order_is_read_from_the_file ... ok
+test static_lint::commit_lock_lint_fail_e_no_bar_sort ... ok
+test static_lint::commit_lock_lint_save_passes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

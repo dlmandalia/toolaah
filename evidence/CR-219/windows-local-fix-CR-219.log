@@ -1,0 +1,25 @@
+command: pending_delivery_route (x30, --skip pg::) and toolaah-api lib 'edge' test binaries from 'cargo test --locked -p toolaah-core-bin --test pending_delivery_route -p toolaah-api --lib --target x86_64-pc-windows-gnu --no-run' at 98dea4c8 (with the edge fix), run on the Windows host from C:\toolaah-wt\470-cr-219-wintmp
+exit_code: 0
+timestamp: 2027-01-01T20:05:55Z
+os: windows (Microsoft Windows [Version 10.0.26300.10253], x86_64-pc-windows-gnu test binaries on the Winsock stack)
+---
+## pending_delivery_route-51390cab5768aa3f.exe --skip pg::  (x30)
+passed 30/30; last run:
+
+running 2 tests
+test pending_delivery_route_body_cap_is_413 ... ok
+test pending_delivery_route_unset_slot_is_3004 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+## toolaah_api-74c219a8c73295cd.exe edge
+
+running 6 tests
+test edge::source::tests::source_trust_gated_key_decodes_the_path ... ok
+test edge::source::tests::source_trust_percent_decode_keeps_malformed_escapes ... ok
+test edge::tests::body_cap_declared_oversized_is_413_after_draining_the_body ... ok
+test edge::tests::body_cap_streamed_oversized_is_413_after_draining_the_body ... ok
+test edge::tests::body_cap_drain_stops_at_drain_limit ... ok
+test edge::tests::body_cap_under_cap_body_reaches_the_handler_intact ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s

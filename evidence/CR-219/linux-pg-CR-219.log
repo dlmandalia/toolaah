@@ -1,0 +1,15 @@
+command: TOOLAAH_TEST_DB_URL=postgres://postgres:***@127.0.0.1:32790/cr219 cargo test --locked -p toolaah-core-bin --features postgres --test pending_delivery_route -- --test-threads=1   (fresh throwaway docker postgres:16 cr219-pg16-builder on a runtime loopback port; clean clone at 98dea4c8)
+exit_code: 0
+timestamp: 2027-01-01T19:57:36Z
+os: linux (Linux 6.6.87.2-microsoft-standard-WSL2, WSL2 Ubuntu)
+---
+    Finished `test` profile [unoptimized] target(s) in 0.21s
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/1016/debug/build/toolaah-core-bin/12c4a82c8791294b/out/pending_delivery_route-12c4a82c8791294b)
+
+running 4 tests
+test pending_delivery_route_body_cap_is_413 ... ok
+test pending_delivery_route_unset_slot_is_3004 ... ok
+test pg::pending_delivery_route_real_pg_2026 ... ok
+test pg::pending_delivery_route_real_pg_report ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s

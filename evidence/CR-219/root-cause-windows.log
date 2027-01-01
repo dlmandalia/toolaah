@@ -1,0 +1,30 @@
+command: pending_delivery_route-51390cab5768aa3f.exe --skip pg::   (cargo test --locked -p toolaah-core-bin --test pending_delivery_route --target x86_64-pc-windows-gnu --no-run, built at 8fd5f14c before the edge fix, run on the Windows host from C:\toolaah-wt\470-cr-219-wintmp)
+exit_code: 101
+timestamp: 2027-01-01T19:44:14Z
+os: windows (Microsoft Windows [Version 10.0.26300.10253], x86_64-pc-windows-gnu test binary on the Winsock stack)
+---
+
+running 2 tests
+test pending_delivery_route_body_cap_is_413 ... FAILED
+test pending_delivery_route_unset_slot_is_3004 ... ok
+
+failures:
+
+---- pending_delivery_route_body_cap_is_413 stdout ----
+toolaah-core-bin: Units unset: no units snapshot
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+toolaah-core-bin: outbox: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: reallot: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: holding: no PgDb handle (MockDb connector); no Postgres HoldingStore to run
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: scheduler: digest: no source yet
+
+thread 'pending_delivery_route_body_cap_is_413' (30708) panicked at crates/toolaah-core-bin/tests/pending_delivery_route.rs:48:13:
+no status line from /v1/reports/pending-delivery: body write Ok(()), response read Err(Os { code: 10053, kind: ConnectionAborted, message: "An established connection was aborted by the software in your host machine." }), 0 bytes read: ""
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pending_delivery_route_body_cap_is_413
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s

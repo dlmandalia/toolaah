@@ -1,0 +1,29 @@
+command: toolaah_core_bin-b0725738c57d78e9.exe healthcheck   (toolaah-core-bin lib tests from 'cargo test --locked -p toolaah-core-bin --lib --target x86_64-pc-windows-gnu --no-run' at 98dea4c8, run on the Windows host; src/healthcheck.rs is CR-214 code outside this job's owned paths)
+exit_code: 101
+timestamp: 2027-01-01T20:05:56Z
+os: windows (Microsoft Windows [Version 10.0.26300.10253], x86_64-pc-windows-gnu test binary on the Winsock stack)
+---
+
+running 6 tests
+test healthcheck::tests::healthcheck_targets_core_readyz_on_loopback_8080 ... ok
+test healthcheck::tests::healthcheck_200_is_ok ... ok
+test healthcheck::tests::healthcheck_503_fails ... ok
+test healthcheck::tests::healthcheck_garbage_fails ... ok
+test healthcheck::tests::healthcheck_timeout_fails ... ok
+test healthcheck::tests::healthcheck_refused_fails ... FAILED
+
+failures:
+
+---- healthcheck::tests::healthcheck_refused_fails stdout ----
+
+thread 'healthcheck::tests::healthcheck_refused_fails' (20340) panicked at /tmp/cr219-crlf/crates/toolaah-core-bin/src/healthcheck.rs:146:9:
+assertion `left == right` failed
+  left: Err("timed out")
+ right: Err("connection refused")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    healthcheck::tests::healthcheck_refused_fails
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 56 filtered out; finished in 1.01s
