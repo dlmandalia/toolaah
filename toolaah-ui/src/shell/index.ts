@@ -8,4 +8,4 @@ export {
   type DestinationId,
 } from "./destinations";
 export { shellErrorMessage, type ShellError } from "./errors";
-export { Shell, type ScreenMap, type ShellProps } from "./Shell";
+export { Shell, type ScreenMap, type ScreenProps, type ShellProps } from "./Shell";
