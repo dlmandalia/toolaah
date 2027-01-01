@@ -92,7 +92,7 @@ async fn pending_delivery_route_body_cap_is_413() {
     let big = vec![b' '; 512 * 1024 + 1];
     let (status, ct, body) = request(app.addr, PATH, &[], &big).await;
     assert_eq!(status, 413, "{body}");
-    assert_eq!(ct, "application/problem+json");
+    assert_eq!(ct, "application/problem+json", "content-type of the 413");
     let v: Value = serde_json::from_str(&body).unwrap();
     assert_eq!(v["code_num"], 1004);
     app.stop();
