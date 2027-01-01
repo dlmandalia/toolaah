@@ -23,7 +23,7 @@ To check the gate against itself (prototype vs the same files): keep each screen
 Exit 0 = PASS, 1 = FAIL, 2 = setup error. CI uploads `fidelity-out/` (report + diff PNGs) and fails the PR on a non-zero exit.
 
 ## Fail and continue
-If anything inside a case throws (navigation, an action, the screenshot or axe), that case is recorded as `**FAIL**` with the error in the pixel-diff note (`n/a (error: <side> <action> <selector>: <message>)`), the line is printed to the console, and the run goes on to the next case. The report lists every case. Any failure makes the exit code 1; 2 is kept for setup errors only (unreadable or invalid config, a missing fixture file, browser launch). Timeouts are Playwright's defaults, so a missing selector costs 30 s before the case fails.
+If anything inside a case throws (navigation, an action, the screenshot or axe), that case is recorded as `**FAIL**` in the same row shape as a compared case, with the error in the pixel-diff note: `100.000% (error: <side> <action> <selector>: <message>) | 0 | 0 | **FAIL**` (100% = not compared; the token and axe counts are 0 because nothing was measured), the line is printed to the console, and the run goes on to the next case. The report lists every case. Any failure makes the exit code 1; 2 is kept for setup errors only (unreadable or invalid config, a missing fixture file, browser launch). Timeouts are Playwright's defaults, so a missing selector costs 30 s before the case fails.
 
 ## Per-side actions (CR-220)
 The same `actions` run on the prototype and the app, unless a side has its own list:

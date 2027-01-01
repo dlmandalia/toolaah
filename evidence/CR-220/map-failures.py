@@ -18,7 +18,7 @@ for l in rows:
     issue = '#1020' if key in I1020 else '#1021' if key in I1021 else None
     if issue is None: unmapped.append(cells[0]); continue
     per[issue] += 1
-    why = cells[1] if cells[1].startswith('n/a') else f'{cells[1]}, {cells[2]} token mismatches, {cells[3]} axe fails'
+    why = f'action error: {cells[1]}' if '(error: ' in cells[1] else f'{cells[1]}, {cells[2]} token mismatches, {cells[3]} axe fails'
     fails.append(f'| {cells[0]} | {issue} | `{screen}` / `{state}` | {why} |')
 passes = sum(1 for l in rows if l.rstrip().endswith('| PASS |'))
 ov = [l for l in rows if l.startswith('| page-overview__')]

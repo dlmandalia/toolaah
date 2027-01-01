@@ -60,7 +60,7 @@ test('a missing selector fails that case, later cases still run, exit code 1', (
   assert.equal(r.status, 1, r.stderr + r.stdout);
   assert.equal(r.rows.length, 3, r.report);
   assert.match(r.rows[0], /^\| first__small__default \|.*\| PASS \|$/);
-  assert.match(r.rows[1], /^\| broken__small__default \| n\/a \(error: app hover #missing: .*Timeout.*\) \| n\/a \| n\/a \| \*\*FAIL\*\* \|$/);
+  assert.match(r.rows[1], /^\| broken__small__default \| 100\.000% \(error: app hover #missing: .*Timeout.*\) \| 0 \| 0 \| \*\*FAIL\*\* \|$/);
   assert.match(r.rows[2], /^\| last__small__default \|.*\| PASS \|$/);
   assert.match(r.report, /^# UI fidelity gate: FAIL$/m);
   assert.match(r.stdout, /FAIL: 2\/3 cases pass/);

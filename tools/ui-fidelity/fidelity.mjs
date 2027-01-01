@@ -114,7 +114,8 @@ try {
       } catch (e) {
         const msg = String(e && e.message || e).split('\n')[0].replace(/\|/g, '\\|');
         console.log(`${id}: FAIL (${msg})`);
-        fails.push(id); rows.push(`| ${id} | n/a (error: ${msg}) | n/a | n/a | **FAIL** |`);
+        // Same row shape as a compared case: ratio 1 (not compared), the error as the note, nothing counted.
+        fails.push(id); rows.push(`| ${id} | ${(100).toFixed(3)}% (error: ${msg}) | 0 | 0 | **FAIL** |`);
       } finally { await page.close().catch(() => {}); }
     }
     await ctx.close();
