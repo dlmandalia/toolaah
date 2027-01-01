@@ -1,0 +1,32 @@
+$ git log --oneline -1
+9bc4cdab CR-215: pg_restart test restarts only the primary and checks recovery; pool.rs reconnect doc
+$ grep toolaah-core ops/pc-deploy/pin/images.lock
+toolaah-core toolaah-core@sha256:9f7227b19c91dc85d84c631cef02e761479d3722d95d321808578074e27e2bee
+$ cargo test -p toolaah-e2e --lib recovery_cr215 -- --include-ignored --test-threads 1
+    Finished `test` profile [unoptimized] target(s) in 0.15s
+     Running unittests lib.rs (/home/dipen/.cargo-target/1010-e2e/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 1 test
+test recovery_cr215::d01_core_recovers_after_postgres_only_restart ... FAILED
+
+failures:
+
+---- recovery_cr215::d01_core_recovers_after_postgres_only_restart stdout ----
+
+thread 'recovery_cr215::d01_core_recovers_after_postgres_only_restart' (2013494) panicked at /tmp/cr215-e2e/tests/e2e/cr_214_pc_boot/stack.rs:300:17:
+timed out after 300s waiting for recovered after Postgres restart
+toolaah-core Up 5 minutes (unhealthy)
+toolaah-wa-bridge Up 5 minutes (healthy)
+toolaah-secrets-init Exited (0) 5 minutes ago
+toolaah-postgres Up 5 minutes (healthy)
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    recovery_cr215::d01_core_recovers_after_postgres_only_restart
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 485 filtered out; finished in 444.73s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+exit=101
