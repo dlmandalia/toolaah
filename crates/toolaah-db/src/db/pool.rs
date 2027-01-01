@@ -5,6 +5,13 @@
 //! `begin_with` runs the cached quorum pre-check and `Db::quorum_probe` probes `standby_name`; with
 //! 0 (`single_node` or `async`, chosen only by that config value) neither one queries
 //! `pg_stat_replication` and both pass.
+//!
+//! Reconnect (CR-215): the pools open connections lazily and keep sqlx's default
+//! test-before-acquire, so after a Postgres restart an idle connection that Postgres closed fails
+//! its ping at acquire and is replaced by a new one; writes, reads and the outbox serve again with
+//! no core restart (`crates/toolaah-core-bin/tests/pg_restart.rs`). While Postgres is down an
+//! acquire fails within the class acquire timeout (`BUSY`), and a broken transaction rolls back on
+//! drop. The `toolaah_mon` connection is not a pool: `MonConn` in `mon.rs` reopens it with backoff.
 
 use std::future::Future;
 use std::pin::Pin;
