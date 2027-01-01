@@ -6,3 +6,11 @@
 2026-12-31T12:45:13.6795741Z test cr_206e_switch_back::tests_static::s06_diff_scope ... ok
 2026-12-31T12:45:47.2498854Z    Compiling allocator-api2 v0.2.22
 
+
+
+### PR-head-run-53084541040-job-164381765950-(c3786266)
+2027-01-01T03:50:13.1526083Z   Downloaded allocator-api2 v0.2.22
+2027-01-01T03:50:25.5925369Z     Checking allocator-api2 v0.2.22
+2027-01-01T03:52:18.1606157Z    Compiling allocator-api2 v0.2.22
+2027-01-01T03:59:05.3857122Z test cr_206e_switch_back::tests_static::s06_diff_scope ... ok
+2027-01-01T03:59:28.1270739Z    Compiling allocator-api2 v0.2.22

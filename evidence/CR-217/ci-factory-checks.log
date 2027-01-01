@@ -21,3 +21,13 @@
 2026-12-31T19:59:08.1327278Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
 2026-12-31T19:59:08.1333848Z test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
 2026-12-31T19:59:08.2662216Z ##[error]Process completed with exit code 101.
+
+
+### PR-run-53084541033-job-164381766000-(c3786266,-PG16-service-and-env-removed,-AC-9-moved-to-#1014)
+2027-01-01T03:50:08.9668808Z   Downloaded allocator-api2 v0.2.22
+2027-01-01T03:50:18.9979008Z     Checking allocator-api2 v0.2.22
+2027-01-01T03:51:09.2068065Z    Compiling allocator-api2 v0.2.22
+2027-01-01T03:57:38.7191883Z test cr_206e_switch_back::tests_static::s06_diff_scope ... ok
+2027-01-01T03:58:01.7084887Z    Compiling allocator-api2 v0.2.22
+2027-01-01T03:58:28.9205265Z pg-tests: TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty
+2027-01-01T03:58:28.9441635Z ##[error]Process completed with exit code 1.

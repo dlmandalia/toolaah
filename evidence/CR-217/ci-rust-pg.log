@@ -9,3 +9,14 @@
 2026-12-31T12:36:02.5970965Z test bench::t6_release ... ignored, needs PostgreSQL 16: set TOOLAAH_TEST_PG_URL and run with --include-ignored
 2026-12-31T12:36:04.1882718Z test lapse::pg_expire_leases_limit_and_skip_locked ... ok
 
+
+
+### PR-head-run-53084541040-job-164381765882-(c3786266)
+2027-01-01T03:50:32.2762734Z   Downloaded allocator-api2 v0.2.22
+2027-01-01T03:50:37.2472772Z     Checking allocator-api2 v0.2.22
+2027-01-01T03:50:58.9222556Z    Compiling allocator-api2 v0.2.22
+2027-01-01T03:51:30.4332807Z    Compiling allocator-api2 v0.2.22
+2027-01-01T03:51:55.6516335Z test bench::gate_close_20 ... ignored, needs PostgreSQL 16: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2027-01-01T03:51:55.6517506Z test bench::t5_t6 ... ignored, needs PostgreSQL 16: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2027-01-01T03:51:55.6518742Z test bench::t6_release ... ignored, needs PostgreSQL 16: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2027-01-01T03:51:58.1042390Z test lapse::pg_expire_leases_limit_and_skip_locked ... ok

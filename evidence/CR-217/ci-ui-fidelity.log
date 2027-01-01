@@ -23,3 +23,18 @@
 2026-12-31T19:51:15.1426022Z   log: [ "  - waiting for locator('#loginForm button.primary').first()" ],
 2026-12-31T19:51:15.1426379Z   name: 'TimeoutError'
 2026-12-31T19:51:15.1544069Z ##[error]Process completed with exit code 1.
+
+
+### PR-head-run-53084541038-job-164381765727-(c3786266)
+2027-01-01T03:49:58.7924082Z ##[command]/usr/bin/docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+2027-01-01T03:50:21.7902329Z Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.65.1-noble
+2027-01-01T03:50:21.8070858Z mcr.microsoft.com/playwright:v1.65.1-noble
+2027-01-01T03:50:21.8180417Z ##[command]/usr/bin/docker create --name 10c8c4c359ee4ae7b5c01241f134a80a_mcrmicrosoftcomplaywrightv1651noble_d71743 --label dad347 --workdir /__w/toolaah/toolaah --network github_network_d93f4e9261eb411089624c3ee3d3b7c6 --user 1001 --ipc=host -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/cached/2.338.2/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" mcr.microsoft.com/playwright:v1.65.1-noble "-f" "/dev/null"
+2027-01-01T03:50:35.2147412Z [36;1m  if curl -fs http://localhost:5173 >/dev/null; then echo "app up after ${i}s"; exit 0; fi[0m
+2027-01-01T03:50:35.2148780Z [36;1mecho "app did not open port 5173 within 120 s"; cat ../app.log; exit 1[0m
+2027-01-01T03:50:40.7525795Z app up after 2s
+2027-01-01T03:51:14.7696768Z locator.hover: Timeout 30000ms exceeded.
+2027-01-01T03:51:14.7697602Z   - waiting for locator('#loginForm button.primary').first()
+2027-01-01T03:51:14.7699465Z   log: [ "  - waiting for locator('#loginForm button.primary').first()" ],
+2027-01-01T03:51:14.7699928Z   name: 'TimeoutError'
+2027-01-01T03:51:14.7813726Z ##[error]Process completed with exit code 1.

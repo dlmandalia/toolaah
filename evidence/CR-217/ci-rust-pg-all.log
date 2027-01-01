@@ -87,3 +87,63 @@
 2026-12-31T13:09:06.7755798Z failed crates: toolaah-read toolaah-core-bin toolaah-trade
 2026-12-31T13:09:06.7809709Z ##[error]Process completed with exit code 1.
 
+
+
+### PR-head-run-53084541040-job-164381765748-(c3786266)
+2027-01-01T03:50:26.0700511Z ##[group]Run psql -h 127.0.0.1 -p 5432 -U postgres -c "ALTER SYSTEM SET track_commit_timestamp = on"
+2027-01-01T03:50:26.0701300Z [36;1mpsql -h 127.0.0.1 -p 5432 -U postgres -c "ALTER SYSTEM SET track_commit_timestamp = on"[0m
+2027-01-01T03:50:26.0706095Z [36;1msetting="$(psql -h 127.0.0.1 -p 5432 -U postgres -tAc "SHOW track_commit_timestamp")"[0m
+2027-01-01T03:50:26.0706998Z [36;1mecho "track_commit_timestamp=$setting"[0m
+2027-01-01T03:50:26.0707821Z [36;1m  echo "track_commit_timestamp is '$setting', expected 'on'" >&2[0m
+2027-01-01T03:50:27.5004403Z track_commit_timestamp=on
+2027-01-01T03:50:28.6385130Z [36;1m  echo "failed crates: ${failed[*]}" >&2[0m
+2027-01-01T03:50:29.5382227Z   Downloaded allocator-api2 v0.2.22
+2027-01-01T03:50:33.7903183Z    Compiling allocator-api2 v0.2.22
+2027-01-01T04:02:28.0240347Z test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+2027-01-01T04:02:28.0243130Z thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (60828) panicked at crates/toolaah-read/tests/pending_delivery_g7/locks.rs:39:9:
+2027-01-01T04:02:28.0266748Z test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.77s
+2027-01-01T04:08:40.6823523Z test settings_load_latest_and_set_adds_a_version_row ... FAILED
+2027-01-01T04:08:40.9941232Z test outbox_enqueues_a_row_in_a_pg_tx ... FAILED
+2027-01-01T04:08:40.9985974Z thread 'settings_load_latest_and_set_adds_a_version_row' (69839) panicked at crates/toolaah-core-bin/tests/app_deps.rs:113:10:
+2027-01-01T04:08:41.0045769Z thread 'outbox_enqueues_a_row_in_a_pg_tx' (69838) panicked at crates/toolaah-core-bin/tests/app_deps.rs:164:32:
+2027-01-01T04:08:41.0102371Z test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+2027-01-01T04:10:25.9610545Z test cut::pg_cut_store_missing_trade_is_not_found ... FAILED
+2027-01-01T04:10:25.9688672Z test cut::pg_cut_store_no_allocations_lowers_qty ... FAILED
+2027-01-01T04:10:25.9883347Z test cut::pg_cut_store_below_delivered_is_released_locked ... FAILED
+2027-01-01T04:10:25.9954055Z test cut::pg_cut_store_partial_reversal_newest_first ... FAILED
+2027-01-01T04:10:26.1330464Z test cut::pg_cut_store_stale_version_is_version_stale ... FAILED
+2027-01-01T04:10:26.1646336Z test in_tx::pg_create_in_tx_commit_writes_trade_event_probe ... FAILED
+2027-01-01T04:10:26.1825279Z test in_tx::pg_create_in_tx_qty_packages_none_is_null ... FAILED
+2027-01-01T04:10:26.1866506Z test in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable ... FAILED
+2027-01-01T04:10:26.4073694Z test in_tx::pg_create_in_tx_qty_packages_some_is_stored ... FAILED
+2027-01-01T04:10:26.4436277Z test in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing ... FAILED
+2027-01-01T04:10:26.4972878Z test in_tx::pg_create_in_tx_same_row_as_rest ... FAILED
+2027-01-01T04:10:28.2355892Z thread 'cut::pg_cut_store_missing_trade_is_not_found' (74449) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2027-01-01T04:10:28.2368501Z thread 'cut::pg_cut_store_no_allocations_lowers_qty' (74450) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2027-01-01T04:10:28.2380161Z thread 'cut::pg_cut_store_below_delivered_is_released_locked' (74448) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2027-01-01T04:10:28.2391035Z thread 'cut::pg_cut_store_partial_reversal_newest_first' (74451) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2027-01-01T04:10:28.2408816Z thread 'cut::pg_cut_store_stale_version_is_version_stale' (74489) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2027-01-01T04:10:28.2415847Z thread 'in_tx::pg_create_in_tx_commit_writes_trade_event_probe' (74493) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:123:32:
+2027-01-01T04:10:28.2454913Z thread 'in_tx::pg_create_in_tx_qty_packages_none_is_null' (74501) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+2027-01-01T04:10:28.2483090Z thread 'in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable' (74498) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:169:32:
+2027-01-01T04:10:28.2512601Z thread 'in_tx::pg_create_in_tx_qty_packages_some_is_stored' (74506) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+2027-01-01T04:10:28.2545190Z thread 'in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing' (74513) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:97:32:
+2027-01-01T04:10:28.2581924Z thread 'in_tx::pg_create_in_tx_same_row_as_rest' (74518) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:241:36:
+2027-01-01T04:10:28.2728582Z test result: FAILED. 22 passed; 11 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.00s
+2027-01-01T04:10:48.7311398Z    Compiling allocator-api2 v0.2.22
+2027-01-01T04:11:18.0899820Z test bench::t6_release ... FAILED
+2027-01-01T04:11:18.7743082Z test bench::t5_t6 ... FAILED
+2027-01-01T04:11:20.7803561Z test bench::gate_close_20 ... ok
+2027-01-01T04:11:38.9340747Z ---- bench::t6_release stdout ----
+2027-01-01T04:11:38.9363859Z thread 'tokio-rt-worker' (77250) panicked at crates/toolaah-outbox/tests/m21_handoff_bench/bench.rs:117:9:
+2027-01-01T04:11:38.9380664Z ---- bench::t5_t6 stdout ----
+2027-01-01T04:11:38.9430168Z thread 'tokio-rt-worker' (77246) panicked at crates/toolaah-outbox/tests/m21_handoff_bench/bench.rs:117:9:
+2027-01-01T04:11:38.9452725Z     bench::t5_t6
+2027-01-01T04:11:38.9462031Z     bench::t6_release
+2027-01-01T04:11:38.9469079Z test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.39s
+2027-01-01T04:12:06.1696558Z failed crates: toolaah-read toolaah-core-bin toolaah-trade toolaah-outbox
+2027-01-01T04:12:06.2220079Z ##[error]Process completed with exit code 1.
+2027-01-01T04:11:38.9353771Z CR194-RESULT {"name":"t6_release","n":200,"p50_ms":8.09,"p95_ms":29.77,"p99_ms":150.26,"max_ms":170.19,"failures":0,"cap_ms":55,"pass":false,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"}
+2027-01-01T04:11:38.9371303Z t6_release: p99 150.26 ms over the 55 ms cap
+2027-01-01T04:11:38.9414267Z CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":7.65,"p95_ms":21.10,"p99_ms":110.50,"max_ms":120.69,"failures":0,"cap_ms":50,"pass":false,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+2027-01-01T04:11:38.9441490Z t5_t6: p99 110.50 ms over the 50 ms cap
