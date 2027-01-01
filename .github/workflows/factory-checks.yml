@@ -8,25 +8,6 @@ jobs:
     name: factory-checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # CR-217 / ADR-052: factory/checks.sh runs the CR-079 pg-tests stage, so this job gets the
-    # same PostgreSQL 16 service and PG env as rust-pg-all in ci.yml.
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      TOOLAAH_TEST_PG_URL: postgres://postgres@127.0.0.1:5432/postgres
-      TOOLAAH_TEST_DB_URL: postgres://postgres@127.0.0.1:5432/postgres
-      TOOLAAH_REQUIRE_PG: "1"
     steps:
       - uses: actions/checkout@v4
         with:
