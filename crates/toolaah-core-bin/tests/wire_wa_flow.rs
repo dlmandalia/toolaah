@@ -2,7 +2,7 @@
 //! CR-158 (D-638): the wired `WaFlow` (`InboundFlow` over `wire/apply_deal.rs`) mounts `/v1/wa/*`.
 //!
 //! Each case runs on a `full_db` schema (silver seeded as the one peti commodity) with `Deps` on the
-//! real `PgDb`, the real M21 queue and the real `PgLedger` on that schema, and `MapSettings` holding
+//! real `PgDb` (single_node, `standbys_needed = 0`, on a standalone PG16), the real M21 queue and the real `PgLedger` on that schema, and `MapSettings` holding
 //! both FR-60 group jids. `wire::wa::wire` and `wire::wa_flow::wire` run on those `Deps`, the api's
 //! `Read` / `Settings` mocks are added, and `app::router_with_bridge_token` serves the state with a
 //! temp bridge token file. One party and its `party_alias` row ("Usha Jwels") are seeded by SQL.
@@ -139,7 +139,9 @@ impl Harness {
     ) -> Option<Harness> {
         let db = full_db(name).await?;
         let clock = clock();
-        let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
+        let mut cfg = DbConfig::new(scoped_url(&db.schema));
+        cfg.standbys_needed = 0;
+        let pg = Arc::new(PgDb::new(cfg, clock.clone()).unwrap());
         let mut settings = HashMap::from([
             ("fr60_bullion_jid", "\"120363000000000001@g.us\""),
             ("fr60_delivery_jid", "\"120363000000000002@g.us\""),

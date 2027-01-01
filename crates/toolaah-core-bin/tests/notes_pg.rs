@@ -13,8 +13,9 @@
 //!   entity, party, issuer, the priced trade with two unreleased allocations (receipt, bars) and the
 //!   answer's `msg_claim`. Test doubles, each only where main has no impl: the `Read` port (marked
 //!   mock), and in `Deps` the M04 settings (`MapSettings`; no Postgres `SettingRows`), the M21
-//!   outbox mock and the M02 ledger double (no Postgres `Ledger`). Without `TOOLAAH_TEST_DB_URL`
-//!   the flow prints `SKIP db`.
+//!   outbox mock and the M02 ledger double (no Postgres `Ledger`). The `PgDb` runs single_node
+//!   (`standbys_needed = 0`) on a standalone PG16. Without `TOOLAAH_TEST_DB_URL` the flow prints
+//!   `SKIP db`.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -271,7 +272,9 @@ async fn notes_pg_qty_cut_confirm_settlement_and_note_through_the_router() {
     }
     let seq0 = scalar(&mut c, "SELECT last_seq FROM ledger_head WHERE id = $1", 1).await;
 
-    let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock()).unwrap());
+    let mut cfg = DbConfig::new(scoped_url(&db.schema));
+    cfg.standbys_needed = 0;
+    let pg = Arc::new(PgDb::new(cfg, clock()).unwrap());
     let issuer_text: &'static str = Box::leak(issuer.to_string().into_boxed_str());
     let state = wired(
         pg.clone(),

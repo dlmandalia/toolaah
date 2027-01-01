@@ -7,9 +7,9 @@
 //! commits until the test moves the clock. The wired cases build the state as `wire_wa_flow.rs`
 //! does (`wire::wa` and `wire::wa_flow` on the real `PgDb`, the M06 snapshot loaded by `PgUnits`)
 //! and send every request through `app::router_with_bridge_token`, so the media route is reached
-//! exactly as it is mounted; their claim closes go through `Db::tx`, which needs a Postgres with a
-//! sync standby (quorum), as `wire_wa_flow.rs` does (evidence/CR-177/README.md). The M28 readers run
-//! on the gowa-stub's shipped media fixtures.
+//! exactly as it is mounted; their claim closes go through `Db::tx` on a single_node `PgDb`
+//! (`standbys_needed = 0`) on a standalone PG16, as `wire_wa_flow.rs` does. The M28 readers run on
+//! the gowa-stub's shipped media fixtures.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -189,7 +189,9 @@ async fn cr177_media_route_checks_as_mounted() {
 
 /// A state with a real `PgDb` on `db`'s schema and the `FakeClock`; no wiring.
 fn pg_state(db: &TestDb, clock: Arc<FakeClock>) -> (AppState, Arc<PgDb>) {
-    let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
+    let mut cfg = DbConfig::new(scoped_url(&db.schema));
+    cfg.standbys_needed = 0;
+    let pg = Arc::new(PgDb::new(cfg, clock.clone()).unwrap());
     let mut b = StateBuilder::new(clock, pg.clone(), Arc::new(FakeMon::healthy()));
     b.set_pg(pg.clone());
     b.set_read(Arc::new(MockRead::new()));
@@ -446,7 +448,9 @@ impl Wired {
     async fn new(name: &str) -> Option<Wired> {
         let db = full_db(name).await?;
         let clock = clock();
-        let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
+        let mut cfg = DbConfig::new(scoped_url(&db.schema));
+        cfg.standbys_needed = 0;
+        let pg = Arc::new(PgDb::new(cfg, clock.clone()).unwrap());
         let settings = MapSettings(HashMap::from([
             ("fr60_bullion_jid", "\"120363000000000001@g.us\""),
             ("fr60_delivery_jid", "\"120363000000000002@g.us\""),
