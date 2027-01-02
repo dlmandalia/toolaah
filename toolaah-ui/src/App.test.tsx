@@ -81,7 +81,15 @@ describe("App (CR-207, CR-220)", () => {
     const calls = stubFetch(pages);
     const { container } = render(<App />);
     await screen.findByText("DL-9001 · Ready for allocation");
-    expect(calls.map((c) => c.url).sort()).toEqual(["/v1/pending?limit=200", "/v1/status?limit=200"]);
+    // Overview's two reads, plus the shared reads the CR-221 screens start with the app (screens/desk).
+    await waitFor(() => expect(calls).toHaveLength(5));
+    expect(calls.map((c) => c.url).sort()).toEqual([
+      "/v1/events?limit=200",
+      "/v1/pending?limit=200",
+      "/v1/pending?limit=200",
+      "/v1/status?limit=200",
+      "/v1/status?limit=200",
+    ]);
     for (const { init } of calls) {
       expect(init.method).toBe("GET");
       expect((init.headers as Record<string, string>)["X-Source"]).toBe("ui");

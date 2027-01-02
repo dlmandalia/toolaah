@@ -10,7 +10,8 @@ type UntypedGet = (path: string, params: Record<string, never>) => Promise<ApiRe
 
 const client = createApiClient((url, init) => fetch(url, init));
 
-function pageLoader(path: "/status" | "/pending"): GetPage {
+/** A one-page GET loader for an open-object read (also used by the CR-221 screens, `screens/desk/api.ts`). */
+export function pageLoader(path: "/status" | "/pending" | "/events"): GetPage {
   return async ({ cursor, limit }) => {
     const query = new URLSearchParams({ limit: String(limit) });
     if (cursor !== undefined) query.set("cursor", cursor);

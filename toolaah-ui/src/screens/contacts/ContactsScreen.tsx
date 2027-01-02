@@ -1,6 +1,7 @@
-/** Contacts screen (U1.92): edit a party and add many WhatsApp numbers. Layout follows the prototype's Contacts page. */
-import { useRef, useState } from "react";
-import type { ContactParty, ContactsClient, Party, PatchPartyArgs } from "./client";
+/** Contacts screen (U1.92, CR-221): edit a party and add many WhatsApp numbers. Layout follows the prototype's Contacts page. */
+import { useRef, useState, type ReactNode, type Ref } from "react";
+import { useToast } from "../../components";
+import type { ContactParty, ContactsClient, ContactView, Party, PatchPartyArgs } from "./client";
 import { messageFor, toWriteError } from "./errors";
 
 type Role = "client" | "supplier";
@@ -22,24 +23,83 @@ function draftOf(p: Party): Draft {
   };
 }
 
+/** A link around the first party heading that opens another view (the FR-33 dashboard subview). */
+export interface HeadingEntry {
+  open: () => void;
+  ref?: Ref<HTMLAnchorElement>;
+}
+
 export interface ContactsScreenProps {
   parties: ContactParty[];
   client: ContactsClient;
+  /** Wraps the first party heading in a same-looking link that calls `open`. */
+  headingEntry?: HeadingEntry;
 }
 
-export function ContactsScreen({ parties, client }: ContactsScreenProps) {
+const ADD_TOAST = "Demo: create contact with nickname, legal company, relationship and recipient purposes.";
+
+export function ContactsScreen({ parties, client, headingEntry }: ContactsScreenProps) {
+  const toast = useToast();
+  const add = (
+    <button type="button" onClick={() => toast(ADD_TOAST)}>
+      Add company or contact
+    </button>
+  );
+  if (parties.length === 0) return add;
   return (
-    <section>
-      {parties.map((p) => (
-        <PartyPanel key={p.id} initial={p} client={client} />
+    <>
+      {parties.map((p, i) => (
+        <PartyPanel
+          key={p.id}
+          initial={p}
+          client={client}
+          entry={i === 0 ? headingEntry : undefined}
+          last={i === parties.length - 1 ? add : undefined}
+        />
       ))}
-      <button type="button">Add company or contact</button>
-    </section>
+    </>
   );
 }
 
-function PartyPanel({ initial, client }: { initial: ContactParty; client: ContactsClient }) {
-  const { numbers: initialNumbers, ...initialParty } = initial;
+/** The heading link: it looks like the heading text around it. */
+const ENTRY_STYLE = { color: "inherit", textDecoration: "none" } as const;
+
+function NumberRow({ n, view, onEdit }: { n: string; view?: ContactView; onEdit: () => void }) {
+  const label = view?.number_labels.find((l) => l.wa_number === n);
+  return (
+    <div className="row">
+      <div data-wa-number={n}>
+        {label ? (
+          <>
+            {`${label.label} · ${n}`}
+            <br />
+            <small>{label.purpose}</small>
+          </>
+        ) : (
+          <>WhatsApp · {n}</>
+        )}
+      </div>
+      <div>
+        <button type="button" onClick={onEdit}>
+          Edit
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PartyPanel({
+  initial,
+  client,
+  entry,
+  last,
+}: {
+  initial: ContactParty;
+  client: ContactsClient;
+  entry?: HeadingEntry;
+  last?: ReactNode;
+}) {
+  const { numbers: initialNumbers, view, ...initialParty } = initial;
   const [party, setParty] = useState<Party>(initialParty);
   const [numbers, setNumbers] = useState<string[]>(initialNumbers);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -129,30 +189,71 @@ function PartyPanel({ initial, client }: { initial: ContactParty; client: Contac
     ...ROLES.filter((r) => party.roles?.includes(r)).map((r) => r.toUpperCase()),
   ];
 
+  const numberRows = numbers.map((n) => <NumberRow key={n} n={n} view={view} onEdit={edit} />);
+  const heading = (
+    <>
+      {(view?.is_nickname ?? true) ? `${party.display_name} ` : party.display_name}
+      {(view?.is_nickname ?? true) && <small>nickname</small>}
+    </>
+  );
+
   return (
     <article className="panel">
       <h2>
-        {party.display_name} <small>nickname</small>
-      </h2>
-      <details open>
-        <summary>{summary.join(" · ")}</summary>
-        {numbers.map((n) => (
-          <div className="row" key={n}>
-            <div data-wa-number={n}>WhatsApp · {n}</div>
-            <button type="button" onClick={edit}>
-              Edit
-            </button>
-          </div>
-        ))}
-        {numbers.length === 0 && (
-          <div className="row">
-            <div>No WhatsApp number yet</div>
-            <button type="button" onClick={edit}>
-              Edit
-            </button>
-          </div>
+        {entry ? (
+          <a
+            href="#"
+            ref={entry.ref}
+            style={ENTRY_STYLE}
+            onClick={(e) => {
+              e.preventDefault();
+              entry.open();
+            }}
+          >
+            {heading}
+          </a>
+        ) : (
+          heading
         )}
-      </details>
+      </h2>
+      {view ? (
+        <>
+          {view.companies.length === 0 && view.note !== undefined && <p>{view.note}</p>}
+          {view.companies.length === 0 && numberRows}
+          {view.companies.map((c, i) => (
+            <details open={c.open} key={i}>
+              <summary>{`${c.legal_name} · ${c.relationship}`}</summary>
+              <p>{c.note}</p>
+              {i === 0 && numberRows}
+              {c.rows.map((r, j) => (
+                <div className="row" key={j}>
+                  <div>
+                    {`${r.label} · ${r.address}`}
+                    <br />
+                    <small>{r.purpose}</small>
+                  </div>
+                  <div>{r.badge !== undefined && <span className="badge">{r.badge}</span>}</div>
+                </div>
+              ))}
+            </details>
+          ))}
+        </>
+      ) : (
+        <details open>
+          <summary>{summary.join(" · ")}</summary>
+          {numberRows}
+          {numbers.length === 0 && (
+            <div className="row">
+              <div>No WhatsApp number yet</div>
+              <div>
+                <button type="button" onClick={edit}>
+                  Edit
+                </button>
+              </div>
+            </div>
+          )}
+        </details>
+      )}
       {draft && (
         <div>
           <label>
@@ -202,18 +303,23 @@ function PartyPanel({ initial, client }: { initial: ContactParty; client: Contac
           <button type="button" disabled={busy} onClick={() => setDraft(null)}>
             Cancel
           </button>
+          <div className="row">
+            <label>
+              WhatsApp number{" "}
+              <input
+                value={waNumber}
+                aria-invalid={marked("wa_number")}
+                onChange={(e) => setWaNumber(e.target.value)}
+              />
+            </label>
+            <button type="button" disabled={busy} onClick={addNumber}>
+              Add number
+            </button>
+          </div>
         </div>
       )}
-      <div className="row">
-        <label>
-          WhatsApp number{" "}
-          <input value={waNumber} aria-invalid={marked("wa_number")} onChange={(e) => setWaNumber(e.target.value)} />
-        </label>
-        <button type="button" disabled={busy} onClick={addNumber}>
-          Add number
-        </button>
-      </div>
       {message && <p role="alert">{message}</p>}
+      {last}
     </article>
   );
 }

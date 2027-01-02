@@ -1,0 +1,21 @@
+# node evidence/CR-221/app-check.cjs http://localhost:9810/ (built app at ffb19f89, vite preview, gate fixture and clock)
+OK   click opens the FR-33 subview | heading "Net position by party and period"
+OK   it reads GET /v1/dashboard?limit=200
+OK   the nav stays on Contacts
+OK   focus moves to Back to Contacts
+OK   click on Back to Contacts brings the panels back
+OK   focus returns to the heading link
+OK   Tab reaches the heading link | 4 Tab presses from the Contacts nav button
+OK   Enter opens the FR-33 subview
+OK   focus is on Back to Contacts
+OK   Enter on Back to Contacts brings the panels back
+OK   focus returns to the heading link
+OK   + New booking opens dialog#modal
+OK   #modalTitle is "New booking · SCR-07"
+OK   no input[type=password]
+OK   #projection | Price 0.400kg = ₹37,840. Carry 0.600kg. Projected closing: customer owes us 1.200kg.
+OK   Save draft settlement closes and toasts | Draft treatment saved; no confirmed weight posting.
+requests: GET /v1/status?limit=200, GET /v1/pending?limit=200, GET /v1/events?limit=200, GET /v1/dashboard?limit=200
+OK   every /v1 request is a GET
+ALL OK
+exit code: 0

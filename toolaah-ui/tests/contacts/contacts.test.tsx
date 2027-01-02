@@ -85,6 +85,7 @@ async function flush() {
 }
 
 async function addNumber(p: HTMLElement, n: string) {
+  openEditor(p);
   fireEvent.change(within(p).getByLabelText("WhatsApp number"), { target: { value: n } });
   fireEvent.click(within(p).getByRole("button", { name: "Add number" }));
   await flush();
