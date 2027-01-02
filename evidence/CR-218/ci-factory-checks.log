@@ -1,0 +1,31 @@
+### factory-checks, PR #1023, run 53145285081 / job 164571997090 (https://github.com/dlmandalia/toolaah/actions/runs/53145285081/job/164571997090), head 3397bcce
+### gh api repos/dlmandalia/toolaah/actions/jobs/164571997090/logs > job.log; grep -E "$pat" job.log
+2027-01-01T13:30:17.2148357Z ##[group]Starting postgres service container
+2027-01-01T13:30:17.2166018Z ##[command]/usr/bin/docker pull postgres:16
+2027-01-01T13:30:40.4888343Z healthy
+2027-01-01T13:30:40.4907605Z postgres service is healthy.
+2027-01-01T13:30:42.3134069Z toolaah checks in /home/runner/work/toolaah/toolaah
+2027-01-01T13:40:07.2723083Z test prod_deps_builds_and_setting_set_appends ... FAILED
+2027-01-01T13:40:07.6263863Z test invalid_json_is_validation_with_no_write ... FAILED
+2027-01-01T13:40:07.8889337Z test append_then_head ... FAILED
+2027-01-01T13:40:08.0919169Z test reverse_and_verify ... FAILED
+2027-01-01T13:40:08.3410914Z test reverse_missing_is_not_found ... FAILED
+2027-01-01T13:40:09.0550347Z test rollback_leaves_no_trace ... FAILED
+2027-01-01T13:40:09.3952428Z test verify_detects_tamper ... FAILED
+2027-01-01T13:40:09.3954416Z thread 'prod_deps_builds_and_setting_set_appends' (22124) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:316:10:
+2027-01-01T13:40:09.3955654Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T13:40:09.3958663Z thread 'invalid_json_is_validation_with_no_write' (22123) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+2027-01-01T13:40:09.3959836Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T13:40:09.3961280Z thread 'append_then_head' (22122) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+2027-01-01T13:40:09.3962077Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T13:40:09.3962978Z thread 'reverse_and_verify' (22125) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+2027-01-01T13:40:09.3963885Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T13:40:09.3964895Z thread 'reverse_missing_is_not_found' (22130) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+2027-01-01T13:40:09.3966078Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T13:40:09.3967324Z thread 'rollback_leaves_no_trace' (22135) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+2027-01-01T13:40:09.3968037Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T13:40:09.3969077Z thread 'verify_detects_tamper' (22158) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+2027-01-01T13:40:09.3969797Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T13:40:09.3972267Z test result: FAILED. 0 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.44s
+2027-01-01T13:40:09.4621555Z error: test failed, to rerun pass `-p toolaah-core-bin --test ledger_pg`
+2027-01-01T13:40:09.8958778Z ##[error]Process completed with exit code 101.

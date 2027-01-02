@@ -1,0 +1,51 @@
+### head: 20987463; git diff origin/main -- crates/toolaah-db: empty (the crate is as on main)
+### env: require-mode=1 (the rust-pg-all require-mode env) TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218r2-pg16, standalone PG16, no standby)
+### $ cargo test --locked -p toolaah-db --test db
+    Finished `test` profile [unoptimized] target(s) in 1.57s
+     Running tests/db/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-db/00a6e81c1e52e40b/out/db-00a6e81c1e52e40b)
+
+running 9 tests
+test db::cr_205_default_needs_one_standby ... ok
+test db::cr_157_fetch_text ... FAILED
+test db::at_nfr_18_a ... FAILED
+test db::at_nfr_8_a ... FAILED
+test db::db_implements_port_against_mock ... ok
+test db::db_implements_port_compiles ... ok
+test require_pg_required_only_for_exactly_one ... ok
+test db::db_errors_typed_zero_writes ... FAILED
+test db::cr_205_single_node_skips_quorum ... ok
+
+failures:
+
+---- db::cr_157_fetch_text stdout ----
+
+thread 'db::cr_157_fetch_text' (3057924) panicked at crates/toolaah-db/tests/db/main.rs:406:61:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- db::at_nfr_18_a stdout ----
+
+thread 'db::at_nfr_18_a' (3057922) panicked at crates/toolaah-db/tests/db/main.rs:249:61:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- db::at_nfr_8_a stdout ----
+
+thread 'db::at_nfr_8_a' (3057923) panicked at crates/toolaah-db/tests/db/main.rs:201:36:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- db::db_errors_typed_zero_writes stdout ----
+
+thread 'db::db_errors_typed_zero_writes' (3057931) panicked at crates/toolaah-db/tests/db/main.rs:300:61:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+
+failures:
+    db::at_nfr_18_a
+    db::at_nfr_8_a
+    db::cr_157_fetch_text
+    db::db_errors_typed_zero_writes
+
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p toolaah-db --test db`
+### exit: 101

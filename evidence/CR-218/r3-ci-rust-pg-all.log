@@ -1,0 +1,35 @@
+### gh api repos/dlmandalia/toolaah/actions/jobs/164831611851/logs | grep (PR rust-pg-all run 53227224782, head 5b2ffbcb)
+2027-01-02T01:07:31.7496608Z === toolaah-alloc (--features postgres)
+2027-01-02T01:07:55.6688804Z === toolaah-metrics (--features postgres)
+2027-01-02T01:08:03.4301884Z === toolaah-read (--features postgres)
+2027-01-02T01:15:17.7522278Z === toolaah-stock (--features postgres)
+2027-01-02T01:15:22.4359240Z === toolaah-asks (--features postgres)
+2027-01-02T01:15:25.1655092Z === toolaah-commodity (--features postgres)
+2027-01-02T01:15:28.5176305Z === toolaah-core-bin (--features postgres)
+2027-01-02T01:21:12.0760906Z === toolaah-delivery (--features postgres)
+2027-01-02T01:21:27.1426777Z === toolaah-do (--features postgres)
+2027-01-02T01:21:44.5413107Z === toolaah-docs (--features postgres)
+2027-01-02T01:22:07.5545731Z === toolaah-excess (--features postgres)
+2027-01-02T01:22:09.1079447Z === toolaah-idem (--features pg-tests)
+2027-01-02T01:22:12.2605156Z === toolaah-ledger (--features postgres)
+2027-01-02T01:22:19.1915186Z === toolaah-notes (--features postgres)
+2027-01-02T01:22:25.5167167Z === toolaah-trade (--features postgres)
+2027-01-02T01:22:34.6677075Z === toolaah-outbox (--features pg-tests)
+2027-01-02T01:23:13.4812984Z test bench::t6_release ... FAILED
+2027-01-02T01:23:14.2817674Z test bench::t5_t6 ... FAILED
+2027-01-02T01:23:15.5195638Z test bench::gate_close_20 ... FAILED
+2027-01-02T01:23:34.2097036Z CR194-RESULT {"name":"t6_release","n":200,"p50_ms":6.34,"p95_ms":20.12,"p99_ms":119.94,"max_ms":152.49,"failures":0,"cap_ms":55,"pass":false,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"}
+2027-01-02T01:23:34.2106865Z t6_release: p99 119.94 ms over the 55 ms cap
+2027-01-02T01:23:34.2137568Z CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":6.31,"p95_ms":20.07,"p99_ms":79.02,"max_ms":122.57,"failures":0,"cap_ms":50,"pass":false,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+2027-01-02T01:23:34.2138707Z t5_t6: p99 79.02 ms over the 50 ms cap
+2027-01-02T01:23:34.2140004Z CR194-RESULT {"name":"gate_close_20","n":200,"p50_ms":4.96,"p95_ms":19.59,"p99_ms":146.20,"max_ms":180.91,"failures":0,"cap_ms":100,"pass":false,"span":"close txn on its own toolaah_app connection: BEGIN, deps_prod CURRENT_VERSION (outbound_gate ... FOR UPDATE, waits for the 20 FOR SHARE holders to commit), INSERT ver+1 {\"state\":\"CLOSED\"}, COMMIT"}
+2027-01-02T01:23:34.2141265Z gate_close_20: p99 146.20 ms over the 100 ms cap
+2027-01-02T01:23:34.2187857Z === toolaah-party (--features postgres)
+2027-01-02T01:23:38.9566512Z === toolaah-recon (--features postgres)
+2027-01-02T01:23:41.7029337Z === toolaah-sheet (--features postgres)
+2027-01-02T01:23:52.8379696Z === toolaah-vault (--features postgres)
+2027-01-02T01:23:55.2961622Z failed crates: toolaah-outbox
+### main rust-pg-all job 164827407830 (run 53225925373, head 813ee5be), outbox benches:
+2027-01-02T01:16:46.1571180Z test bench::t6_release ... ok
+2027-01-02T01:16:46.7788934Z test bench::t5_t6 ... ok
+2027-01-02T01:16:50.1568417Z test bench::gate_close_20 ... FAILED

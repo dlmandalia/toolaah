@@ -22,9 +22,12 @@ use toolaah_types::{EventSeq, Version};
 /// ("tuple concurrently updated").
 static DB: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-/// A `PgDb` on `db`'s schema, timed on `clock`.
+/// A single_node (`standbys_needed = 0`) `PgDb` on `db`'s schema, timed on `clock`, for a
+/// standalone PG16.
 fn pg(db: &TestDb, clock: Arc<dyn Clock>) -> Arc<PgDb> {
-    Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock).unwrap())
+    let mut cfg = DbConfig::new(scoped_url(&db.schema));
+    cfg.standbys_needed = 0;
+    Arc::new(PgDb::new(cfg, clock).unwrap())
 }
 
 fn ledger(pg: &PgDb) -> PgLedger {

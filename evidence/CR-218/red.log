@@ -1,0 +1,186 @@
+### base: e6b814b3 (Merge pull request #1022 from dlmandalia/factory/465-cr-215-core-recovers)
+### worktree diff vs HEAD: 
+### PG: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+### track_commit_timestamp=on
+### require-mode=1 (the rust-pg-all require-mode env) TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218-pg16)
+### $ cargo test --locked -p toolaah-core-bin --features postgres --test app_deps -- --include-ignored
+    Finished `test` profile [unoptimized] target(s) in 1m 52s
+     Running tests/app_deps.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/74a8f00493185e41/out/app_deps-74a8f00493185e41)
+
+running 3 tests
+test start_without_deps_or_pgdb_exits_4_naming_pgdb ... ok
+test outbox_enqueues_a_row_in_a_pg_tx ... FAILED
+test settings_load_latest_and_set_adds_a_version_row ... FAILED
+
+failures:
+
+---- outbox_enqueues_a_row_in_a_pg_tx stdout ----
+
+thread 'outbox_enqueues_a_row_in_a_pg_tx' (2420823) panicked at crates/toolaah-core-bin/tests/app_deps.rs:164:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- settings_load_latest_and_set_adds_a_version_row stdout ----
+
+thread 'settings_load_latest_and_set_adds_a_version_row' (2420824) panicked at crates/toolaah-core-bin/tests/app_deps.rs:113:10:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+
+failures:
+    outbox_enqueues_a_row_in_a_pg_tx
+    settings_load_latest_and_set_adds_a_version_row
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test app_deps`
+### exit: 101
+### $ cargo test --locked -p toolaah-trade --features postgres --test pg -- --include-ignored cut:: in_tx::
+    Finished `test` profile [unoptimized] target(s) in 14.12s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-trade/b4614b8c3f4a0c4f/out/pg-b4614b8c3f4a0c4f)
+
+running 11 tests
+test cut::pg_cut_store_no_allocations_lowers_qty ... FAILED
+test cut::pg_cut_store_missing_trade_is_not_found ... FAILED
+test cut::pg_cut_store_below_delivered_is_released_locked ... FAILED
+test cut::pg_cut_store_partial_reversal_newest_first ... FAILED
+test cut::pg_cut_store_stale_version_is_version_stale ... FAILED
+test in_tx::pg_create_in_tx_commit_writes_trade_event_probe ... FAILED
+test in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable ... FAILED
+test in_tx::pg_create_in_tx_qty_packages_none_is_null ... FAILED
+test in_tx::pg_create_in_tx_qty_packages_some_is_stored ... FAILED
+test in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing ... FAILED
+test in_tx::pg_create_in_tx_same_row_as_rest ... FAILED
+
+failures:
+
+---- cut::pg_cut_store_no_allocations_lowers_qty stdout ----
+
+thread 'cut::pg_cut_store_no_allocations_lowers_qty' (2421680) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- cut::pg_cut_store_missing_trade_is_not_found stdout ----
+
+thread 'cut::pg_cut_store_missing_trade_is_not_found' (2421679) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- cut::pg_cut_store_below_delivered_is_released_locked stdout ----
+
+thread 'cut::pg_cut_store_below_delivered_is_released_locked' (2421678) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- cut::pg_cut_store_partial_reversal_newest_first stdout ----
+
+thread 'cut::pg_cut_store_partial_reversal_newest_first' (2421681) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- cut::pg_cut_store_stale_version_is_version_stale stdout ----
+
+thread 'cut::pg_cut_store_stale_version_is_version_stale' (2421717) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- in_tx::pg_create_in_tx_commit_writes_trade_event_probe stdout ----
+
+thread 'in_tx::pg_create_in_tx_commit_writes_trade_event_probe' (2421718) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:123:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable stdout ----
+
+thread 'in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable' (2421729) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:169:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- in_tx::pg_create_in_tx_qty_packages_none_is_null stdout ----
+
+thread 'in_tx::pg_create_in_tx_qty_packages_none_is_null' (2421737) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- in_tx::pg_create_in_tx_qty_packages_some_is_stored stdout ----
+
+thread 'in_tx::pg_create_in_tx_qty_packages_some_is_stored' (2421745) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing stdout ----
+
+thread 'in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing' (2421746) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:97:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- in_tx::pg_create_in_tx_same_row_as_rest stdout ----
+
+thread 'in_tx::pg_create_in_tx_same_row_as_rest' (2421752) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:241:36:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+
+failures:
+    cut::pg_cut_store_below_delivered_is_released_locked
+    cut::pg_cut_store_missing_trade_is_not_found
+    cut::pg_cut_store_no_allocations_lowers_qty
+    cut::pg_cut_store_partial_reversal_newest_first
+    cut::pg_cut_store_stale_version_is_version_stale
+    in_tx::pg_create_in_tx_commit_writes_trade_event_probe
+    in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable
+    in_tx::pg_create_in_tx_qty_packages_none_is_null
+    in_tx::pg_create_in_tx_qty_packages_some_is_stored
+    in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing
+    in_tx::pg_create_in_tx_same_row_as_rest
+
+test result: FAILED. 0 passed; 11 failed; 0 ignored; 0 measured; 22 filtered out; finished in 1.07s
+
+error: test failed, to rerun pass `-p toolaah-trade --test pg`
+### exit: 101
+### $ cargo test --locked -p toolaah-read --features postgres --test pending_delivery_g7 -- --include-ignored pending_delivery_g7_r6_pg_locks_access_share_only
+    Finished `test` profile [unoptimized] target(s) in 6.61s
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-read/c9a6d2240a1ca10e/out/pending_delivery_g7-c9a6d2240a1ca10e)
+
+running 1 test
+test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+
+failures:
+
+---- pending_delivery_g7_r6_pg_locks_access_share_only stdout ----
+
+thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (2422266) panicked at crates/toolaah-read/tests/pending_delivery_g7/locks.rs:39:9:
+allocation read: # R6 pg_locks of the report backend (U3.31; 04-lld/10-delta-v053-data.md §5)
+# Session: toolaah_app, READ ONLY REPEATABLE READ (BEGIN_SQL, STATEMENT_TIMEOUT_SQL),
+# after report_rows(None) through toolaah_read::pg::PgReportTx, before COMMIT.
+# Query (admin session): SELECT locktype, relation::regclass, mode, granted
+# FROM pg_locks WHERE pid = <report backend>.
+locktype	relation	mode	granted
+relation	ask	AccessShareLock	true
+relation	ask_carry_settle_open_uq	AccessShareLock	true
+relation	ask_pkey	AccessShareLock	true
+relation	ask_q_no_key	AccessShareLock	true
+relation	delivery_net	AccessShareLock	true
+relation	delivery_net_alloc_v	AccessShareLock	true
+relation	delivery_net_credit	AccessShareLock	true
+relation	delivery_net_credit_pkey	AccessShareLock	true
+relation	delivery_net_do_party_side_commodity_key	AccessShareLock	true
+relation	delivery_net_pkey	AccessShareLock	true
+relation	delivery_net_trade	AccessShareLock	true
+relation	delivery_net_trade_pkey	AccessShareLock	true
+relation	ix_dn_live	AccessShareLock	true
+relation	ix_dnt_trade	AccessShareLock	true
+relation	trade	AccessShareLock	true
+relation	trade_alloc_sum	AccessShareLock	true
+relation	trade_alloc_sum_open_sell_ix	AccessShareLock	true
+relation	trade_alloc_sum_pkey	AccessShareLock	true
+relation	trade_booking_post_id_key	AccessShareLock	true
+relation	trade_commodity_id_side_serial_key	AccessShareLock	true
+relation	trade_commodity_side_price_ix	AccessShareLock	true
+relation	trade_counterparty_day_ix	AccessShareLock	true
+relation	trade_delivery_v	AccessShareLock	true
+relation	trade_dup_key_uq	AccessShareLock	true
+relation	trade_pkey	AccessShareLock	true
+relation	trade_ref_key	AccessShareLock	true
+relation	ux_ask_open_net	AccessShareLock	true
+virtualxid		ExclusiveLock	true
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pending_delivery_g7_r6_pg_locks_access_share_only
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.94s
+
+error: test failed, to rerun pass `-p toolaah-read --test pending_delivery_g7`
+### exit: 101

@@ -1,0 +1,34 @@
+### gh api repos/dlmandalia/toolaah/actions/jobs/164831611338/logs | grep -E '<pattern>' (PR factory-checks run 53227224754, head 5b2ffbcb)
+2027-01-02T01:07:16.4327501Z ##[command]/usr/bin/docker pull postgres:16
+2027-01-02T01:07:19.3900026Z Status: Downloaded newer image for postgres:16
+2027-01-02T01:07:19.3901275Z docker.io/library/postgres:16
+2027-01-02T01:07:19.3966370Z ##[command]/usr/bin/docker create --name b58a7562e09a4e9f82b1b15e852fa823_postgres16_c1218a --label 4d1386 --network github_network_9b1d6c1dd8d843b9a07f987c54ed2d76 --network-alias postgres -p 5432:5432 --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10 -e "POSTGRES_USER=postgres" -e "POSTGRES_HOST_AUTH_METHOD=trust" -e GITHUB_ACTIONS=true -e CI=true postgres:16
+2027-01-02T01:07:28.4362687Z healthy
+2027-01-02T01:07:28.4374799Z postgres service is healthy.
+2027-01-02T01:15:49.5307130Z test db::error::tests::pool_timeout_is_busy ... ok
+2027-01-02T01:15:49.5307971Z test db::error::tests::sqlstate_mapping ... ok
+2027-01-02T01:15:49.5309133Z test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
+2027-01-02T01:15:49.5309802Z test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
+2027-01-02T01:15:49.5310376Z test db::lock_order::tests::lock_order_matches_contract_file ... ok
+2027-01-02T01:15:49.5310961Z test db::mon::tests::mon_backoff_sequence_and_reset ... ok
+2027-01-02T01:15:49.5311437Z test db::mon::tests::mon_constants ... ok
+2027-01-02T01:15:49.5312212Z test db::mon::tests::mon_lost_errors ... ok
+2027-01-02T01:15:49.5312787Z test db::quorum::tests::quorum_cache_keeps_failures_too ... ok
+2027-01-02T01:15:49.5313496Z test db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s ... ok
+2027-01-02T01:15:49.5314223Z test db::quorum::tests::quorum_row_rules ... ok
+2027-01-02T01:15:49.5316169Z test db::mon::tests::mon_call_inside_window_opens_no_socket ... ok
+2027-01-02T01:15:49.5316703Z test db::mon::tests::mon_backoff_sequence_on_fake_clock ... ok
+2027-01-02T01:15:49.5318243Z      Running tests/db/main.rs (target/debug/build/toolaah-db/f0502617ed9c8299/out/db-f0502617ed9c8299)
+2027-01-02T01:15:49.5334786Z test db::cr_205_default_needs_one_standby ... ok
+2027-01-02T01:15:49.5429100Z test db::cr_157_fetch_text ... ok
+2027-01-02T01:15:49.5503815Z test db::at_nfr_18_a ... ok
+2027-01-02T01:15:49.5504754Z test db::db_implements_port_against_mock ... ok
+2027-01-02T01:15:49.5505888Z test db::db_implements_port_compiles ... ok
+2027-01-02T01:15:49.5582575Z test db::cr_205_single_node_skips_quorum ... ok
+2027-01-02T01:15:49.5619047Z test db::at_nfr_8_a ... ok
+2027-01-02T01:15:50.7739623Z test db::db_errors_typed_zero_writes ... ok
+2027-01-02T01:16:59.1995906Z test db::cr201_grants_contact_insert_update_delete ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2027-01-02T01:16:59.1996513Z test db::cr201_grants_other_writes_denied ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2027-01-02T01:16:59.1997145Z test db::cr201_grants_switch_insert_update_share ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2027-01-02T01:17:23.4236113Z pg-tests: PostgreSQL reachable
+2027-01-02T01:18:13.8728488Z toolaah checks passed

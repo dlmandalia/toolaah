@@ -271,7 +271,9 @@ async fn notes_pg_qty_cut_confirm_settlement_and_note_through_the_router() {
     }
     let seq0 = scalar(&mut c, "SELECT last_seq FROM ledger_head WHERE id = $1", 1).await;
 
-    let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock()).unwrap());
+    let mut cfg = DbConfig::new(scoped_url(&db.schema));
+    cfg.standbys_needed = 0;
+    let pg = Arc::new(PgDb::new(cfg, clock()).unwrap());
     let issuer_text: &'static str = Box::leak(issuer.to_string().into_boxed_str());
     let state = wired(
         pg.clone(),

@@ -1,7 +1,7 @@
 //! CR-122: `PgCutStore` under `cut_qty` in a real `PgDb` txn, after the caller's `trade FOR UPDATE`
 //! (05-delta-v027-txn §2 step 4). Each case runs on a fresh schema and prints `SKIP` without
-//! `TOOLAAH_TEST_DB_URL`. `PgDb::tx` runs the quorum pre-check, so the database is the
-//! `compose.test.yml` `db` pair (sync standby `vps`).
+//! `TOOLAAH_TEST_DB_URL`. The `PgDb` is single_node (`standbys_needed = 0`), as in the PC-only
+//! product, so a standalone PG16 serves.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -39,7 +39,9 @@ impl Clock for WaitClock {
 
 /// A write txn on the test schema with `trade` `id` locked, as the M38 confirm holds it.
 async fn locked_tx(db: &TestDb, id: i64) -> (PgDb, Box<dyn Tx>) {
-    let pg = PgDb::new(DbConfig::new(db.scoped_url()), Arc::new(WaitClock)).unwrap();
+    let mut cfg = DbConfig::new(db.scoped_url());
+    cfg.standbys_needed = 0;
+    let pg = PgDb::new(cfg, Arc::new(WaitClock)).unwrap();
     let mut tx = pg.tx().await.unwrap();
     tx.fetch_i64(
         "SELECT id FROM trade WHERE id = $1 FOR UPDATE",
