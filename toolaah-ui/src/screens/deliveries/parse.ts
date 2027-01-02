@@ -28,6 +28,8 @@ export type Delivery = {
   opening_weight: string;
   nominal_weight: string;
   actual_weight: string;
+  /** The bar the delivery's receipt and allocation name. */
+  bar_ref: string;
 };
 
 /** Every delivery from the `GET /pending` items. Pure; never throws. */
@@ -42,6 +44,7 @@ export function parseDeliveries(pendingItems: unknown[]): Parsed<Delivery[]> {
         "selected_units",
         "booking_ref",
         "rate_basis",
+        "bar_ref",
       ]) ??
       check(raw, at, isDecimal, "a decimal string", [
         "selected_nominal",
@@ -82,6 +85,7 @@ export function parseDeliveries(pendingItems: unknown[]): Parsed<Delivery[]> {
       opening_weight: s("opening_weight"),
       nominal_weight: s("nominal_weight"),
       actual_weight: s("actual_weight"),
+      bar_ref: s("bar_ref"),
     };
   });
 }

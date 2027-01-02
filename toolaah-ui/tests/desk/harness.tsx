@@ -1,6 +1,6 @@
 import { act, render } from "@testing-library/react";
 import { openBooking } from "../../src/screens/booking";
-import { ReadsProvider, type DeskPort, type ReadKey } from "../../src/screens/desk";
+import { ReadsProvider, SessionProvider, type DeskPort, type ReadKey } from "../../src/screens/desk";
 import type { GetPage, GetPageReq } from "../../src/screens/overview";
 import { Shell, type ScreenMap } from "../../src/shell";
 import { EVENT_ITEMS, PENDING_ITEMS, STATUS_ITEMS } from "./fixtures";
@@ -37,11 +37,13 @@ export function mockPort(answer: Answer = onePage): { port: DeskPort; calls: Por
   return { port: { status: get("status"), pending: get("pending"), events: get("events") }, calls };
 }
 
-/** The Shell with `screens` on the shared reads of `port`, at the gate clock, opened on `route`. */
+/** The Shell with `screens` on the shared reads of `port` and the session flags, at the gate clock, opened on `route`. */
 export function renderDesk(screens: ScreenMap, port: DeskPort, route?: string, now: () => Date = () => PROTOTYPE_NOW) {
   return render(
     <ReadsProvider port={port}>
-      <Shell screens={screens} route={route} onNewBooking={openBooking} now={now} />
+      <SessionProvider>
+        <Shell screens={screens} route={route} onNewBooking={openBooking} now={now} />
+      </SessionProvider>
     </ReadsProvider>,
   );
 }
@@ -57,7 +59,9 @@ export { content };
 
 /**
  * A canonical form of markup: tags, text and attributes (sorted), without what does not change the page:
- * inline handlers, `type="button"`, `data-*`, `value` on `option`, and an empty `value` on `input`.
+ * inline handlers, `type="button"`, `data-*`, `value` on `option`, and an empty `value` on `input`. `class`
+ * is trimmed and `style` loses its spaces and final `;` (the prototype's `class="badge "`, React's
+ * `style="width: auto;"`).
  */
 export function canonical(root: Element | string): string {
   let el: Element;
@@ -70,6 +74,8 @@ export function canonical(root: Element | string): string {
   } else {
     el = root;
   }
+  const norm = (name: string, value: string) =>
+    name === "class" ? value.trim() : name === "style" ? value.replace(/\s+/g, "").replace(/;$/, "") : value;
   const walk = (n: Node): string => {
     if (n.nodeType === 3) return n.textContent ?? "";
     if (n.nodeType !== 1) return "";
@@ -80,7 +86,7 @@ export function canonical(root: Element | string): string {
       .filter((a) => !(tag === "button" && a.name === "type" && a.value === "button"))
       .filter((a) => !(tag === "option" && a.name === "value"))
       .filter((a) => !(tag === "input" && a.name === "value" && a.value === ""))
-      .map((a) => `${a.name}="${a.value}"`)
+      .map((a) => `${a.name}="${norm(a.name, a.value)}"`)
       .sort();
     return `<${[tag, ...attrs].join(" ")}>${[...e.childNodes].map(walk).join("")}</${tag}>`;
   };

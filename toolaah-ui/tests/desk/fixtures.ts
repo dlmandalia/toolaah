@@ -24,8 +24,7 @@ export const STATUS_ITEMS: Record<string, unknown>[] = [
     "kind": "desk",
     "awaiting_receipt_count": 3,
     "sales_count": 4,
-    "purchases_count": 2,
-    "manual_receipts_paise": "120000000"
+    "purchases_count": 2
   },
   {
     "kind": "booking_party",
@@ -194,6 +193,34 @@ export const STATUS_ITEMS: Record<string, unknown>[] = [
     "note": "SUPPLIER · separate weight direction and account",
     "companies": [],
     "number_labels": []
+  },
+  {
+    "kind": "stock_bar",
+    "bar_ref": "000471",
+    "commodity_code": "silver",
+    "unit_code": "kg",
+    "actual_weight": "31.000",
+    "available": true,
+    "purity": "999",
+    "logistics_name": "Secure Logistics",
+    "reserve_for": "DL-2041"
+  },
+  {
+    "kind": "stock_bar",
+    "bar_ref": "000472",
+    "commodity_code": "silver",
+    "unit_code": "kg",
+    "actual_weight": "29.800",
+    "available": false,
+    "detail": "Supplier DO received only",
+    "badge": "Not available"
+  },
+  {
+    "kind": "business_settings",
+    "timezone": "Asia/Kolkata",
+    "gst_percent": "3",
+    "tds_percent": "0.1",
+    "effective_date": "2026-11-07"
   }
 ];
 
@@ -245,7 +272,18 @@ export const PENDING_ITEMS: Record<string, unknown>[] = [
     "account_side": "CUSTOMER",
     "opening_weight": "0.600",
     "nominal_weight": "30.000",
-    "actual_weight": "31.000"
+    "actual_weight": "31.000",
+    "bar_ref": "000471"
+  },
+  {
+    "kind": "supplier_receipt",
+    "party_name": "Western Refiners Ltd",
+    "account_side": "SUPPLIER",
+    "booking_ref": "BK-P-310",
+    "unit_code": "kg",
+    "rate_basis": "kg",
+    "nominal_weight": "30.000",
+    "actual_weight": "29.000"
   }
 ];
 
@@ -283,6 +321,28 @@ export const EVENT_ITEMS: Record<string, unknown>[] = [
     "title": "Supplier payment",
     "detail": "Manual operational entry",
     "amount_paise": "50000000"
+  },
+  {
+    "kind": "money_entry",
+    "at": "2026-11-07T13:15:00+05:30",
+    "entry_type": "remaining",
+    "amount_paise": "163800000"
+  },
+  {
+    "kind": "money_entry",
+    "at": "2026-11-07T12:40:00+05:30",
+    "entry_type": "customer_receipt",
+    "amount_paise": "120000000",
+    "booking_ref": "BK-S-1042"
+  },
+  {
+    "kind": "audit",
+    "delivery_ref": "DL-2041",
+    "ref": "BK-S-1042",
+    "action": "booking created",
+    "actor": "operator",
+    "source": "API",
+    "request_id": "demo-001"
   }
 ];
 

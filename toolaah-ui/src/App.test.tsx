@@ -1,5 +1,6 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EVENT_ITEMS, PENDING_ITEMS, STATUS_ITEMS } from "../tests/desk/fixtures";
 import { App } from "./routes";
 
 const NAV_LABELS = [
@@ -34,7 +35,7 @@ const STATUS = [
     sales_nominal: "30",
     purchases_nominal: "15",
   },
-  { kind: "desk", awaiting_receipt_count: 1, sales_count: 2, purchases_count: 1, manual_receipts_paise: "5000000" },
+  { kind: "desk", awaiting_receipt_count: 1, sales_count: 2, purchases_count: 1 },
 ];
 const PENDING = [
   { kind: "delivery_ready", delivery_ref: "DL-9001", party_name: "Synthetic Bullion Co", detail: "2 gold bars" },
@@ -51,6 +52,13 @@ function stubFetch(answer: (url: string) => Response): Call[] {
   return calls;
 }
 
+/** The gate fixture's items (tests/desk/fixtures.ts), one page per read. */
+const gateItems = (url: string) =>
+  json(200, {
+    items: url.startsWith("/v1/status?") ? STATUS_ITEMS : url.startsWith("/v1/pending?") ? PENDING_ITEMS : EVENT_ITEMS,
+    next_cursor: null,
+  });
+
 const pages = (url: string) =>
   json(200, { items: url.startsWith("/v1/status?") ? STATUS : PENDING, next_cursor: null });
 
@@ -63,7 +71,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("App (CR-207, CR-220)", () => {
+describe("App (CR-207, CR-220, CR-222)", () => {
   it("renders the Shell's eleven destinations in place of the W0 text-only main", async () => {
     stubFetch(pages);
     const { container } = render(<App />);
@@ -97,7 +105,6 @@ describe("App (CR-207, CR-220)", () => {
     const cards = [...container.querySelectorAll("#content .grid > article.panel .stat")].map((e) => e.textContent);
     expect(cards).toEqual(["0.500 kg", "45.000 kg", "1"]);
     expect(screen.getByText("Synthetic Bullion Co · 2 gold bars")).toBeTruthy();
-    expect(screen.getByText("Manual receipts: ₹50,000")).toBeTruthy();
     // The FR-33 table (DashboardScreen) is no longer mounted on Overview (CR-220 Assumption 1).
     expect(container.querySelector("table")).toBeNull();
   });
@@ -121,5 +128,48 @@ describe("App (CR-207, CR-220)", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("The overview could not be loaded (INTERNAL).");
     await waitFor(() => expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy());
+  });
+
+  it("every destination mounts a screen: no nav button shows Not built yet (CR-222)", async () => {
+    const calls = stubFetch(gateItems);
+    const { container } = render(<App />);
+    await screen.findByText("Needs your attention");
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    for (const label of NAV_LABELS) {
+      fireEvent.click(within(nav).getByRole("button", { name: label }));
+      await waitFor(() => expect(container.querySelector("#content [role=status]")).toBeNull());
+      expect(container.querySelector("#content")?.textContent, label).not.toContain("Not built yet");
+      expect(container.querySelector("#content [role=alert]"), label).toBeNull();
+    }
+    expect(calls.every((c) => c.init.method === "GET" && c.url.startsWith("/v1/"))).toBe(true);
+  });
+
+  it("the reserve, decision, issue and receipt chain sends only GET /v1/* requests (CR-222)", async () => {
+    const calls = stubFetch(gateItems);
+    const { container } = render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const modal = container.ownerDocument.querySelector("dialog#modal") as HTMLDialogElement;
+    const inContent = (name: string) => within(container.querySelector("#content") as HTMLElement).getByRole("button", { name });
+    fireEvent.click(within(nav).getByRole("button", { name: "Stock" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Reserve for DL-2041" }));
+    fireEvent.click(within(nav).getByRole("button", { name: "Delivery Dashboard" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Record shortfall release decision" }));
+    fireEvent.change(container.ownerDocument.getElementById("decisionReason") as HTMLElement, { target: { value: "Dealer approved" } });
+    fireEvent.click(within(modal).getByRole("button", { name: "Record explicit decision" }));
+    fireEvent.click(inContent("Documents"));
+    fireEvent.click(within(modal).getByRole("button", { name: "Issue demo DO & pro forma" }));
+    fireEvent.click(inContent("Confirm receipt"));
+    fireEvent.change(container.ownerDocument.getElementById("receiptRef") as HTMLElement, { target: { value: "CONF-1" } });
+    fireEvent.click(within(modal).getByRole("button", { name: "Confirm selected received bars" }));
+    expect(container.querySelector("#content .badge")?.textContent).toBe("Receipt confirmed");
+    fireEvent.click(within(nav).getByRole("button", { name: "Settings" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Create demo API key" }));
+    fireEvent.click(within(modal).getByRole("button", { name: "Close" }));
+    expect(container.querySelector("input[type=password]")).toBeNull();
+    expect(calls.length).toBeGreaterThan(0);
+    for (const { url, init } of calls) {
+      expect(init.method).toBe("GET");
+      expect(url.startsWith("/v1/")).toBe(true);
+    }
   });
 });
