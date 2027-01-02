@@ -1,5 +1,6 @@
 //! Read-only storage seam for `ReadViews`: rows of `v_dashboard_party_period` and `v_pending`
-//! (contracts/sql/0100_read_views.sql). It has no write method.
+//! (contracts/sql/0100_read_views.sql), and the CR-224 attention figures over `trade`,
+//! `trade_delivery_v`, `party`, `commodity` and `sheet_old_excess_note`. It has no write method.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -71,6 +72,37 @@ pub struct PendingRow {
     pub status: String,
 }
 
+/// One CR-224 `delivery_ready` source row: a non-void sell trade with `trade_delivery_v.unallocated
+/// > 0`, `pending > 0` and not `closed_short`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeliveryReadyRow {
+    /// `trade.id`, the sort key.
+    pub trade_id: i64,
+    /// `trade.ref`.
+    pub delivery_ref: String,
+    /// `party.display_name` of `trade.counterparty_id`.
+    pub party_name: String,
+    /// `trade_delivery_v.unallocated`, 1e-4 base unit.
+    pub unallocated: i64,
+    /// `commodity.code`.
+    pub commodity_code: String,
+    /// `commodity.base_unit`.
+    pub unit_code: String,
+}
+
+/// The CR-224 attention figures `pending` starts with, read in one transaction.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Attention {
+    /// Non-void trades with `price_state = 'OPEN_UNPRICED'`.
+    pub rate_pending_count: i64,
+    /// Up to the asked number of [`DeliveryReadyRow`]s after the asked trade id, by `trade_id`.
+    pub delivery_ready: Vec<DeliveryReadyRow>,
+    /// `sheet_old_excess_note` rows with `cleared = false`.
+    pub stock_import_count: i64,
+    /// The distinct `commodity` values of those rows, as stored (untrimmed, in any order).
+    pub stock_import_commodities: Vec<String>,
+}
+
 /// Read-only rows for the dashboard and pending views.
 ///
 /// The methods are written out in the form `#[async_trait]` expands to (`async-trait` is a
@@ -93,6 +125,17 @@ pub trait ReadStore: Send + Sync {
         after: Option<i64>,
         n: usize,
     ) -> StoreFuture<'async_trait, Vec<PendingRow>>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait;
+
+    /// The attention figures, with up to `n` delivery-ready rows with `trade_id` strictly after
+    /// `after_delivery` (from the first when `None`).
+    fn attention<'life0, 'async_trait>(
+        &'life0 self,
+        after_delivery: Option<i64>,
+        n: usize,
+    ) -> StoreFuture<'async_trait, Attention>
     where
         'life0: 'async_trait,
         Self: 'async_trait;
@@ -121,5 +164,17 @@ impl<T: ReadStore + ?Sized> ReadStore for Arc<T> {
         Self: 'async_trait,
     {
         (**self).pending_rows(after, n)
+    }
+
+    fn attention<'life0, 'async_trait>(
+        &'life0 self,
+        after_delivery: Option<i64>,
+        n: usize,
+    ) -> StoreFuture<'async_trait, Attention>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        (**self).attention(after_delivery, n)
     }
 }

@@ -1,14 +1,22 @@
 //! `ReadViews`: the M26 `Read` port, with `dashboard` and `pending` paged from a `ReadStore`
 //! (paths/read.yaml `limit` 1 to 200, opaque `cursor`) and `status`/`events` forwarded.
+//!
+//! CR-224: a `pending` walk is `rate_pending` (if any), the `delivery_ready` items by trade id,
+//! `stock_import` (if any), then the `v_pending` rows by `trade_id`; each position has its own
+//! cursor (`views/cursor.rs`), so every item appears once across pages.
 
 use std::future::Future;
 use std::pin::Pin;
 
 use toolaah_ports::{Error, ErrorCode, FieldErr, Page, PageReq, Read};
 
-use super::cursor;
+use super::cursor::{self, PendingCursor};
+use super::decimal::e4_decimal;
 use super::json::JsonObject;
-use super::store::{DashboardRow, PendingRow, ReadStore};
+use super::store::{Attention, DashboardRow, DeliveryReadyRow, PendingRow, ReadStore};
+
+/// `stock_import.detail` before any commodity list.
+const STOCK_IMPORT_DETAIL: &str = "Old-sheet excess notes to clear";
 
 /// Largest `limit` a page request may ask for (paths/read.yaml).
 pub const MAX_LIMIT: u16 = 200;
@@ -43,16 +51,107 @@ impl<S: ReadStore, P: Read> ReadViews<S, P> {
 
     async fn pending_page(&self, req: PageReq) -> Result<Page, Error> {
         let limit = check_limit(req.limit)?;
-        let after = req
+        let at = req
             .cursor
             .as_deref()
             .map(cursor::decode_pending)
             .transpose()?;
-        let rows = self.store.pending_rows(after, limit + 1).await?;
-        Ok(page(rows, limit, pending_item, |r| {
-            cursor::encode_pending(r.trade_id)
-        }))
+        // Each entry is (item JSON, the cursor that resumes after it).
+        let mut entries: Vec<(String, String)> = Vec::new();
+        let after_row = match at {
+            Some(PendingCursor::Row(id)) => Some(id),
+            Some(PendingCursor::AfterStock) => None,
+            at => {
+                let after_delivery = match at {
+                    Some(PendingCursor::AfterDelivery(id)) => Some(id),
+                    _ => None,
+                };
+                let attention = self.store.attention(after_delivery, limit + 1).await?;
+                attention_entries(&attention, at.is_none(), &mut entries);
+                None
+            }
+        };
+        if entries.len() <= limit {
+            let rows = self
+                .store
+                .pending_rows(after_row, limit + 1 - entries.len())
+                .await?;
+            entries.extend(
+                rows.iter()
+                    .map(|r| (pending_item(r), cursor::encode_pending(r.trade_id))),
+            );
+        }
+        let more = entries.len() > limit;
+        entries.truncate(limit);
+        let mut page = Page::default();
+        page.next_cursor = if more {
+            entries.last().map(|(_, c)| c.clone())
+        } else {
+            None
+        };
+        page.items = entries.into_iter().map(|(item, _)| item).collect();
+        Ok(page)
     }
+}
+
+/// Appends the attention items in walk order: `rate_pending` (only when `with_rate`, i.e. the walk
+/// starts at the top), each `delivery_ready` row, then `stock_import`; a zero count has no item.
+fn attention_entries(a: &Attention, with_rate: bool, out: &mut Vec<(String, String)>) {
+    if with_rate && a.rate_pending_count > 0 {
+        let item = JsonObject::new()
+            .str("kind", "rate_pending")
+            .int("booking_count", a.rate_pending_count)
+            .finish();
+        out.push((
+            item,
+            cursor::encode_pending_cursor(PendingCursor::AfterRate),
+        ));
+    }
+    for r in &a.delivery_ready {
+        let at = PendingCursor::AfterDelivery(r.trade_id);
+        out.push((delivery_ready_item(r), cursor::encode_pending_cursor(at)));
+    }
+    if a.stock_import_count > 0 {
+        let item = JsonObject::new()
+            .str("kind", "stock_import")
+            .int("import_count", a.stock_import_count)
+            .str("detail", &stock_import_detail(&a.stock_import_commodities))
+            .finish();
+        out.push((
+            item,
+            cursor::encode_pending_cursor(PendingCursor::AfterStock),
+        ));
+    }
+}
+
+fn delivery_ready_item(r: &DeliveryReadyRow) -> String {
+    let detail = format!(
+        "{} {} {}",
+        e4_decimal(r.unallocated),
+        r.unit_code,
+        r.commodity_code
+    );
+    JsonObject::new()
+        .str("kind", "delivery_ready")
+        .str("delivery_ref", &r.delivery_ref)
+        .str("party_name", &r.party_name)
+        .str("detail", &detail)
+        .finish()
+}
+
+/// [`STOCK_IMPORT_DETAIL`], then `": "` and the distinct trimmed non-blank `commodities`, sorted
+/// ascending and joined with `" / "`, when there is any.
+fn stock_import_detail(commodities: &[String]) -> String {
+    let names: std::collections::BTreeSet<&str> = commodities
+        .iter()
+        .map(|c| c.trim())
+        .filter(|c| !c.is_empty())
+        .collect();
+    if names.is_empty() {
+        return STOCK_IMPORT_DETAIL.to_owned();
+    }
+    let names: Vec<&str> = names.into_iter().collect();
+    format!("{STOCK_IMPORT_DETAIL}: {}", names.join(" / "))
 }
 
 impl<S: ReadStore, P: Read> Read for ReadViews<S, P> {
