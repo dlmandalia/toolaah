@@ -1,11 +1,11 @@
-# node evidence/CR-222/app-check.cjs http://localhost:5140/ (built app at 6067040d, vite preview, gate fixture and clock)
+# node evidence/CR-222/app-check.cjs http://localhost:5140/ (built app at 362c5bc4, vite preview, gate fixture and clock)
 OK   11 nav buttons | Overview, Today, Gold Ledger, Silver Ledger, Delivery Dashboard, Reference Rate Pending, Received & Due, Stock, Contacts, Activity history, Settings
 OK   no destination shows "Not built yet" | all 11 render a screen
 OK   no input[type=password]
 OK   Reserve for DL-2041 toasts
 OK   the Stock button becomes Release reservation
 OK   Allocated actual shows the delivery actual weight
-OK   the notice says dealer decision recorded
+OK   Record explicit decision: the notice says dealer decision recorded
 OK   Issue demo DO & pro forma is enabled after reserve and decision
 OK   Issue toasts and closes
 OK   the button reads Documents · issued
@@ -15,9 +15,9 @@ OK   an empty reference toasts | Choose a received bar and provide a matched con
 OK   a reference confirms receipt
 OK   the badge reads Receipt confirmed
 OK   Activity history shows the chain | DL-2041 · stock allocation · bar 000471 reserved · source UI / DL-2041 · payment release decision · recorded with reason / DL-2041 · DO / pro forma · issued versions retained / DL-2041 · goods receipt · confirmed once · weight follows actual details and treatment
-OK   the created dialog shows the fixed text
-OK   after Close, Create is disabled
-OK   after Close, Revoke is enabled
+OK   Create demo API key: the dialog shows the fixed text
+OK   after Close, Create demo API key is disabled
+OK   after Close, Revoke demo API key is enabled
 OK   no input[type=password]
 OK   nothing stored | [0,0,""]
 requests: GET /v1/status?limit=200, GET /v1/pending?limit=200, GET /v1/events?limit=200

@@ -57,7 +57,7 @@ const check = (what, ok, detail = '') => { if (!ok) failed++; console.log(`${ok 
   await content(page, 'Record shortfall release decision').click();
   await page.locator('#decisionReason').fill('Dealer approved');
   await dialogButton(page, 'Record explicit decision').click();
-  check('the notice says dealer decision recorded', (await page.locator('#content .notice').textContent()).endsWith('Known shortfall: dealer decision recorded.'));
+  check('Record explicit decision: the notice says dealer decision recorded', (await page.locator('#content .notice').textContent()).endsWith('Known shortfall: dealer decision recorded.'));
   await content(page, 'Documents').click();
   check('Issue demo DO & pro forma is enabled after reserve and decision', await dialogButton(page, 'Issue demo DO & pro forma').isEnabled());
   await dialogButton(page, 'Issue demo DO & pro forma').click();
@@ -82,10 +82,10 @@ const check = (what, ok, detail = '') => { if (!ok) failed++; console.log(`${ok 
   // Settings: Create demo API key, then Close.
   await nav(page, 'Settings');
   await content(page, 'Create demo API key').click();
-  check('the created dialog shows the fixed text', (await page.locator('dialog code').textContent()) === 'DEMO-ONLY-KEY-NOT-VALID');
+  check('Create demo API key: the dialog shows the fixed text', (await page.locator('dialog code').textContent()) === 'DEMO-ONLY-KEY-NOT-VALID');
   await dialogButton(page, 'Close').click();
-  check('after Close, Create is disabled', await content(page, 'Create demo API key').isDisabled());
-  check('after Close, Revoke is enabled', await content(page, 'Revoke demo API key').isEnabled());
+  check('after Close, Create demo API key is disabled', await content(page, 'Create demo API key').isDisabled());
+  check('after Close, Revoke demo API key is enabled', await content(page, 'Revoke demo API key').isEnabled());
   check('no input[type=password]', (await page.locator('input[type=password]').count()) === 0);
   const stored = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
   check('nothing stored', stored[0] === 0 && stored[1] === 0 && stored[2] === '', JSON.stringify(stored));

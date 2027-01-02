@@ -6,8 +6,9 @@ job worktree on branch `factory/474-cr-222-ui-deliveries`. The Windows logs come
 Nothing opened a window on the desktop. The gate itself ran only in WSL, as `tools/ui-fidelity/INSTALL.md`
 requires. No core, PostgreSQL or container was used: the app-side `/v1/*` answers come from the gate's fixture.
 
-The gate (`gate.log`, `report.md`, `failures.md`), `app-check.log` and `ui-build.log` ran at `6067040d`, the last
-commit that changes `tools/ui-fidelity/fidelity.config.json` (the Manual receipts `eval`). The UI test logs
+The gate (`gate.log`, `report.md`, `failures.md`) and `ui-build.log` ran at `6067040d`, the last commit that
+changes `tools/ui-fidelity/fidelity.config.json` (the Manual receipts `eval`); `app-check.log` ran at `362c5bc4`
+on the same UI build, after its check labels were made to name each button. The UI test logs
 (Linux and Windows), `windows-ui-build.log` and `ui-fidelity-test.log` ran at `faec143a`, the last commit that
 changes `toolaah-ui/src`, `toolaah-ui/tests`, `tools/ui-fidelity/fixtures` or any `tools/ui-fidelity/*.mjs`; the
 later commits change only the gate config's one `eval`, `toolaah-ui/README.md`, `tools/ui-fidelity/INSTALL.md`
@@ -24,7 +25,7 @@ and this folder. Each log names its commit in its first line.
 | `windows-ui-build.log` | `cd toolaah-ui && npm run build` (Windows) | `vite build` succeeds. |
 | `ui-fidelity-test.log` | `cd tools/ui-fidelity && npm test` (Linux) | 6 pass. No `tools/ui-fidelity/*.mjs` file changed in this job (only `fidelity.config.json`, `fixtures/v1.json` and `INSTALL.md`), so no gate test was added. |
 | `app-check.log` | `node evidence/CR-222/app-check.cjs http://localhost:5140/` (built app, gate fixture and clock, real mouse and keyboard in Chromium) | All 11 nav buttons render a screen, none "Not built yet". Stock "Reserve for DL-2041", then the shortfall decision, then Documents and "Issue demo DO & pro forma" leave Stock's button disabled. Confirm receipt with an empty reference toasts "Choose a received bar and provide a matched confirmation reference."; with a reference it confirms. Settings "Create demo API key", then Close, leaves Create disabled and Revoke enabled. There is no `input[type=password]`, nothing is stored, every `/v1` request is a GET and every other request is a same-origin GET for the app files. |
-| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` from the worktree | The full factory checks: `toolaah checks passed`, exit 0. |
+| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` from the job worktree | The full factory checks: `toolaah checks passed`, exit 0. The first committed copy came from a clean clone of the branch at `5a428f94` (no untracked files), because the job worktree's run reads this folder's committed logs, `checks.log` included; the current copy is the job worktree's own run, with that log committed. |
 
 For the Windows run, `git archive faec143a toolaah-ui contracts` was unpacked to
 `C:\toolaah-wt\474-cr-222-ui-deliveries-winrun` (the UI tests read `contracts/` fixtures), `npm ci` was run there,
