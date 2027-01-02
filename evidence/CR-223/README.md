@@ -263,6 +263,27 @@ and assertion, the lock-order worker / round / run counts, and every `t0` and st
 is taken in `run` before `CREATE DATABASE`, outside every timed span. No sample is dropped. No
 product code, `ci.yml` or `contracts/sql` change.
 
-## Hosted rust-pg-all on this PR
+## Hosted rust-pg-all on this PR (#1028)
 
-See the section below, filled from the PR's CI runs.
+Head `a850787c` (the harness fix and the local evidence), workflow run
+[53238660781](https://github.com/dlmandalia/toolaah/actions/runs/53238660781). `rust-pg-all`
+passes no `--nocapture`, so a passing bench prints only its `ok` line (the `CR194-RESULT` lines
+appear only on failure). The `m21_handoff_bench` section of each attempt is saved next to this file.
+
+| Attempt | Job | rust-pg-all | bench::t5_t6 | bench::t6_release | bench::gate_close_20 | target | Log |
+|---|---|---|---|---|---|---|---|
+| 1 | [164868539391](https://github.com/dlmandalia/toolaah/actions/runs/53238660781/job/164868539391) | success | ok | ok | ok | `6 passed; 0 failed`, 27.68s | `ci-rust-pg-all-53238660781-attempt1.log` |
+| 2 | [164875786235](https://github.com/dlmandalia/toolaah/actions/runs/53238660781/job/164875786235) | success | ok | ok | ok | `6 passed; 0 failed`, 26.89s | `ci-rust-pg-all-53238660781-attempt2.log` |
+
+In both attempts the six tests finish one after another (for example attempt 2:
+`lock_order_forward_contention` 03:33:29.72, `gate_close_20` 03:33:33.16, `t5_t6` 03:33:34.22,
+`t6_release` 03:33:35.00, `lock_order_forward_pg_locks` 03:33:35.25, `lock_order_inverted`
+03:33:55.76), where before the three benches ended within 2 s of each other. The whole
+`rust-pg-all` job is green in both attempts: no other crate failed in it.
+
+Other checks on the PR that are red are outside `toolaah-outbox` and red on `origin/main`
+(`0d9ef664`, run 53233699921) too: `rust (ubuntu-latest)` fails
+`toolaah-core-bin --test pg_restart` (`pg_restart_core_recovers_without_restart`); `rust
+(windows-latest)` fails `toolaah-alloc --test commit_lock_lint` (`static_lint::commit_lock_lint_fail_*`)
+on this PR and `toolaah-ai-adapter --test mock_switch` on main; `ui-fidelity` was cancelled at its
+30-minute limit. This PR changes no code they build or run.
