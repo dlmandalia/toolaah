@@ -161,7 +161,12 @@ fn refused_connection_is_connect_error() {
         .unwrap()
         .local_addr()
         .unwrap();
-    let err = http::request(addr, "GET", "/", &[], None, SHORT).unwrap_err();
+    // Windows reports a refused loopback connect after about 2 s (CR-225).
+    #[cfg(windows)]
+    let timeout = Duration::from_secs(5);
+    #[cfg(not(windows))]
+    let timeout = SHORT;
+    let err = http::request(addr, "GET", "/", &[], None, timeout).unwrap_err();
     assert!(matches!(err, HttpError::Connect(_)), "{err:?}");
 }
 

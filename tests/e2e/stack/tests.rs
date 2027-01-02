@@ -172,7 +172,12 @@ fn stack_errors_typed_zero_writes() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.local_addr().unwrap()
     };
-    let err = wait_healthy(closed, "/readyz", &policy(2, 1000)).unwrap_err();
+    // Windows reports a refused loopback connect after about 2 s (CR-225).
+    #[cfg(windows)]
+    let refused = policy(2, 5000);
+    #[cfg(not(windows))]
+    let refused = policy(2, 1000);
+    let err = wait_healthy(closed, "/readyz", &refused).unwrap_err();
     assert!(
         matches!(&err, StackError::Exhausted { attempts, .. } if attempts.get() == 2),
         "{err:?}"
