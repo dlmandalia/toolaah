@@ -6,7 +6,9 @@ use toolaah_ports::{Error, ErrorCode, Page, PageReq, Read};
 use toolaah_read::status_sse::StatusProvider;
 use toolaah_read::views::{self, ReadViews};
 
-use super::{MemEvents, MemStore, block_on, event, field, parse_flat_object, row};
+use super::{
+    EMPTY_SUMMARY_ITEMS, MemEvents, MemStore, block_on, event, field, parse_flat_object, row,
+};
 
 fn code(r: Result<Page, Error>) -> ErrorCode {
     r.expect_err("an error").code
@@ -23,9 +25,11 @@ fn views_over(store: MemStore) -> ReadViews<views::MemStore, StatusProvider<MemS
 fn status_provider_serves_store_rows_through_read_views() {
     let store = MemStore::new(vec![row(7, "T-7", 100, 40), row(9, "T-9", 50, 0)]);
     let read = views_over(store.clone());
-    let page = block_on(read.status(PageReq::new(1))).unwrap();
-    assert_eq!(page.items.len(), 1);
-    let obj = parse_flat_object(&page.items[0]).expect("item is a JSON object");
+    // The CR-224 summary items, then the first row.
+    let page = block_on(read.status(PageReq::new(4))).unwrap();
+    assert_eq!(page.items.len(), 4);
+    assert_eq!(page.items[..3], EMPTY_SUMMARY_ITEMS);
+    let obj = parse_flat_object(&page.items[3]).expect("item is a JSON object");
     assert_eq!(field(&obj, "trade_id"), Some("7"));
     assert_eq!(field(&obj, "ref"), Some("T-7"));
     assert_eq!(field(&obj, "delivered_qty"), Some("40"));
@@ -40,7 +44,9 @@ fn status_provider_serves_store_rows_through_read_views() {
     assert_eq!(field(&obj, "trade_id"), Some("9"));
     assert_eq!(field(&obj, "pending"), Some("50"));
     assert_eq!(page.next_cursor, None);
-    assert_eq!(store.reads(), 2);
+    // First page: the summary and one positions read; the `p7` page reads positions only.
+    assert_eq!(store.reads(), 3);
+    assert_eq!(store.summaries(), 1);
     assert_eq!(store.writes(), 0);
 }
 

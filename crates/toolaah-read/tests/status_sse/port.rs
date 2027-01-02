@@ -3,7 +3,7 @@
 use toolaah_ports::PageReq;
 use toolaah_read::status_sse::StatusReader;
 
-use super::{MemStore, block_on, field, parse_flat_object, row};
+use super::{EMPTY_SUMMARY_ITEMS, MemStore, block_on, field, parse_flat_object, row};
 
 /// `contracts/fixtures/endpoints/getStatus/response.json`.
 const FIXTURE: &str =
@@ -18,6 +18,7 @@ fn status_sse_implements_port_against_mock() {
     let reader = StatusReader::new(store.clone());
 
     let mut seen = Vec::new();
+    let mut summary = Vec::new();
     let mut req = PageReq::new(200);
     let mut pages = 0;
     loop {
@@ -25,6 +26,12 @@ fn status_sse_implements_port_against_mock() {
         pages += 1;
         assert!(page.items.len() <= 200);
         for item in &page.items {
+            // CR-224 summary items lead the walk and carry `kind`, not `trade_id`.
+            if item.starts_with(r#"{"kind":"#) {
+                assert!(seen.is_empty(), "summary before every row: {item}");
+                summary.push(item.clone());
+                continue;
+            }
             let obj = parse_flat_object(item).expect("item is a JSON object");
             let id: i64 = field(&obj, "trade_id").expect("trade_id").parse().unwrap();
             seen.push(id);
@@ -35,6 +42,7 @@ fn status_sse_implements_port_against_mock() {
         }
     }
     assert_eq!(pages, 3);
+    assert_eq!(summary, EMPTY_SUMMARY_ITEMS);
     let want: Vec<i64> = (1..=450).map(|i| i * 3).collect();
     assert_eq!(seen, want, "each id once, ascending");
     assert_eq!(store.writes(), 0);
@@ -42,7 +50,8 @@ fn status_sse_implements_port_against_mock() {
 
 #[test]
 fn status_sse_implements_port_against_mock_exact_last_page() {
-    let rows = (1..=400).map(|i| row(i, "T", 1, 0)).collect();
+    // 397 rows and the 3 CR-224 summary items: exactly two full pages.
+    let rows = (1..=397).map(|i| row(i, "T", 1, 0)).collect();
     let reader = StatusReader::new(MemStore::new(rows));
     let first = block_on(reader.status(PageReq::new(200))).unwrap();
     assert_eq!(first.items.len(), 200);
@@ -64,11 +73,13 @@ fn status_sse_implements_port_against_mock_fixture_shape() {
     let fixture_item = parse_flat_object(&compact[start..end]).expect("fixture item object");
     assert!(field(&fixture_item, "trade_id").is_some());
 
+    // The row follows the three CR-224 summary items.
     let page = block_on(
-        StatusReader::new(MemStore::new(vec![row(101, "R", 5, 0)])).status(PageReq::new(1)),
+        StatusReader::new(MemStore::new(vec![row(101, "R", 5, 0)])).status(PageReq::new(4)),
     )
     .unwrap();
-    let obj = parse_flat_object(&page.items[0]).expect("item is a JSON object");
+    assert_eq!(page.items.len(), 4);
+    let obj = parse_flat_object(&page.items[3]).expect("item is a JSON object");
     for (key, _) in &fixture_item {
         assert!(field(&obj, key).is_some(), "fixture key {key} missing");
     }

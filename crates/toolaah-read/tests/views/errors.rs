@@ -30,7 +30,8 @@ fn views_errors_typed_zero_writes() {
         .expect("pending cursor");
     assert_ne!(dash_cursor, pend_cursor);
     let before = store.calls();
-    assert_eq!(before, 2);
+    // dashboard_rows once; the pending first page reads attention (CR-224), then pending_rows.
+    assert_eq!(before, 3);
 
     let bad: Vec<(&str, PageReq)> = vec![
         ("limit 0", PageReq::new(0)),
@@ -38,6 +39,15 @@ fn views_errors_typed_zero_writes() {
         ("limit max", PageReq::new(u16::MAX)),
         ("garbage", with_cursor(10, "garbage")),
         ("empty", with_cursor(10, "")),
+        // CR-224 non-canonical attention cursors and the status summary cursor.
+        ("a:", with_cursor(10, "a:")),
+        ("a:x", with_cursor(10, "a:x")),
+        ("a:d:", with_cursor(10, "a:d:")),
+        ("a:d:007", with_cursor(10, "a:d:007")),
+        ("a:d:-0", with_cursor(10, "a:d:-0")),
+        ("a:r:1", with_cursor(10, "a:r:1")),
+        ("p:o:1", with_cursor(10, "p:o:1")),
+        ("o:1", with_cursor(10, "o:1")),
     ];
     for (what, req) in &bad {
         let err = block_on(read.dashboard(req.clone())).expect_err(what);
@@ -64,7 +74,7 @@ fn views_errors_typed_zero_writes() {
     assert_eq!(err.code, ErrorCode::Busy);
     assert_eq!(failing.calls(), 2);
 
-    // Zero writes: ReadStore (src/views/store.rs) has only dashboard_rows and pending_rows, both
-    // reads, and ReadViews holds nothing else that can write. CountingStore implements the whole
+    // Zero writes: ReadStore (src/views/store.rs) has only dashboard_rows, pending_rows and
+    // attention, all reads, and ReadViews holds nothing else that can write. CountingStore implements the whole
     // trait above, so a write method added later would fail to compile here.
 }

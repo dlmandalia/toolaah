@@ -1,9 +1,11 @@
-//! U1.65 M26 `views` tests: `ReadViews` over `MemStore` and a mocked provider (AT-FR-33-a).
+//! U1.65 M26 `views` tests: `ReadViews` over `MemStore` and a mocked provider (AT-FR-33-a); the
+//! CR-224 attention items (`cr224.rs`).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the mock signatures trip
 // result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
 
 mod at_fr_33;
+mod cr224;
 mod errors;
 mod json;
 mod port;
@@ -16,7 +18,7 @@ use std::task::{Context, Poll, Waker};
 use async_trait::async_trait;
 use toolaah_ports::{Error, IstDate, MockRead, Page};
 use toolaah_read::views::{
-    DashboardKey, DashboardRow, MemStore, PendingRow, ReadStore, Side, TradeRecord,
+    Attention, DashboardKey, DashboardRow, MemStore, PendingRow, ReadStore, Side, TradeRecord,
 };
 
 /// Runs a future that never waits; store and mock futures are ready on the first poll.
@@ -34,7 +36,8 @@ pub const fn day(year: i32, month: u8, day: u8) -> IstDate {
     IstDate { year, month, day }
 }
 
-/// A trade record with no price, not void, nothing delivered.
+/// A trade record with no price (`OPEN_PRICED` state), not void, nothing delivered, fully allocated
+/// (so no CR-224 `delivery_ready` item), silver (commodity 1, `kg`), party `P-<counterparty_id>`.
 pub fn trade(
     trade_id: i64,
     side: Side,
@@ -54,6 +57,11 @@ pub fn trade(
         r#ref: format!("T-{trade_id}"),
         promised_date: None,
         delivered_qty: 0,
+        open_unpriced: false,
+        allocated_qty: qty,
+        party_name: format!("P-{counterparty_id}"),
+        commodity_code: "silver".into(),
+        unit_code: "kg".into(),
     }
 }
 
@@ -107,7 +115,7 @@ impl CountingStore {
     }
 }
 
-// ReadStore has exactly these two read methods and no write method, so no write path exists to count.
+// ReadStore has exactly these three read methods and no write method, so no write path exists to count.
 #[async_trait]
 impl ReadStore for CountingStore {
     async fn dashboard_rows(
@@ -127,6 +135,14 @@ impl ReadStore for CountingStore {
         match &self.fail {
             Some(e) => Err(e.clone()),
             None => self.inner.pending_rows(after, n).await,
+        }
+    }
+
+    async fn attention(&self, after_delivery: Option<i64>, n: usize) -> Result<Attention, Error> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        match &self.fail {
+            Some(e) => Err(e.clone()),
+            None => self.inner.attention(after_delivery, n).await,
         }
     }
 }
