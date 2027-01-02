@@ -24,7 +24,7 @@ names its own.
 | `windows-ui-build.log` | `cd toolaah-ui && npm run build` (Windows) | `vite build` succeeds. |
 | `ui-fidelity-test.log` | `cd tools/ui-fidelity && npm test` (Linux) | 6 pass. No `tools/ui-fidelity/*.mjs` file changed in this job (only `fixtures/v1.json` and `INSTALL.md`), so no gate test was added. |
 | `app-check.log` | `node evidence/CR-221/app-check.cjs http://localhost:9810/` (built app, gate fixture and clock, real mouse and keyboard in Chromium) | The FR-33 subview opens from the Contacts heading link by click and by Tab (4 presses from the Contacts nav button) + Enter, reads `GET /v1/dashboard?limit=200`, keeps Contacts as `aria-current="page"`, and moves focus to "Back to Contacts"; "Back to Contacts" by click and by Enter brings the two Contacts panels back and returns focus to the link. "+ New booking" opens `dialog#modal` with `#modalTitle` "New booking · SCR-07". There is no `input[type=password]`. A part-priced settlement saves and toasts. Every `/v1` request is a GET. |
-| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` from the worktree | The full factory checks. |
+| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` from the worktree | The full factory checks at `c93993dc` (this branch after merging `origin/main`): `toolaah checks passed`, exit 0. The run before it, at the same commit, failed only `cr_214_pc_boot::tests_static::s11_pg_init_selftest_root_cases` (another job's test, outside this job's paths; it passes on its own and in the rerun), under a host load average near 20. |
 
 For the Windows run, `git archive 4982b5a7 toolaah-ui contracts` was unpacked to
 `C:\toolaah-wt\471-cr-221-ui-today-winrun` (the UI tests read `contracts/` fixtures), `npm ci` was run there,
