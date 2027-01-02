@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized] target(s) in 0.21s
+     Running unittests lib.rs (/home/dipen/.cargo-target/1010/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 1 test
+test recovery_cr215::d01_core_recovers_after_postgres_only_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 485 filtered out; finished in 199.35s
+
+
+real	3m19.857s
+user	0m7.576s
+sys	0m15.316s

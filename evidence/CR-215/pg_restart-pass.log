@@ -1,0 +1,32 @@
+$ git rev-parse HEAD
+9bc4cdab26edb203c4e086dda34f2153989b31d7
+$ cargo test -p toolaah-core-bin --test pg_restart -- --nocapture
+   Compiling toolaah-db v0.1.0 (/home/dipen/toolaah-wt/465-cr-215-core-recovers/crates/toolaah-db)
+   Compiling toolaah-sheet v0.1.0 (/home/dipen/toolaah-wt/465-cr-215-core-recovers/crates/toolaah-sheet)
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/465-cr-215-core-recovers/crates/toolaah-core-bin)
+    Finished `test` profile [unoptimized] target(s) in 12.74s
+     Running tests/pg_restart.rs (/home/dipen/.cargo-target/1010/debug/build/toolaah-core-bin/64bfbd3b1b679a2d/out/pg_restart-64bfbd3b1b679a2d)
+
+running 1 test
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error returned from database: terminating connection due to administrator command at line 3286
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: Connection refused (os error 111)
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: Connection refused (os error 111)
+toolaah-core-bin: holding: due read failed: BUSY (3004): holding: database error
+toolaah-core-bin: reallot: claim failed: BUSY (3004): database is busy
+toolaah-core-bin: outbox: claim failed: BUSY (3004): database is busy
+toolaah-core-bin: ack_gate: replication read recovered after 2588 ms
+cr215: primary_stopped=2027-01-01T11:20:23.611Z readyz_503_at=2027-01-01T11:20:24.388Z (776 ms after stop) outage_write_status=503 readyz_during_outage=503 primary_accepting=2027-01-01T11:20:26.086Z readyz_200_at=2027-01-01T11:20:26.495Z recovery_ms=405
+cr215: after recovery: outage retry 201, its second retry 422, pre-restart repeat 422
+test pg_restart_core_recovers_without_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.40s
+
+exit=0
+$ docker ps -a --filter name=toolaah-cr215- ; docker network ls --filter name=toolaah-cr215-
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+NETWORK ID   NAME      DRIVER    SCOPE

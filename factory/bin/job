@@ -779,10 +779,19 @@ def _all_issues():
     return gh_json("issue", "list", "--state", "all", "--limit", "1000", "--json", "number,title,state,labels")
 
 
+# Lakshmana 2027-01-02: depends_on may name primary CR issues as well as U-ids.
+def dep_id(title):
+    u = uid_of(title)
+    if u:
+        return u
+    m = re.match('\\s*(CR-[0-9]+)\\s+—\\s+', title or "")
+    return m.group(1) if m else None
+
+
 def unmet_deps(number, all_issues=None, jobs=None):
     all_issues = all_issues if all_issues is not None else _all_issues()
     jobs = jobs if jobs is not None else {j["issue"]: j for j in all_jobs()}
-    uid_issue = {uid_of(i["title"]): i for i in all_issues if uid_of(i["title"])}
+    uid_issue = {dep_id(i["title"]): i for i in all_issues if dep_id(i["title"])}
     def merged(uid):
         i = uid_issue.get(uid)
         return bool(i) and (i["state"] == "CLOSED" or (jobs.get(i["number"]) or {}).get("stage") == "merged")
@@ -848,7 +857,7 @@ def cmd_queue():
     slots = CONCURRENCY - len(running(jobs.values()))
     rows = list(running_rows)
     all_issues = gh_json("issue", "list", "--state", "all", "--limit", "500", "--json", "number,title,state")
-    uid_issue = {uid_of(i["title"]): i for i in all_issues if uid_of(i["title"])}
+    uid_issue = {dep_id(i["title"]): i for i in all_issues if dep_id(i["title"])}
     def is_merged(uid):
         i = uid_issue.get(uid)
         return bool(i) and (i["state"] == "CLOSED" or (jobs.get(i["number"]) or {}).get("stage") == "merged")
