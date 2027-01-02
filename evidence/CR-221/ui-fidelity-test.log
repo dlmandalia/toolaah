@@ -1,0 +1,52 @@
+# cd tools/ui-fidelity && npm test (Linux) at 490db38b
+
+> test
+> node --test "test/*.test.mjs"
+
+TAP version 13
+# Subtest: actions run on both sides when a state has no per-side list
+ok 1 - actions run on both sides when a state has no per-side list
+  ---
+  duration_ms: 2.778513
+  type: 'test'
+  ...
+# Subtest: config-level lists run first, on their own side only
+ok 2 - config-level lists run first, on their own side only
+  ---
+  duration_ms: 0.412401
+  type: 'test'
+  ...
+# Subtest: a state-level per-side list replaces actions for that side only
+ok 3 - a state-level per-side list replaces actions for that side only
+  ---
+  duration_ms: 0.265801
+  type: 'test'
+  ...
+# Subtest: a missing selector fails that case, later cases still run, exit code 1
+ok 4 - a missing selector fails that case, later cases still run, exit code 1
+  ---
+  duration_ms: 37673.423113
+  type: 'test'
+  ...
+# Subtest: all cases passing exits 0
+ok 5 - all cases passing exits 0
+  ---
+  duration_ms: 2761.414057
+  type: 'test'
+  ...
+# Subtest: a bad config is a setup error: exit code 2
+ok 6 - a bad config is a setup error: exit code 2
+  ---
+  duration_ms: 1124.286572
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41637.842204
+exit code: 0
