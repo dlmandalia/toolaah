@@ -1,0 +1,91 @@
+# fresh postgres:16 cr224-pg-2344934-df5501
+$ TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=<throwaway PG16> cargo test -p toolaah-read --features postgres --test overview_cr224 --test pg --test status_sse --test views
+    Finished `test` profile [unoptimized] target(s) in 19.16s
+     Running tests/overview_cr224/main.rs (/home/dipen/.cargo-target/1027/debug/build/toolaah-read/af4bc30bd774f469/out/overview_cr224-af4bc30bd774f469)
+
+running 9 tests
+test overview_cr224_attention_items_and_order ... ok
+test overview_cr224_capture_responses ... ok
+test overview_cr224_attention_absent_when_nothing_pending ... ok
+test overview_cr224_database_failure_is_internal ... ok
+test overview_cr224_empty_database ... ok
+test overview_cr224_positions_and_desk_across_the_ist_boundary ... ok
+test overview_cr224_existing_rows_unchanged ... ok
+test overview_cr224_pagination ... ok
+test overview_cr224_reads_as_toolaah_app ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.41s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/1027/debug/build/toolaah-read/4e9f77d4c73411b8/out/pg-4e9f77d4c73411b8)
+
+running 23 tests
+test events::pg_events_paging_covers_every_row_once ... ok
+test events::pg_events_one_trade_in_seq_order_with_exact_json ... ok
+test actor::pg_party_ids_for_number_and_dest_class ... ok
+test events::pg_events_no_filter_returns_every_row ... ok
+test net::pg_net_party_filter ... ok
+test net::pg_net_golden_working_line_and_alloc_rows ... ok
+test net::pg_net_non_members_unchanged ... ok
+test net::pg_net_no_longer_live_members_are_non_members ... ok
+test read::pg_read_at_fr_62_a_status_row ... ok
+test read::pg_read_at_fr_33_a_dashboard_totals ... ok
+test net::pg_net_plan_has_no_per_trade_subplan ... ok
+test read::pg_read_dashboard_paging ... ok
+test read::pg_read_empty_db ... ok
+test read::pg_read_pending_paging ... ok
+test read::pg_read_pending_rows ... ok
+test read::pg_read_status_paging ... ok
+test rows::pg_report_rows_match_report_sql_and_filter_by_party ... ok
+test snapshot::pg_report_tx_reads_one_snapshot ... ok
+test rollback::pg_dropped_report_tx_rolls_back_and_frees_the_connection ... ok
+test trade_view::pg_trade_view_unknown_id_is_not_found ... ok
+test trade_view::pg_trade_view_peti_count_silver_and_gold ... ok
+test trade_view::pg_trade_view_lists_live_bars_only ... ok
+test timeout::pg_statement_timeout_is_57014_and_3007 ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.54s
+
+     Running tests/status_sse/main.rs (/home/dipen/.cargo-target/1027/debug/build/toolaah-read/e9d172953b23aee9/out/status_sse-e9d172953b23aee9)
+
+running 23 tests
+test at_fr_62::status_sse_at_fr_62_a ... ok
+test at_fr_62::status_sse_at_fr_62_a_ref_escaped ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_fan_out_and_frame_bytes ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_full_queue_drops_for_that_stream_only ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_heartbeat_every_15s ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_last_event_id_replay ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_stream_cap ... ok
+test cr224::status_sse_cr224_remaining_overflow_is_internal ... ok
+test cr224::status_sse_cr224_summary_items_lead ... ok
+test cr224::status_sse_cr224_summary_read_only_where_a_page_starts_in_it ... ok
+test events::status_sse_events_bad_cursor_is_validation_without_a_read ... ok
+test events::status_sse_events_filters_reach_the_store ... ok
+test errors::status_sse_errors_typed_zero_writes ... ok
+test events::status_sse_events_items_are_exact_json_in_seq_order ... ok
+test events::status_sse_events_limit_0_and_201_are_validation_without_a_read ... ok
+test events::status_sse_events_pages_2_2_1_without_gap_or_repeat ... ok
+test port::status_sse_implements_port_against_mock_fixture_shape ... ok
+test provider::status_provider_dashboard_and_pending_are_internal ... ok
+test provider::status_provider_events_reads_the_event_store_through_read_views ... ok
+test provider::status_provider_limit_0_and_201_are_validation ... ok
+test provider::status_provider_serves_store_rows_through_read_views ... ok
+test port::status_sse_implements_port_against_mock_exact_last_page ... ok
+test port::status_sse_implements_port_against_mock ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/views/main.rs (/home/dipen/.cargo-target/1027/debug/build/toolaah-read/ebf9989bc3d001ec/out/views-ebf9989bc3d001ec)
+
+running 9 tests
+test at_fr_33::views_at_fr_33_a ... ok
+test at_fr_33::views_dashboard_overflow_is_internal ... ok
+test at_fr_33::views_dashboard_void_only_group_and_rounding ... ok
+test cr224::views_cr224_attention_only_last_page_has_no_cursor ... ok
+test cr224::views_cr224_no_attention_item_when_nothing_pending ... ok
+test json::views_pending_ref_json_escaped ... ok
+test errors::views_errors_typed_zero_writes ... ok
+test cr224::views_cr224_attention_items_then_rows ... ok
+test port::views_implements_port_against_mock ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

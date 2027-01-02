@@ -101,7 +101,16 @@ host), rustc 1.100.0, Node v22.22.2, Docker `postgres:16`.
   That line is now stale for every field except `manual_receipts_paise`; `toolaah-ui/**` is out of
   scope here, so the line is recorded here for #1021 / the UI owner.
 - `crates/toolaah-core-bin/tests/wire_read_mount.rs::read_routes_answer_from_db` (run by CI
-  `rust-pg-all` with `--include-ignored`) and the already-skipped `wire_read.rs::wire_read` build
-  a partial schema (0001-0013 plus 0100 and 0105) that has no `trade_delivery_v.closed_short`
-  (0209) and no `sheet_old_excess_note` (0232), so `/v1/pending` is now 500 there. The file is
-  outside this issue's owned paths; see the job's build.md.
+  `rust-pg-all` with `--include-ignored`) built a partial schema without
+  `trade_delivery_v.closed_short` (0209) and `sheet_old_excess_note` (0232), so `/v1/pending` was
+  500 there. Per the ADR-052 addendum of 2027-01-02 (#1027) its `SQL` list now adds `0005_ask.sql`
+  (0209 reads `ask`) and `0209_trade_delivery_closed_short.sql`, and `0232_sheet_import.sql` is
+  applied through the existing grant-line stripping (`VIEWS`), so no role is needed. Every
+  assertion is kept. `wire_read.rs` is unchanged; it stays ignored and skipped in CI.
+
+## Round 2 logs
+
+| Log | Command |
+|---|---|
+| `r2-wire-read-mount.log` | `TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=<url> cargo test -p toolaah-core-bin --test wire_read_mount -- --include-ignored` on a fresh `postgres:16` with no `toolaah_*` roles: 4 passed, 0 failed. |
+| `r2-after.log` | `TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=<url> cargo test -p toolaah-read --features postgres --test overview_cr224 --test pg --test status_sse --test views` on the same PG16: 9, 23, 23 and 9 passed, 0 failed. |

@@ -1,0 +1,13 @@
+# HEAD 6df567f5 + wire_read_mount.rs round-2 edit; fresh postgres:16 cr224-pg-2344934-df5501, no toolaah_* roles
+$ TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=<throwaway PG16> cargo test -p toolaah-core-bin --test wire_read_mount -- --include-ignored
+    Finished `test` profile [unoptimized] target(s) in 0.22s
+     Running tests/wire_read_mount.rs (/home/dipen/.cargo-target/1027/debug/build/toolaah-core-bin/3fe027184dfd07af/out/wire_read_mount-3fe027184dfd07af)
+
+running 4 tests
+test no_pg_leaves_read_and_metrics_unset ... ok
+test pg_sets_read_and_metrics_with_no_io ... ok
+test read_routes_answer_from_db ... ok
+test metrics_rss_writes_a_row ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
