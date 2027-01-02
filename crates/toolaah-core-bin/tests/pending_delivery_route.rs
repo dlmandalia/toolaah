@@ -13,7 +13,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use toolaah_core_bin::wire::pending_delivery::PATH;
 
-/// One HTTP/1.1 GET with extra `headers` and `body`; the status, content type and body.
+/// One HTTP/1.1 GET with extra `headers` and `body`; the status, content type and body. With no
+/// status line in the answer it panics with the body write and response read results.
 async fn request(
     addr: SocketAddr,
     path: &str,
@@ -34,16 +35,21 @@ async fn request(
     req.push_str("\r\n");
     s.write_all(req.as_bytes()).await.unwrap();
     // A rejected oversized body may close the socket before all of it is written.
-    let _ = s.write_all(body).await;
+    let wrote = s.write_all(body).await;
     let mut buf = Vec::new();
-    let _ = s.read_to_end(&mut buf).await;
+    let read = s.read_to_end(&mut buf).await;
     let text = String::from_utf8_lossy(&buf).into_owned();
     let (head, rest) = text.split_once("\r\n\r\n").unwrap_or((&text, ""));
     let status = head
         .split(' ')
         .nth(1)
         .and_then(|c| c.parse().ok())
-        .unwrap_or(0);
+        .unwrap_or_else(|| {
+            panic!(
+                "no status line from {path}: body write {wrote:?}, response read {read:?}, {} bytes read: {text:?}",
+                buf.len()
+            )
+        });
     let ct = head
         .lines()
         .find_map(|l| {
@@ -84,8 +90,11 @@ async fn pending_delivery_route_body_cap_is_413() {
     ))
     .await;
     let big = vec![b' '; 512 * 1024 + 1];
-    let (status, _, body) = request(app.addr, PATH, &[], &big).await;
+    let (status, ct, body) = request(app.addr, PATH, &[], &big).await;
     assert_eq!(status, 413, "{body}");
+    assert_eq!(ct, "application/problem+json", "content-type of the 413");
+    let v: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(v["code_num"], 1004);
     app.stop();
 }
 

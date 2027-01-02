@@ -1,0 +1,15 @@
+command: toolaah_core_bin-<hash>.exe healthcheck --nocapture   (toolaah-core-bin lib tests, cargo test --locked --no-run --target x86_64-pc-windows-gnu -p toolaah-core-bin --lib on WSL2, run on the Windows host; branch round 2)
+exit_code: 0
+timestamp: 2027-01-02T00:53:16Z
+os: windows (Microsoft Windows [Version 10.0.26300.10253])
+---
+
+running 6 tests
+test healthcheck::tests::healthcheck_targets_core_readyz_on_loopback_8080 ... ok
+test healthcheck::tests::healthcheck_200_is_ok ... ok
+test healthcheck::tests::healthcheck_503_fails ... ok
+test healthcheck::tests::healthcheck_garbage_fails ... ok
+test healthcheck::tests::healthcheck_timeout_fails ... ok
+test healthcheck::tests::healthcheck_refused_fails ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 3.05s

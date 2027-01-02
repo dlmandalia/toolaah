@@ -138,12 +138,24 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::disallowed_methods)] // A wall-clock budget, not domain time.
     fn healthcheck_refused_fails() {
         let addr = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
             .unwrap()
             .local_addr()
             .unwrap();
-        assert_eq!(probe(addr, TIMEOUT), Err("connection refused".to_string()));
+        // Windows reports a refused loopback connect after about 2 s, past the 1 s `TIMEOUT`.
+        assert_eq!(
+            probe(addr, Duration::from_secs(5)),
+            Err("connection refused".to_string())
+        );
+        let start = std::time::Instant::now();
+        let res = probe(addr, TIMEOUT);
+        assert!(start.elapsed() < Duration::from_secs(5), "{res:?}");
+        assert!(
+            res == Err("connection refused".to_string()) || res == Err("timed out".to_string()),
+            "{res:?}"
+        );
     }
 
     #[test]
