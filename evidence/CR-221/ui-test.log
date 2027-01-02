@@ -1,4 +1,4 @@
-# cd toolaah-ui && npm test -- --reporter=verbose (Linux, WSL2 6.6.87.2-microsoft-standard-WSL2) at 490db38b
+# cd toolaah-ui && npm test -- --reporter=verbose (Linux, WSL2 6.6.87.2-microsoft-standard-WSL2) at 4982b5a7
 
 > toolaah-ui@0.1.0 test
 > vitest run --reporter=verbose
@@ -6,236 +6,218 @@
 
  RUN  v5.1.2 /home/dipen/toolaah-wt/471-cr-221-ui-today/toolaah-ui
 
- ✓ src/api/sse.test.ts > AT-NFR-2-a: re-allot reaches the caller within budget > delivers an SSE reallot DONE synchronously, before any timer advance 23ms
- ✓ src/api/sse.test.ts > AT-NFR-2-a: re-allot reaches the caller within budget > with SSE in error, delivers DONE within 250 ms of the server switching to DONE 8ms
- ✓ src/api/sse.test.ts > AT-FR-22-a: a save's re-allot arrives in order, once each > delivers PENDING v2 then DONE v2 once each, even when DONE v2 is replayed 4ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (a) SSE open, no save: never polls in 5 s 3ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (b) SSE error: polls at a 250 ms cadence 6ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (b) a stream that never opens is polled within one interval 4ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) SSE open, save, no event: no poll before 2 s, then every 250 ms 5ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) an event within 2 s of the save cancels the silence watch 2ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) a poll never starts while one is in flight 5ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (d) a poll returning DONE stops polling 4ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (d) a DONE over SSE stops polling started by an error 2ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (e) SSE errors, then opens and delivers an event: polling stops; a later error polls again 4ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (f) replayed, older and racing updates are not delivered twice or out of order 3ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (g) unsubscribe closes the stream, clears every timer and ignores a fetch in flight 5ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) a fetcher 404 / code 1003 gives not_found and stops polling 6ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) a code 1003 without a status is not_found too 4ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) any other fetcher rejection is poll_failed and retried on the next tick 2ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (i) malformed data gives bad_event and the subscription keeps working 2ms
- ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (j) opens /v1/trades/{id}/events, listens for reallot, and never sets Last-Event-ID 5ms
- ✓ src/api/client.test.ts > AT-FR-1-a > sends a POST and a PATCH through the wrapped client to the server, with no Authorization 22ms
- ✓ src/api/client.test.ts > AT-FR-10-a > does not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key 8ms
- ✓ src/api/client.test.ts > AT-FR-95-a > marks every write (POST, PATCH, versioned action) with X-Source: ui 3ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > resolves a 2001 end to end, keeping theirs where the user picks it 4ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2002 to its title and action with exactly one request 2ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2003 to its title and action with exactly one request 3ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2005 to its title and action with exactly one request 2ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a 503 BUSY after retry_after_ms and stops after 2 retries 11ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a BUSY that recovers on retry as a success 4ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a network error on a POST with the same Idempotency-Key 2ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a typed network error after 2 retries, and never retries a GET 2ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > does not retry a 428 or a 3001 QUORUM_LOST 2ms
- ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a 202 IN_PROGRESS and a replayed 200 as typed results 2ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > converts the PRD inputs to the fixture spot strings 7ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > trims surrounding whitespace 1ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders the four inputs for SPOT_USD on buy 78ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for FIXED_MCX on buy 4ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for UNFIXED_MCX_LATER on buy 4ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for OUTRIGHT on buy 3ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > AT-FR-22-a 106ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_implements_port_against_mock 28ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 401 22ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 404 22ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 500 23ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders the four inputs for SPOT_USD on sell 18ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for FIXED_MCX on sell 3ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for UNFIXED_MCX_LATER on sell 4ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for OUTRIGHT on sell 3ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > sell shows GST 3% and TDS 0.10%, no TCS 7ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > buy shows TDS 0.05% only, no GST or TCS 5ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > formats paise with Indian grouping 6ms
- ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > shows an empty state without amounts, never ₹0.00 7ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > sends the base request plus the four spot keys exactly once 4ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > adds no spot keys when pricing type is not SPOT_USD 1ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > accepts negative and zero premium and zero duty 1ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > displays a saved trade and round-trips 1ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > empty spot: typed error, zero sends, message by the field 15ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > abc FX: typed error, zero sends, message by the field 11ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 1,000 duty: typed error, zero sends, message by the field 9ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 5 dp spot: typed error, zero sends, message by the field 10ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 3 dp duty: typed error, zero sends, message by the field 9ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 503 BUSY 29ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 504 DEADLINE 20ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes rejected 18ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes trade_id mismatch 17ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes bad row 17ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes unlisted status and non-problem body 1ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact parser > parses the contract fixture 0ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact parser > accepts a digit-string trade_id and ignores unknown row fields 1ms
- ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact parser > returns IMPACT_SHAPE without throwing for bad bodies 1ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > -1 spot: typed error, zero sends, message by the field 10ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 0 FX: typed error, zero sends, message by the field 13ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > -1 duty: typed error, zero sends, message by the field 9ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 20-digit spot: typed error, zero sends, message by the field 41ms
- ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > never throws and produces no fragment on failure 2ms
- ✓ tests/today_eod/today_eod.test.tsx > AT-FR-28-a > shows four findings grouped by kind, then no differences for the Rs 1 case 190ms
- ✓ tests/today_eod/today_eod.test.tsx > AT-FR-28-a > keeps server order within a kind and drops nothing 59ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > is the default export too 2ms
- ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > offers Mark sent in HELD_UNPOSTED, SEND_UNKNOWN and ACKED 214ms
- ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > shows age, attempts and the last reason of each row 42ms
- ✓ tests/allotment/allotment.test.tsx > AT-FR-84-a > keeps the server's pinned bar marked after a re-run 230ms
- ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > sends a valid xlsx once as the raw body and shows its plan 36ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > starts idle with Run check disabled and makes no call 17ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > defaults the date to today in Asia/Kolkata 62ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > disables Run check when the date is empty 23ms
- ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-30-a > every field is editable whatever the pricing type or re-allot state 256ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > offers Mark sent in HELD_UNPOSTED, SEND_UNKNOWN and ACKED 150ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > shows age, attempts and the last reason of each row 31ms
  ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > shows a loading status until the first read answers 14ms
- ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > a failed list read offers Retry, which reads again 45ms
- ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > draws buttons only from actions[] 20ms
- ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > refuses a non-xlsx file with a message and no call 27ms
- ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > accepts the extension in any case 37ms
+ ✓ tests/today_eod/today_eod.test.tsx > AT-FR-28-a > shows four findings grouped by kind, then no differences for the Rs 1 case 184ms
+ ✓ tests/today_eod/today_eod.test.tsx > AT-FR-28-a > keeps server order within a kind and drops nothing 30ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > is the default export too 1ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > starts idle with Run check disabled and makes no call 18ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > a failed list read offers Retry, which reads again 43ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > draws buttons only from actions[] 28ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-84-a > keeps the server's pinned bar marked after a re-run 215ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > sends a valid xlsx once as the raw body and shows its plan 39ms
+ ✓ tests/do/do.test.tsx > AT-FR-26-a > lists versions newest first, keeps the full sha256 in title and marks only the issued one current 126ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no null 43ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no "" 38ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > defaults the date to today in Asia/Kolkata 49ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > disables Run check when the date is empty 21ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > calls runEod once with the date, the same File and a key; a double click gives one call 68ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > shows A sell 100 − 35 = 65, its dated rows, then a separate No date row of 5 last 155ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > leaves out a No date row whose pending is 0 70ms
+ ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > asks 'Seen in the LKS group?' and Yes sends seen_in_group: true with the row version 95ms
+ ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > 'No' sends nothing, hides Mark sent and leaves Resend and Drop 58ms
+ ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > an ACKED row answered 'No' keeps no Mark sent 39ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > refuses a non-xlsx file with a message and no call 25ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > accepts the extension in any case 45ms
  ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > refuses an xlsx over 10 MB with a message and no call 15ms
- ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows one row per party with its own file and downloads only that file 31ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > calls runEod once with the date, the same File and a key; a double click gives one call 81ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > AT-FR-51-a: a bar or box is saved with its bar no.; no bar no. is refused 353ms
- ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-30-a > a rate edit sends only mcx_paise with If-Match, then follows the new version 155ms
- ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows a download error on its own row only 20ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows one row per party with its own file and downloads only that file 32ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > creates once with an invoice no. linked 98ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when price_fixed fails 48ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 500 INTERNAL on page 1 to PROBLEM 24ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > reuses the key on Retry after 503 and uses a new key after the file or date changes 70ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > shows Check in progress on 202 and makes no further call 40ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > AT-FR-51-a: a bar or box is saved with its bar no.; no bar no. is refused 328ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-7-a > marks rows missing counterparty or price INCOMPLETE, first, with — for missing cells 119ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows MCX without premium as INCOMPLETE awaiting premium with — for allotment, DO and net 23ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows allotment, DO and net for a complete row that carries them 31ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > keeps A buy (30) and sell (65) as separate sections, buy first, never netted 56ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > flags a row with incomplete_qty > 0 as INCOMPLETE with that quantity, and no other row 38ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows a download error on its own row only 28ms
  ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows an empty state for no files 8ms
- ✓ tests/allotment/allotment.test.tsx > AT-FR-116-a > never sends: no send or yes control, and buttons only download 25ms
- ✓ tests/do/do.test.tsx > AT-FR-26-a > lists versions newest first, keeps the full sha256 in title and marks only the issued one current 136ms
- ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no null 40ms
- ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no "" 26ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > reuses the key on Retry after 503 and uses a new key after the file or date changes 73ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > shows Check in progress on 202 and makes no further call 76ms
- ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > asks 'Seen in the LKS group?' and Yes sends seen_in_group: true with the row version 113ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > AT-FR-102-a: a matching bar is flagged until marked same or distinct; zeros kept 100ms
- ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-105-a > two GST companies and no pick: required message, zero calls; a pick is sent 112ms
- ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-105-a > one GST company is preselected and sent 75ms
- ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > submits the exact body once with a key, even on double click 64ms
- ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the key on Retry and makes a new one after an edit 66ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > shows A sell 100 − 35 = 65, its dated rows, then a separate No date row of 5 last 138ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > leaves out a No date row whose pending is 0 30ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > keeps A buy (30) and sell (65) as separate sections, buy first, never netted 40ms
- ✓ tests/do/do.test.tsx > AT-FR-89-a > creates once with an invoice no. linked 100ms
- ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when price_fixed fails 26ms
- ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_linked fails 38ms
- ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-7-a > marks rows missing counterparty or price INCOMPLETE, first, with — for missing cells 159ms
- ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows MCX without premium as INCOMPLETE awaiting premium with — for allotment, DO and net 38ms
- ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows allotment, DO and net for a complete row that carries them 26ms
- ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > 'No' sends nothing, hides Mark sent and leaves Resend and Drop 116ms
- ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > an ACKED row answered 'No' keeps no Mark sent 40ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > refuses a file over 10 MB before any call 69ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > accepts a file of exactly 10 MB 72ms
- ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the upload key and file on Retry 37ms
- ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows a running job and makes no further call 43ms
- ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows an in-progress replay without an id 50ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery PRD v0.55 fixture > flags a row with incomplete_qty > 0 as INCOMPLETE with that quantity, and no other row 52ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > renders three parties in the given order, then grand totals per side, one line per commodity/unit 71ms
- ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_bars_match fails 28ms
- ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_totals_match fails 32ms
- ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when collector_matches fails 24ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-116-a > never sends: no send or yes control, and buttons only download 30ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_linked fails 54ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_bars_match fails 38ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_totals_match fails 51ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VERSION_STALE: typed message, no raw JSON, only the one failing write 260ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > refuses a file over 10 MB before any call 45ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > accepts a file of exactly 10 MB 38ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > renders a hostile detail as literal text 30ms
+ ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > warns 'may duplicate' before calling, and Cancel calls nothing 102ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > renders the prototype's Overview markup and text from the live reads 197ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > calls only getPending and getStatus, within limit, and pages with the cursor 100ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > pages the status read when its next_cursor is set 78ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > renders three parties in the given order, then grand totals per side, one line per commodity/unit 87ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > has no input, select or date/range/party control 27ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > calls the read port once on mount with zero arguments 32ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > shows a nothing-pending message for an empty snapshot 25ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > submits the exact body once with a key, even on double click 73ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the key on Retry and makes a new one after an edit 85ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when collector_matches fails 25ms
  ✓ tests/do/do.test.tsx > AT-FR-90-a > shows the Aadhaar last 4 only, in the DOM and in the parsed view 20ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > calls only getPending and getStatus, within limit, and pages with the cursor 78ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > pages the status read when its next_cursor is set 82ms
- ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-105-a > switching to a party that does not own the pick clears it 47ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > renders the prototype fields in order with the notice and one primary button 97ms
- ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > warns 'may duplicate' before calling, and Cancel calls nothing 88ms
- ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows field errors and makes no call for a bad form 33ms
- ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > starts idle 23ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > renders a hostile detail as literal text 72ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > never reads the file 77ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > has no input, select or date/range/party control 30ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > calls the read port once on mount with zero arguments 25ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery dashboard all parties > shows a nothing-pending message for an empty snapshot 37ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts_implements_port_against_mock: one call per save, keys, in-flight and 202 299ms
  ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_issuer fails 31ms
- ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_company fails 33ms
- ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_logistics fails 19ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > has no Load more when both next_cursor values are null 19ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > renders the getPending contract fixture as one row with no error 27ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > lets an explicit server state win over the derived one 11ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 401 to PROBLEM with the error state, Retry and no writes 84ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > renders the prototype's Overview markup and text from the live reads 138ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 401 to PROBLEM, keeps the plan, writes nothing 135ms
- ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > each attempt gets a fresh Idempotency-Key and Retry keeps it 157ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > a create matches the createTrade fixture body exactly 163ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > 3007 shows a retry message and no report; Retry calls the port again and renders it 102ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > 400 with code 2026 shows a plain message and no report 19ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > AT-FR-102-a: a matching bar is flagged until marked same or distinct; zeros kept 134ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: opens on Overview 104ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VALIDATION: typed message, no raw JSON, only the one failing write 113ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 500 INTERNAL on page 1, waits for Retry, writes nothing 239ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 503 BUSY on page 1 to PROBLEM 7ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 503 BUSY on page 1, waits for Retry, writes nothing 80ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 504 DEADLINE on page 1 to PROBLEM 1ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-30-a > every field is editable whatever the pricing type or re-allot state 350ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > calls escalate exactly once per click, with the actor 143ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > never escalates without a click 28ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > sends one escalate while one is in flight 50ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > GETs only /v1/status and /v1/pending, limit=200, with X-Source: ui, following next_cursor 83ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > has no Load more when both next_cursor values are null 35ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > renders the getPending contract fixture as one row with no error 21ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > lets an explicit server state win over the derived one 12ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_implements_port_against_mock > never reads the file 32ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 401 to PROBLEM with the error state, Retry and no writes 89ms
+ ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > renders the prototype's Gold Ledger markup from the status read 142ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the upload key and file on Retry 29ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows a running job and makes no further call 33ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows an in-progress replay without an id 24ms
+ ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > each attempt gets a fresh Idempotency-Key and Retry keeps it 175ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_company fails 54ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_logistics fails 31ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > allows different rates and sends both trade ids 61ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > BUSY: typed message, no raw JSON, only the one failing write 97ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > DEADLINE: typed message, no raw JSON, only the one failing write 75ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > 3007 shows a retry message and no report; Retry calls the port again and renders it 71ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > 400 with code 2026 shows a plain message and no report 10ms
  ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > 403 with code 2027 shows a plain message and no report 10ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > falls back to the HTTP status when the Problem has no code_num 15ms
- ✓ tests/do/do.test.tsx > AT-FR-91-a > allows different rates and sends both trade ids 44ms
- ✓ tests/do/do.test.tsx > AT-FR-99-a > shows -R numbers as handed in and marks burned numbers 27ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 500 INTERNAL: typed error, Retry, rows kept, zero writes, no navigation 78ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 503 BUSY: typed error, Retry, rows kept, zero writes, no navigation 73ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > shows a generic error with Retry for an unknown status 33ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > shows a generic error with Retry for a network rejection 59ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 422 to PROBLEM with the error state, Retry and no writes 72ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 500 to PROBLEM with the error state, Retry and no writes 89ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 409 to PROBLEM, keeps the plan, writes nothing 80ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 413 to PROBLEM, keeps the plan, writes nothing 81ms
- ✓ tests/held_posts/held_posts.test.tsx > drop > needs a reason before it calls 105ms
- ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 409 / 2014 says the state changed and re-reads the list 87ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > GETs only /v1/status and /v1/pending, limit=200, with X-Source: ui, following next_cursor 88ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > shows the loading status until both reads answer 56ms
- ✓ tests/do/do.test.tsx > AT-FR-99-a > shows a series conflict and nothing as created 90ms
- ✓ tests/do/do.test.tsx > AT-FR-118-a > lists the four pack parts in order 37ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > 120 kg silver and decimal inputs convert exactly 132ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > qty 0.2 rate 0.3 premium -500 is exact 78ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 504 DEADLINE: typed error, Retry, rows kept, zero writes, no navigation 90ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 503 to PROBLEM with the error state, Retry and no writes 80ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > shows a generic error with Retry for a body that does not parse 48ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery parseSnapshot > accepts the PRD fixture and rejects partial or float bodies 1ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > G-61-7: renders 10 − 9.7 − 0.1 = 0.2 on the working line and the grand line 24ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > hides netted at 0 and when the key is missing: the three-term line exactly as today 37ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a negative netted with the parse error and no report 20ms
- ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 2016 and 2001 each show their own message 119ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a netted line whose booked − delivered − netted is not pending 37ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a netted that is not a scaled integer 0ms
- ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > leaves buy and gold lines (netted 0) unchanged beside a netted sell line 16ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > a 500 problem shows the alert with Retry, and Retry loads the Overview 167ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 422 to PROBLEM, keeps the plan, writes nothing 87ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > network rejection: typed error, Retry, rows kept, zero writes, no navigation 67ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > unparseable item: typed error, Retry, rows kept, zero writes, no navigation 46ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > loading: shows a loading status while the reads are in flight 6ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > empty: shows No bookings 9ms
- ✓ tests/do/do.test.tsx > AT-FR-118-a > blocks Create and Approve when a part is missing 80ms
- ✓ tests/do/do.test.tsx > AT-FR-118-a > shows a server BLOCKED_DO refusal and has no send control 52ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > qty 0.0001 rate 0.1 premium 0.2 is exact 82ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > loaded: shows one row per booking inside the panel 39ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > error: shows the error and Retry when the first load fails 11ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 504 to PROBLEM with the error state, Retry and no writes 73ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps network to NETWORK with the error state, Retry and no writes 65ms
- ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > re-reads the list after a successful write 48ms
- ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after resend, updates the row and closes on POSTED 44ms
- ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after mark-sent and closes on unmount 45ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 500 to PROBLEM, keeps the plan, writes nothing 96ms
- ✓ tests/do/do.test.tsx > do_implements_port_against_mock > creates with the generated body and headers, one call per double click 94ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > a network failure and an unexpected status show their own alerts 46ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > a bad shape shows the result-shape alert 19ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Fix rates switches #title to Reference Rate Pending, as the prototype's go() 62ms
- ✓ tests/held_posts/held_posts.test.tsx > events > does not subscribe after a drop 44ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 200 {foo:1} to RESULT_SHAPE with the error state, Retry and no writes 69ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 503 to PROBLEM, keeps the plan, writes nothing 131ms
- ✓ tests/do/do.test.tsx > do_implements_port_against_mock > reuses the key on Retry after 503 and stops at 202 118ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Prepare delivery switches #title to Deliveries, as the prototype's go() 65ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Review import switches #title to Stock, as the prototype's go() 64ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > maps the pricing method for all three cases 199ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 200 MISMATCH item to RESULT_SHAPE with the error state, Retry and no writes 102ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > AT-FR-74-a contacts: adds a second and third number using each returned version 477ms
- ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > renders the prototype's Gold Ledger markup from the status read 170ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 504 to PROBLEM, keeps the plan, writes nothing 81ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps network to NETWORK, keeps the plan, writes nothing 69ms
- ✓ tests/do/do.test.tsx > do_implements_port_against_mock > uses a fresh key for a new submit 85ms
- ✓ tests/do/do.test.tsx > do_implements_port_against_mock > approves the view's DO when there is no create in this session 43ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Open today switches #title to Today, as the prototype's go() 55ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > the desk date comes from the Shell clock in Asia/Kolkata 58ms
- ✓ tests/overview/overview.test.tsx > Overview (CR-220) > singular counts read as the prototype's singular rows 54ms
- ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parses the fixture and skips items of other kinds 1ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > falls back to the HTTP status when the Problem has no code_num 8ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > shows a generic error with Retry for an unknown status 27ms
+ ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > renders the prototype's Deliveries markup from the pending read 196ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: each nav click shows its mock and updates the header 271ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 504 DEADLINE on page 1, waits for Retry, writes nothing 71ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 503 BUSY on page 2 after page 1 succeeded to PROBLEM 1ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > offers no Escalate button for a query that is not open 25ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > shows a replayed result as the same banner, not a new one 60ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > shows 2021 QUERY_ESCALATE_STATE through the error union and does not retry 27ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-30-a > a rate edit sends only mcx_paise with If-Match, then follows the new version 202ms
+ ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > Select delivery opens the gold selection dialog; its save toasts and closes 146ms
+ ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > Edit / create gold booking opens New booking; Review incoming stock goes to Stock 90ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > shows the loading status until both reads answer 111ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 500 INTERNAL: typed error, Retry, rows kept, zero writes, no navigation 81ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 503 BUSY: typed error, Retry, rows kept, zero writes, no navigation 43ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 422 to PROBLEM with the error state, Retry and no writes 96ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows field errors and makes no call for a bad form 41ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > starts idle 12ms
+ ✓ tests/do/do.test.tsx > AT-FR-99-a > shows -R numbers as handed in and marks burned numbers 21ms
+ ✓ tests/do/do.test.tsx > AT-FR-99-a > shows a series conflict and nothing as created 69ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > shows a generic error with Retry for a network rejection 61ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery error states > shows a generic error with Retry for a body that does not parse 30ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery parseSnapshot > accepts the PRD fixture and rejects partial or float bodies 3ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > G-61-7: renders 10 − 9.7 − 0.1 = 0.2 on the working line and the grand line 12ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > hides netted at 0 and when the key is missing: the three-term line exactly as today 31ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 503 BUSY on page 2 after page 1 succeeded, waits for Retry, writes nothing 73ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps rejected promise to NETWORK 2ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for rejected promise, waits for Retry, writes nothing 61ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 200 body {foo:1} to RESULT_SHAPE 1ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > banners listed > shows each banner from GET /v1/banners 17ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > banners listed > pages on with the cursor 25ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > banners listed > says so when the banners cannot be read 33ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA HELD: the banner shows and nothing offers a resend 19ms
+ ✓ tests/held_posts/held_posts.test.tsx > drop > needs a reason before it calls 104ms
+ ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 409 / 2014 says the state changed and re-reads the list 58ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: an empty screen map shows the placeholder everywhere 128ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: a requested route opens that destination 20ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > INTERNAL: typed message, no raw JSON, only the one failing write 84ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts_implements_port_against_mock: one call per save, keys, in-flight and 202 307ms
+ ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Settle weight opens SCR-14 with the prototype's markup and projection 130ms
+ ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > the settlement mode and inputs drive #priced and #projection like setMode()/calc() 82ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a negative netted with the parse error and no report 28ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a netted line whose booked − delivered − netted is not pending 44ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a netted that is not a scaled integer 1ms
+ ✓ tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > leaves buy and gold lines (netted 0) unchanged beside a netted sell line 20ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-105-a > two GST companies and no pick: required message, zero calls; a pick is sent 147ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-105-a > one GST company is preselected and sent 75ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 504 DEADLINE: typed error, Retry, rows kept, zero writes, no navigation 68ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > network rejection: typed error, Retry, rows kept, zero writes, no navigation 58ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 401 to PROBLEM, keeps the plan, writes nothing 105ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 409 to PROBLEM, keeps the plan, writes nothing 63ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > a 500 problem shows the alert with Retry, and Retry loads the Overview 120ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > a network failure and an unexpected status show their own alerts 47ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > a bad shape shows the result-shape alert 25ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: + New booking calls the handler, and is inert without one 102ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: nav items are native buttons reachable by keyboard 61ms
+ ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > an error shows the alert with Retry; a bad shape gives the result-shape alert 42ms
+ ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > renders the prototype's Silver Ledger markup from the status read 50ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 500 to PROBLEM with the error state, Retry and no writes 62ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 503 to PROBLEM with the error state, Retry and no writes 86ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 200 body {foo:1}, waits for Retry, writes nothing 59ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps row with numeric net_value to RESULT_SHAPE 1ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for row with numeric net_value, waits for Retry, writes nothing 59ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps row with period 2026-13 to RESULT_SHAPE 1ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA UNKNOWN: the banner shows and nothing offers a resend 44ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA DONE: the banner shows and nothing offers a resend 42ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > IN_PROGRESS: typed message, no raw JSON, only the one failing write 102ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > lists the four pack parts in order 34ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > blocks Create and Approve when a part is missing 85ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > unparseable item: typed error, Retry, rows kept, zero writes, no navigation 47ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > loading: shows a loading status while the reads are in flight 9ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > empty: shows No bookings 15ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > loaded: shows one row per booking inside the panel 48ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > error: shows the error and Retry when the first load fails 17ms
+ ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > offers no resend in the error, network and not-open states 102ms
+ ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 2016 and 2001 each show their own message 174ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 413 to PROBLEM, keeps the plan, writes nothing 64ms
+ ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Save draft settlement toasts and closes on valid input only 94ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Fix rates switches #title to Reference Rate Pending, as the prototype's go() 87ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 504 to PROBLEM with the error state, Retry and no writes 120ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VALIDATION on a form keeps the input beside the message 112ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for row with period 2026-13, waits for Retry, writes nothing 62ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps status 418 to UNEXPECTED_RESPONSE 1ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for status 418, waits for Retry, writes nothing 52ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 503 with a body that is not a Problem to UNEXPECTED_RESPONSE 1ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > shows a server BLOCKED_DO refusal and has no send control 108ms
+ ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > re-reads the list after a successful write 75ms
+ ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after resend, updates the row and closes on POSTED 65ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 422 to PROBLEM, keeps the plan, writes nothing 102ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > AT-FR-105-a > switching to a party that does not own the pick clears it 66ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > renders the prototype fields in order with the notice and one primary button 94ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > a retry after BUSY reuses the first Idempotency-Key 98ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > a pending save disables the button and a second click records no second write 79ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 503 with a body that is not a Problem, waits for Retry, writes nothing 49ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > recovers to the table after Retry succeeds 73ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Prepare delivery switches #title to Deliveries, as the prototype's go() 106ms
+ ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Record shortfall release decision opens SCR-17; a blank reason keeps it open, a reason toasts 151ms
+ ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Allocate bars goes to Stock and Activity history to Activity history 92ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps network to NETWORK with the error state, Retry and no writes 81ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 200 {foo:1} to RESULT_SHAPE with the error state, Retry and no writes 71ms
+ ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > the projection basis comes from the read; errors and bad shapes show the alert 40ms
+ ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > Select delivery toggles the inline selection form; its save toasts 155ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > creates with the generated body and headers, one call per double click 151ms
+ ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after mark-sent and closes on unmount 55ms
+ ✓ tests/held_posts/held_posts.test.tsx > events > does not subscribe after a drop 98ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 500 to PROBLEM, keeps the plan, writes nothing 120ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 503 to PROBLEM, keeps the plan, writes nothing 59ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Review import switches #title to Stock, as the prototype's go() 114ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > a create matches the createTrade fixture body exactly 201ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 200 MISMATCH item to RESULT_SHAPE with the error state, Retry and no writes 48ms
+ ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > Weight history opens SCR-15; Preview application toasts; Edit booking opens New booking 197ms
+ ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > Search company and Direction filter the party panels; Delivery details goes to Deliveries 120ms
+ ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > parseLedger is pure, skips other kinds and reports bad shapes 11ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 504 to PROBLEM, keeps the plan, writes nothing 77ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > Open today switches #title to Today, as the prototype's go() 117ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > the desk date comes from the Shell clock in Asia/Kolkata 29ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > reuses the key on Retry after 503 and stops at 202 137ms
+ ✓ tests/overview/overview.test.tsx > Overview (CR-220) > singular counts read as the prototype's singular rows 60ms
+ ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parses the fixture and skips items of other kinds 4ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parsePage rejects null without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parsePage rejects a number without throwing 0ms
- ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parsePage rejects an array without throwing 0ms
+ ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parsePage rejects an array without throwing 1ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parsePage rejects items not an array without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parsePage rejects a numeric cursor without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parsePage rejects a missing cursor without throwing 0ms
@@ -247,7 +229,7 @@
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a non-decimal nominal without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a numeric nominal without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects an empty unit without throwing 0ms
- ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a negative count without throwing 0ms
+ ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a negative count without throwing 9ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a fractional count without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a non-integer paise without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects paise beyond i64 without throwing 0ms
@@ -255,294 +237,312 @@
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a missing delivery ref without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a non-string detail without throwing 0ms
  ✓ tests/overview/overview.test.tsx > Overview parser (CR-220) > parseOverview rejects a non-object item without throwing 0ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 418 to UNEXPECTED_RESPONSE with the error state, Retry and no writes 112ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > AT-FR-95-a contacts: edit and add send X-Source ui, If-Match and distinct Idempotency-Keys 152ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps bad shape to PLAN_SHAPE, keeps the plan, writes nothing 77ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > edit bodies use only TradePatch keys and never carry extras 177ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing nickname shows its message and makes no call 90ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps non-problem 500 to UNEXPECTED_RESPONSE, keeps the plan, writes nothing 77ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 418 to UNEXPECTED_RESPONSE with the error state, Retry and no writes 93ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > 120 kg silver and decimal inputs convert exactly 93ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps network to NETWORK, keeps the plan, writes nothing 75ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps bad shape to PLAN_SHAPE, keeps the plan, writes nothing 60ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 503 non-problem body to UNEXPECTED_RESPONSE with the error state, Retry and no writes 144ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps non-problem 500 to UNEXPECTED_RESPONSE, keeps the plan, writes nothing 102ms
  ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps a 202 with a bad body to UNEXPECTED_RESPONSE 1ms
- ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps client-side file checks to VALIDATION 13ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps client-side file checks to VALIDATION 11ms
  ✓ tests/allotment/allotment.test.tsx > parsePlan > accepts an empty plan and digit-string ids 1ms
  ✓ tests/allotment/allotment.test.tsx > parsePlan > returns PLAN_SHAPE without throwing for bad bodies 1ms
- ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > Select delivery opens the gold selection dialog; its save toasts and closes 194ms
- ✓ tests/do/do.test.tsx > do_implements_port_against_mock > downloads a version and a present pack part through getDocFile 84ms
- ✓ tests/do/do.test.tsx > do_implements_port_against_mock > shows No DO yet with zero versions 17ms
- ✓ tests/do/do.test.tsx > do_implements_port_against_mock > the mock clients saw only createDo, approveDo and getDocFile 2ms
- ✓ tests/contacts/contacts_page.test.tsx > Contacts page (CR-221) > renders the prototype's Contacts markup from the status read, plus only the heading link 232ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 503 non-problem body to UNEXPECTED_RESPONSE with the error state, Retry and no writes 94ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 202 other body to UNEXPECTED_RESPONSE with the error state, Retry and no writes 73ms
- ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps a too-large file to VALIDATION without calling 38ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > qty 0.2 rate 0.3 premium -500 is exact 171ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > uses a fresh key for a new submit 109ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > approves the view's DO when there is no create in this session 40ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 202 other body to UNEXPECTED_RESPONSE with the error state, Retry and no writes 86ms
+ ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps a too-large file to VALIDATION without calling 41ms
  ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > maps 200 and 202 answers to success outcomes 1ms
  ✓ tests/today_eod/today_eod.test.tsx > today_eod_errors_typed_zero_writes > returns the problem's status, code, detail and trace_id 0ms
- ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > accepts an empty result 1ms
+ ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > accepts an empty result 5ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > accepts the four kinds 0ms
- ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for null without throwing 8ms
+ ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for null without throwing 0ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for {} without throwing 0ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for no mismatches without throwing 0ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for item without detail without throwing 0ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for unknown kind without throwing 0ms
- ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for MISMATCH kind without throwing 0ms
+ ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for MISMATCH kind without throwing 1ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for date not a string without throwing 0ms
- ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for mismatches not an array without throwing 0ms
+ ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for mismatches not an array without throwing 5ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for item not an object without throwing 0ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for array body without throwing 0ms
  ✓ tests/today_eod/today_eod.test.tsx > parseEodResult > returns RESULT_SHAPE for string body without throwing 0ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing direction shows its message and makes no call 68ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing metal shows its message and makes no call 62ms
- ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > Edit / create gold booking opens New booking; Review incoming stock goes to Stock 137ms
- ✓ tests/ledger/ledger.test.tsx > Gold Ledger (CR-221) > an error shows the alert with Retry; a bad shape gives the result-shape alert 47ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_implements_port_against_mock: bodies equal the golden requests and golden responses render 112ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: refused input sends nothing and shows a message 89ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > downloads a version and a present pack part through getDocFile 124ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > shows No DO yet with zero versions 21ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > the mock clients saw only createDo, approveDo and getDocFile 2ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > qty 0.0001 rate 0.1 premium 0.2 is exact 110ms
  ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 401: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 87ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 404 approve: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 71ms
- ✓ tests/contacts/contacts_page.test.tsx > Contacts page (CR-221) > Add company or contact shows the prototype's toast in #toast (contacts-add-toast) 118ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing quantity shows its message and makes no call 61ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 409: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 91ms
- ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > renders the prototype's Silver Ledger markup from the status read 78ms
- ✓ tests/contacts/contacts_page.test.tsx > Contacts page (CR-221) > Edit shows the edit form with the WhatsApp number input and Add number 91ms
- ✓ tests/contacts/contacts_page.test.tsx > Contacts page (CR-221) > an error shows the alert with Retry; a bad party shape gives the result-shape alert 55ms
- ✓ tests/contacts/contacts_page.test.tsx > Contacts page (CR-221) > parseContacts keeps the generated Party fields and the numbers, and skips other kinds 3ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 422: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 92ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing booking date shows its message and makes no call 126ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: qty 0 shows its message and makes no call 82ms
- ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > Select delivery toggles the inline selection form; its save toasts 140ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: qty with 5 decimals shows its message and makes no call 65ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 500: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 129ms
- ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > renders the prototype's Deliveries markup from the pending read 168ms
- ✓ tests/contacts/contacts_page.test.tsx > AT-FR-33 subview under Contacts (CR-221) > opens from the heading by click, reads GET /dashboard, and Back to Contacts returns 161ms
- ✓ tests/contacts/contacts_page.test.tsx > AT-FR-33 subview under Contacts (CR-221) > opens and leaves with the keyboard: the entry and Back are in the tab order and Enter activates them 159ms
- ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > Weight history opens SCR-15; Preview application toasts; Edit booking opens New booking 117ms
- ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > Search company and Direction filter the party panels; Delivery details goes to Deliveries 174ms
- ✓ tests/ledger/ledger.test.tsx > Silver Ledger (CR-221) > parseLedger is pure, skips other kinds and reports bad shapes 15ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: each problem code maps to its message and nothing changes 395ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: retry after 503 reuses the Idempotency-Key, new input gets a new one 87ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > default export is the screen 9ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: premium with 3 decimals shows its message and makes no call 105ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 503: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 123ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: save and add are disabled while a write is in flight and a second click sends nothing 65ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: names render as literal text, never as markup 10ms
- ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: follows the prototype layout 31ms
- ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Settle weight opens SCR-14 with the prototype's markup and projection 179ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts_errors_typed_zero_writes: every failure is typed, shown with Retry, and writes nothing 851ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts helpers: bar no. trim, exact weight value, received-bars parser 45ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 504: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 81ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > network: typed NETWORK, alert with Retry, no further call, view unchanged, no storage writes 80ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: rate with 3 decimals shows its message and makes no call 106ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: negative rate shows its message and makes no call 75ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts entry: brand sent as typed; bad trade, brand or declared weight blocks Save 727ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts entry: field order in a row is bar no., weight, brand, declared weight 13ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts server field paths: a VALIDATION on trade_id shows its path: rule line 66ms
- ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts buildBars and toTradeId: trade rule and VALIDATION naming row and field 3ms
- ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > the settlement mode and inputs drive #priced and #projection like setMode()/calc() 109ms
- ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Save draft settlement toasts and closes on valid input only 84ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > loads every page in order with limit 200 and shows loading until the last page 218ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > shows the empty state for a single empty page 30ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > renders the table headers in order inside the panel 50ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > unexpected body: typed UNEXPECTED_RESPONSE, alert with Retry, no further call, view unchanged, no storage writes 132ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: outright without a rate shows its message and makes no call 103ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > clearing a stored amount is refused on screen with no call 72ms
- ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > calls escalate exactly once per click, with the actor 259ms
- ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > never escalates without a click 28ms
- ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > sends one escalate while one is in flight 21ms
- ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Record shortfall release decision opens SCR-17; a blank reason keeps it open, a reason toasts 154ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > formats qty and value exactly 83ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > labels FYs April to March 1ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > renders a hostile party name as literal text 52ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > has no input, select or button in the table state 56ms
- ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > parses a valid empty page and rejects bad shapes without throwing 9ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a download error uses the same alert and leaves the panels alone 107ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a view that fails parseDoView shows the error state and no panels 13ms
- ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > shows loading while a call is in flight 53ms
- ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for null 2ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 404 approve: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 78ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > maps the pricing method for all three cases 205ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 409: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 77ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 422: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 85ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_implements_port_against_mock > edit bodies use only TradePatch keys and never carry extras 128ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing nickname shows its message and makes no call 82ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts_errors_typed_zero_writes: every failure is typed, shown with Retry, and writes nothing 558ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts helpers: bar no. trim, exact weight value, received-bars parser 15ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 500: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 102ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts entry: brand sent as typed; bad trade, brand or declared weight blocks Save 776ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts entry: field order in a row is bar no., weight, brand, declared weight 15ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts server field paths: a VALIDATION on trade_id shows its path: rule line 56ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts buildBars and toTradeId: trade rule and VALIDATION naming row and field 2ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing direction shows its message and makes no call 78ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing metal shows its message and makes no call 67ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 503: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 102ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 504: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 91ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing quantity shows its message and makes no call 67ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > network: typed NETWORK, alert with Retry, no further call, view unchanged, no storage writes 90ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: missing booking date shows its message and makes no call 171ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > unexpected body: typed UNEXPECTED_RESPONSE, alert with Retry, no further call, view unchanged, no storage writes 84ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a download error uses the same alert and leaves the panels alone 84ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a view that fails parseDoView shows the error state and no panels 4ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > shows loading while a call is in flight 54ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for null 1ms
  ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for {} 1ms
- ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for seven checks 1ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for seven checks 5ms
  ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for duplicate pack part 1ms
  ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for VOID state 1ms
- ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for 63-char sha256 5ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for 63-char sha256 1ms
  ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for no trades 1ms
  ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for float id 1ms
- ✓ tests/do/do.test.tsx > parseDoView > parses the base view and keeps digit-string ids 1ms
- ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > offers no Escalate button for a query that is not open 21ms
- ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > shows a replayed result as the same banner, not a new one 33ms
- ✓ tests/query_escalate/query_escalate.test.tsx > escalate button > shows 2021 QUERY_ESCALATE_STATE through the error union and does not retry 44ms
- ✓ tests/query_escalate/query_escalate.test.tsx > banners listed > shows each banner from GET /v1/banners 12ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: VALIDATION with fields keeps edits and version 96ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: VERSION_STALE keeps edits and version 72ms
- ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > Allocate bars goes to Stock and Activity history to Activity history 87ms
- ✓ tests/deliveries/deliveries.test.tsx > Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs) > the projection basis comes from the read; errors and bad shapes show the alert 73ms
- ✓ tests/do/do.test.tsx > CR-107 > shows invoice_amount_mismatch from the create answer, in a notice, without blocking 57ms
- ✓ tests/do/do.test.tsx > CR-107 > shows invoice_amount_mismatch from a view with do_id set straight after mount (reload or view) 34ms
- ✓ tests/query_escalate/query_escalate.test.tsx > banners listed > pages on with the cursor 24ms
- ✓ tests/query_escalate/query_escalate.test.tsx > banners listed > says so when the banners cannot be read 22ms
- ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA HELD: the banner shows and nothing offers a resend 30ms
- ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA UNKNOWN: the banner shows and nothing offers a resend 30ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: RELEASED_LOCKED keeps edits and version 101ms
- ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA DONE: the banner shows and nothing offers a resend 41ms
- ✓ tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > offers no resend in the error, network and not-open states 37ms
- ✓ tests/do/do.test.tsx > CR-107 > keeps Create enabled with invoice_amount_mismatch on a view without a DO yet 65ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: unknown code keeps edits and version 55ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: rejected promise keeps edits and version 63ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > a double submit while pending makes one call 36ms
- ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > a save with no changes makes no call 38ms
- ✓ tests/do/do.test.tsx > CR-107 > shows rate_missing from the create answer, in a notice, without blocking 100ms
- ✓ tests/do/do.test.tsx > CR-107 > shows rate_missing from a view with do_id set straight after mount (reload or view) 51ms
- ✓ tests/do/do.test.tsx > CR-107 > keeps Create enabled with rate_missing on a view without a DO yet 31ms
- ✓ tests/do/do.test.tsx > CR-107 > shows neither string after a 201 with no warning 96ms
- ✓ tests/do/do.test.tsx > CR-107 > shows the create answer's warning, not the view's, after a create 72ms
- ✓ tests/do/do.test.tsx > CR-107 > shows neither string for a view with warning absent or null 54ms
- ✓ tests/do/do.test.tsx > CR-107 > formats the difference with BigInt in the app rupee format 12ms
+ ✓ tests/do/do.test.tsx > parseDoView > parses the base view and keeps digit-string ids 5ms
+ ✓ tests/do/do.test.tsx > CR-107 > shows invoice_amount_mismatch from the create answer, in a notice, without blocking 78ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: qty 0 shows its message and makes no call 148ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: qty with 5 decimals shows its message and makes no call 76ms
+ ✓ tests/do/do.test.tsx > CR-107 > shows invoice_amount_mismatch from a view with do_id set straight after mount (reload or view) 22ms
+ ✓ tests/do/do.test.tsx > CR-107 > keeps Create enabled with invoice_amount_mismatch on a view without a DO yet 42ms
+ ✓ tests/do/do.test.tsx > CR-107 > shows rate_missing from the create answer, in a notice, without blocking 35ms
+ ✓ tests/do/do.test.tsx > CR-107 > shows rate_missing from a view with do_id set straight after mount (reload or view) 16ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: premium with 3 decimals shows its message and makes no call 77ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: rate with 3 decimals shows its message and makes no call 68ms
+ ✓ tests/do/do.test.tsx > CR-107 > keeps Create enabled with rate_missing on a view without a DO yet 13ms
+ ✓ tests/do/do.test.tsx > CR-107 > shows neither string after a 201 with no warning 49ms
+ ✓ tests/do/do.test.tsx > CR-107 > shows the create answer's warning, not the view's, after a create 66ms
+ ✓ tests/do/do.test.tsx > CR-107 > shows neither string for a view with warning absent or null 20ms
+ ✓ tests/do/do.test.tsx > CR-107 > formats the difference with BigInt in the app rupee format 10ms
  ✓ tests/do/do.test.tsx > CR-107 > parseDoView keeps a valid warning and returns VIEW_SHAPE for a malformed one 2ms
  ✓ tests/do/do.test.tsx > CR-107 > callWrite reads the warning and treats a malformed one as UNEXPECTED_RESPONSE 2ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 500 INTERNAL on page 1 to PROBLEM 11ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 500 INTERNAL on page 1, waits for Retry, writes nothing 135ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 503 BUSY on page 1 to PROBLEM 2ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 503 BUSY on page 1, waits for Retry, writes nothing 54ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 504 DEADLINE on page 1 to PROBLEM 1ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 504 DEADLINE on page 1, waits for Retry, writes nothing 45ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 503 BUSY on page 2 after page 1 succeeded to PROBLEM 1ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 503 BUSY on page 2 after page 1 succeeded, waits for Retry, writes nothing 73ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps rejected promise to NETWORK 2ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for rejected promise, waits for Retry, writes nothing 66ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 200 body {foo:1} to RESULT_SHAPE 1ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 200 body {foo:1}, waits for Retry, writes nothing 64ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps row with numeric net_value to RESULT_SHAPE 1ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for row with numeric net_value, waits for Retry, writes nothing 58ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps row with period 2026-13 to RESULT_SHAPE 1ms
- ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > shows every fixture row once as a month row with its period as given 186ms
- ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > shows FY totals equal to independent BigInt sums of the fixture 74ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for row with period 2026-13, waits for Retry, writes nothing 38ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps status 418 to UNEXPECTED_RESPONSE 1ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for status 418, waits for Retry, writes nothing 75ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > maps 503 with a body that is not a Problem to UNEXPECTED_RESPONSE 1ms
- ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > keeps gold and silver totals apart and splits totals at the FY boundary 35ms
- ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > orders parties by first appearance, FYs ascending, months as returned then totals 49ms
- ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > wraps FY total row text in strong 29ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > shows the error state for 503 with a body that is not a Problem, waits for Retry, writes nothing 59ms
- ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx > dashboard_errors_typed_zero_writes > recovers to the table after Retry succeeds 50ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: filter changes pass type, issuer and fy, leaving empty ones out 232ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: SUPERSEDED and CANCELLED rows are listed with amber badges 58ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list columns are in order 41ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: loading, then empty 16ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list shows the error title, or Network error, once with no retry 33ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view shows loading, then a 404 as the error state 7ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the default loaders read /v1/notes through the UI API client 9ms
- ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view is read-only 13ms
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > shows the prompt and confirms only on the Supersede click, with the prompt token, pair, versions and actor 175ms
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > never confirms on render, on prompt load or on a timer 54ms
- ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > GETs /v1/dashboard with limit and cursor and X-Source: ui 25ms
- ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > ok maps to status and body 5ms
- ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > problem maps to status and the problem body 3ms
- ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > bad_response maps to status with no body 3ms
- ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > in_progress maps to 202 with its body 1ms
- ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > network throws, so callDashboard reports NETWORK 4ms
- ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > uses the fetch stubbed after the module loaded 19ms
- ✓ tests/today/today.test.tsx > Today (CR-221) > renders the prototype's Today markup from the events read 197ms
- ✓ tests/today/today.test.tsx > Today (CR-221) > reads only GET /events pages (limit=200, next_cursor followed) and skips unknown kinds 57ms
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > offers no Supersede button until the prompt and its token have loaded 51ms
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > sends one confirm per click while a confirm is in flight 51ms
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > shows the out-of-date message and does not retry 20ms
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > shows other problems through the error union 30ms
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > keeps the confirmed result on screen 18ms
- ✓ tests/today/today.test.tsx > Today (CR-221) > the business date defaults to the Shell clock's Asia/Kolkata date and filters the list 98ms
- ✓ tests/today/today.test.tsx > Today (CR-221) > Open delivery dashboard goes to Deliveries 86ms
- ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: renders the prototype frame elements, ids, classes, text and ARIA 111ms
- ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: date line uses the prototype format in Asia/Kolkata 1ms
- ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order 2ms
- ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: shared components use the prototype classes 8ms
- ✓ tests/today/today.test.tsx > Today (CR-221) > shows loading, then an error alert with Retry that reads again 61ms
- ✓ tests/today/today.test.tsx > Today (CR-221) > a bad item shape gives the result-shape alert 25ms
- ✓ tests/today/today.test.tsx > Today (CR-221) > parseActivities is pure and never throws 1ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VERSION_STALE: typed message, no raw JSON, only the one failing write 244ms
- ✓ tests/lib/lib_errors_typed_zero_writes.test.ts > lib_errors_typed_zero_writes > throws only LibError with the right code and never fetches or writes storage 20ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows no banner when every count is 0 51ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the unhanded_60s banner with its count 33ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VALIDATION: typed message, no raw JSON, only the one failing write 117ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > BUSY: typed message, no raw JSON, only the one failing write 85ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the send_unknown banner with its count 17ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the held banner with its count 12ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > uses the singular for a count of 1 24ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > orders unhanded, SEND_UNKNOWN, then HELD 28ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads the alerts every 15 s 43ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads on a booking-post event and stops on unmount 9ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > DEADLINE: typed message, no raw JSON, only the one failing write 135ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > INTERNAL: typed message, no raw JSON, only the one failing write 137ms
- ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > shows the chain in order, saves a reorder once with caps fixed by position, then shows the new version 292ms
- ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > shows the contract default chain marked 'default, not saved' on 404 97ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: negative rate shows its message and makes no call 87ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > client check: outright without a rate shows its message and makes no call 91ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > default export is the screen 11ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > clearing a stored amount is refused on screen with no call 72ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: VALIDATION with fields keeps edits and version 45ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: VERSION_STALE keeps edits and version 48ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: RELEASED_LOCKED keeps edits and version 53ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: unknown code keeps edits and version 40ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > loads every page in order with limit 200 and shows loading until the last page 268ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > shows the empty state for a single empty page 26ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > renders the table headers in order inside the panel 40ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > server error: rejected promise keeps edits and version 45ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > a double submit while pending makes one call 40ms
+ ✓ tests/booking_editor/booking_editor.test.tsx > booking_editor_errors_typed_zero_writes > a save with no changes makes no call 24ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: typed error union and messages 16ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > formats qty and value exactly 28ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > labels FYs April to March 5ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > renders a hostile party name as literal text 44ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > has no input, select or button in the table state 34ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx > dashboard_implements_port_against_mock > parses a valid empty page and rejects bad shapes without throwing 3ms
+ ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > shows the chain in order, saves a reorder once with caps fixed by position, then shows the new version 226ms
+ ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > shows the contract default chain marked 'default, not saved' on 404 68ms
  ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > has no vendor or model name in screen source outside the default-chain constant 3ms
- ✓ src/App.test.tsx > App (CR-207, CR-220) > renders the Shell's eleven destinations in place of the W0 text-only main 150ms
- ✓ src/App.test.tsx > App (CR-207, CR-220) > Overview fetches /v1/status and /v1/pending with limit=200 and X-Source: ui and renders them 61ms
- ✓ src/App.test.tsx > App (CR-207, CR-220) > a 500 problem shows the Overview error alert with Retry 53ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > IN_PROGRESS: typed message, no raw JSON, only the one failing write 96ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VALIDATION on a form keeps the input beside the message 56ms
- ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: opens on Overview 121ms
- ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > renders the prototype's markup from the pending read (the rate input also steps by 0.01) 175ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > a retry after BUSY reuses the first Idempotency-Key 84ms
- ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > a pending save disables the button and a second click records no second write 64ms
- ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > Preview and fix shows the prototype's preview toast, from the form and the read 101ms
- ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > fixingPreview follows the quantity to fix without float noise 1ms
- ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > an error shows the alert with Retry; a bad shape gives the result-shape alert 68ms
- ✓ tests/booking/new_booking.test.tsx > New booking (SCR-07, CR-221) > + New booking opens dialog#modal with #modalTitle "New booking · SCR-07" and the prototype's form 236ms
- ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: each nav click shows its mock and updates the header 307ms
- ✓ tests/booking/new_booking.test.tsx > New booking (SCR-07, CR-221) > the Legal company options follow the Nickname; Save closes and toasts; Close closes 204ms
- ✓ tests/booking/new_booking.test.tsx > New booking (SCR-07, CR-221) > a bad booking_party shape gives the result-shape alert inside the dialog 75ms
- ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: an empty screen map shows the placeholder everywhere 165ms
- ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: a requested route opens that destination 13ms
- ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: + New booking calls the handler, and is inert without one 102ms
- ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: nav items are native buttons reachable by keyboard 35ms
- ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: typed error union and messages 7ms
- ✓ tests/deliveries/settle.test.ts > settle weight projection (SCR-14) > equals the prototype's calc() on its figures 17ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: unknown route shows not_found in #content; nav still works 259ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: throwing screen shows screen_failed in #content; nav still works 153ms
+ ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > shows every fixture row once as a month row with its period as given 191ms
+ ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > shows FY totals equal to independent BigInt sums of the fixture 66ms
+ ✓ tests/booking/new_booking.test.tsx > New booking (SCR-07, CR-221) > + New booking opens dialog#modal with #modalTitle "New booking · SCR-07" and the prototype's form 334ms
+ ✓ tests/booking/new_booking.test.tsx > New booking (SCR-07, CR-221) > the Legal company options follow the Nickname; Save closes and toasts; Close closes 187ms
+ ✓ tests/booking/new_booking.test.tsx > New booking (SCR-07, CR-221) > a bad booking_party shape gives the result-shape alert inside the dialog 40ms
+ ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > keeps gold and silver totals apart and splits totals at the FY boundary 66ms
+ ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > orders parties by first appearance, FYs ascending, months as returned then totals 67ms
+ ✓ tests/dashboard/at_fr_33_a.test.tsx > AT-FR-33-a > wraps FY total row text in strong 76ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: filter changes pass type, issuer and fy, leaving empty ones out 368ms
+ ✓ tests/today/today.test.tsx > Today (CR-221) > renders the prototype's Today markup from the events read 244ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > shows the prompt and confirms only on the Supersede click, with the prompt token, pair, versions and actor 175ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > never confirms on render, on prompt load or on a timer 28ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > offers no Supersede button until the prompt and its token have loaded 19ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > sends one confirm per click while a confirm is in flight 35ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > AT-FR-22-a 157ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_implements_port_against_mock 38ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 401 27ms
+ ✓ tests/today/today.test.tsx > Today (CR-221) > reads only GET /events pages (limit=200, next_cursor followed) and skips unknown kinds 103ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: SUPERSEDED and CANCELLED rows are listed with amber badges 111ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list columns are in order 73ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > shows the out-of-date message and does not retry 50ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > shows other problems through the error union 55ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > keeps the confirmed result on screen 35ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 404 29ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 500 29ms
+ ✓ tests/today/today.test.tsx > Today (CR-221) > the business date defaults to the Shell clock's Asia/Kolkata date and filters the list 101ms
+ ✓ tests/today/today.test.tsx > Today (CR-221) > Open delivery dashboard goes to Deliveries 94ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: loading, then empty 36ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list shows the error title, or Network error, once with no retry 88ms
+ ✓ tests/settings/templates.test.tsx > AT-FR-119-a > shows vault and issuer names, adds a new DO version with one create and no other write 234ms
+ ✓ tests/settings/templates.test.tsx > AT-FR-119-a > shows 'any' for a template without vault or issuer 58ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view shows loading, then a 404 as the error state 22ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the default loaders read /v1/notes through the UI API client 16ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view is read-only 41ms
+ ✓ tests/today/today.test.tsx > Today (CR-221) > shows loading, then an error alert with Retry that reads again 58ms
+ ✓ tests/today/today.test.tsx > Today (CR-221) > a bad item shape gives the result-shape alert 20ms
+ ✓ tests/today/today.test.tsx > Today (CR-221) > parseActivities is pure and never throws 1ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 503 BUSY 83ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes 504 DEADLINE 46ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes rejected 29ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes trade_id mismatch 22ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes bad row 28ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact_errors_typed_zero_writes > reallot_impact_errors_typed_zero_writes unlisted status and non-problem body 1ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact parser > parses the contract fixture 0ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact parser > accepts a digit-string trade_id and ignores unknown row fields 6ms
+ ✓ tests/reallot_impact/reallot_impact.test.tsx > reallot_impact > reallot_impact parser > returns IMPACT_SHAPE without throwing for bad bodies 1ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > AT-FR-74-a contacts: adds a second and third number using each returned version 255ms
+ ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > renders the prototype's markup from the pending read (the rate input also steps by 0.01) 237ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > AT-FR-95-a contacts: edit and add send X-Source ui, If-Match and distinct Idempotency-Keys 134ms
+ ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > Preview and fix shows the prototype's preview toast, from the form and the read 154ms
+ ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > fixingPreview follows the quantity to fix without float noise 5ms
+ ✓ tests/rate_pending/rate_pending.test.tsx > Reference Rate Pending (CR-221) > an error shows the alert with Retry; a bad shape gives the result-shape alert 122ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_implements_port_against_mock: bodies equal the golden requests and golden responses render 166ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > converts the PRD inputs to the fixture spot strings 14ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > trims surrounding whitespace 2ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: refused input sends nothing and shows a message 125ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders the four inputs for SPOT_USD on buy 151ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for FIXED_MCX on buy 5ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for UNFIXED_MCX_LATER on buy 4ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for OUTRIGHT on buy 3ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders the four inputs for SPOT_USD on sell 47ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for FIXED_MCX on sell 3ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for UNFIXED_MCX_LATER on sell 20ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for OUTRIGHT on sell 3ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > sell shows GST 3% and TDS 0.10%, no TCS 29ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > buy shows TDS 0.05% only, no GST or TCS 12ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > formats paise with Indian grouping 14ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > shows an empty state without amounts, never ₹0.00 15ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > sends the base request plus the four spot keys exactly once 3ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > adds no spot keys when pricing type is not SPOT_USD 1ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > accepts negative and zero premium and zero duty 1ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > displays a saved trade and round-trips 1ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > empty spot: typed error, zero sends, message by the field 15ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > abc FX: typed error, zero sends, message by the field 10ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 1,000 duty: typed error, zero sends, message by the field 9ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 5 dp spot: typed error, zero sends, message by the field 11ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 3 dp duty: typed error, zero sends, message by the field 9ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > -1 spot: typed error, zero sends, message by the field 24ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 0 FX: typed error, zero sends, message by the field 23ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > -1 duty: typed error, zero sends, message by the field 24ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 20-digit spot: typed error, zero sends, message by the field 43ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > never throws and produces no fragment on failure 1ms
+ ✓ tests/settings/vaults.test.tsx > AT-FR-122-a > adds a vault with one createVault call and lists both vaults with their DO template version 232ms
+ ✓ tests/settings/vaults.test.tsx > AT-FR-122-a > refuses a blank or whitespace name on screen with zero calls 94ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: each problem code maps to its message and nothing changes 507ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: retry after 503 reuses the Idempotency-Key, new input gets a new one 150ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: save and add are disabled while a write is in flight and a second click sends nothing 59ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: names render as literal text, never as markup 11ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: follows the prototype layout 43ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows no banner when every count is 0 79ms
+ ✓ tests/settings/port.test.tsx > settings_implements_port_against_mock > renders all four panels in order from the mock port without touching fetch 369ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the unhanded_60s banner with its count 38ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the send_unknown banner with its count 18ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the held banner with its count 20ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > uses the singular for a count of 1 31ms
+ ✓ src/api/sse.test.ts > AT-NFR-2-a: re-allot reaches the caller within budget > delivers an SSE reallot DONE synchronously, before any timer advance 47ms
+ ✓ src/api/sse.test.ts > AT-NFR-2-a: re-allot reaches the caller within budget > with SSE in error, delivers DONE within 250 ms of the server switching to DONE 13ms
+ ✓ src/api/sse.test.ts > AT-FR-22-a: a save's re-allot arrives in order, once each > delivers PENDING v2 then DONE v2 once each, even when DONE v2 is replayed 8ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (a) SSE open, no save: never polls in 5 s 9ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (b) SSE error: polls at a 250 ms cadence 8ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (b) a stream that never opens is polled within one interval 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) SSE open, save, no event: no poll before 2 s, then every 250 ms 8ms
+ ✓ src/App.test.tsx > App (CR-207, CR-220) > renders the Shell's eleven destinations in place of the W0 text-only main 188ms
+ ✓ src/App.test.tsx > App (CR-207, CR-220) > Overview fetches /v1/status and /v1/pending with limit=200 and X-Source: ui and renders them 70ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows net with the lib formatMoney: Indian grouping, paise only when non-zero, U+2212 minus 202ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows qty with the lib formatQty in the row's unit at 4 places 32ms
+ ✓ src/App.test.tsx > App (CR-207, CR-220) > a 500 problem shows the Overview error alert with Retry 59ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows pricing type with the lib pricingName 23ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > rejects an i64 string outside i64 as a typed parse error instead of throwing at render 2ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > orders unhanded, SEND_UNKNOWN, then HELD 33ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads the alerts every 15 s 27ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads on a booking-post event and stops on unmount 16ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) an event within 2 s of the save cancels the silence watch 7ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) a poll never starts while one is in flight 8ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (d) a poll returning DONE stops polling 8ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (d) a DONE over SSE stops polling started by an error 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (e) SSE errors, then opens and delivers an event: polling stops; a later error polls again 6ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (f) replayed, older and racing updates are not delivered twice or out of order 7ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (g) unsubscribe closes the stream, clears every timer and ignores a fetch in flight 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) a fetcher 404 / code 1003 gives not_found and stops polling 8ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) a code 1003 without a status is not_found too 5ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) any other fetcher rejection is poll_failed and retried on the next tick 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (i) malformed data gives bad_event and the subscription keeps working 16ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (j) opens /v1/trades/{id}/events, listens for reallot, and never sets Last-Event-ID 3ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: renders the prototype frame elements, ids, classes, text and ARIA 94ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: date line uses the prototype format in Asia/Kolkata 1ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order 4ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: shared components use the prototype classes 10ms
+ ✓ tests/settings/unit-changes.test.tsx > AT-FR-96-a > renders old/new unit, who and when newest first, marks incomplete events, and has no controls 181ms
+ ✓ tests/contacts_page/contacts_page.test.tsx > Contacts page (CR-221) > renders the prototype's Contacts markup from the status read, plus only the heading link 192ms
+ ✓ tests/contacts_page/contacts_page.test.tsx > Contacts page (CR-221) > Add company or contact shows the prototype's toast in #toast (contacts-add-toast) 123ms
+ ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: clicking through all eleven destinations makes zero network calls 322ms
+ ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: no login, password or browser storage in src/shell or src/components 8ms
+ ✓ tests/contacts_page/contacts_page.test.tsx > Contacts page (CR-221) > Edit shows the edit form with the WhatsApp number input and Add number 104ms
+ ✓ tests/contacts_page/contacts_page.test.tsx > Contacts page (CR-221) > an error shows the alert with Retry; a bad party shape gives the result-shape alert 58ms
+ ✓ tests/contacts_page/contacts_page.test.tsx > Contacts page (CR-221) > parseContacts keeps the generated Party fields and the numbers, and skips other kinds 7ms
+ ✓ tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: a 35,455 receivable is a DN with all 14 fields and the API's note no. 101ms
+ ✓ tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: the list shows the DN row and choosing it opens that note 81ms
+ ✓ tests/contacts_page/contacts_page.test.tsx > AT-FR-33 subview under Contacts (CR-221) > opens from the heading by click, reads GET /dashboard, and Back to Contacts returns 126ms
+ ✓ tests/contacts_page/contacts_page.test.tsx > AT-FR-33 subview under Contacts (CR-221) > opens and leaves with the keyboard: the entry and Back are in the tab order and Enter activates them 100ms
+ ✓ tests/shell/dialog_host.test.tsx > dialog_host > dialog_host: opens content inside dialog#modal > #modalBody and closes it 87ms
+ ✓ tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a CN of Rs 35,455 has no tax line and its total is the amount 273ms
+ ✓ tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a DN of Rs 35,455 has no tax line and its total is the amount 77ms
+ ✓ src/api/client.test.ts > AT-FR-1-a > sends a POST and a PATCH through the wrapped client to the server, with no Authorization 24ms
+ ✓ src/api/client.test.ts > AT-FR-10-a > does not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key 12ms
+ ✓ src/api/client.test.ts > AT-FR-95-a > marks every write (POST, PATCH, versioned action) with X-Source: ui 4ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > resolves a 2001 end to end, keeping theirs where the user picks it 4ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2002 to its title and action with exactly one request 7ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2003 to its title and action with exactly one request 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2005 to its title and action with exactly one request 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a 503 BUSY after retry_after_ms and stops after 2 retries 10ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a BUSY that recovers on retry as a success 4ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a network error on a POST with the same Idempotency-Key 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a typed network error after 2 retries, and never retries a GET 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > does not retry a 428 or a 3001 QUORUM_LOST 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a 202 IN_PROGRESS and a replayed 200 as typed results 2ms
+ ✓ tests/shell/toast_host.test.tsx > toast_host > toast_host: #toast is hidden, shows the text, then hides after 4500 ms 78ms
+ ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: with no user or role, every nav item and + New booking is present and enabled 119ms
+ ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: no role, permission or isAdmin checks in src/shell or src/components 4ms
+ ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > GETs /v1/dashboard with limit and cursor and X-Source: ui 10ms
+ ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > ok maps to status and body 1ms
+ ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > problem maps to status and the problem body 2ms
+ ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > bad_response maps to status with no body 2ms
+ ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > in_progress maps to 202 with its body 1ms
+ ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > network throws, so callDashboard reports NETWORK 5ms
+ ✓ tests/dashboard/dashboard_live_loader.test.ts > dashboard live loader (CR-207) > uses the fetch stubbed after the module loaded 3ms
+ ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > formats a wire-shaped trade with no server 10ms
+ ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > names every pricing_type in contracts/openapi/core-v1.yaml 5ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > formats quantities with the descriptor's base unit and display_dp 6ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > takes the suffix from the descriptor, not the code 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > shows extra digits beyond display_dp instead of rounding 2ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > raises UNIT_MISMATCH when the qty unit is not the base unit 2ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > has no unit or metal literal in src/lib 8ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices 100 g at 70000/10 g as 7,00,000 5ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices a kg quantity per kg 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > keeps sub-paise exact in lowest terms and rounds once 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > labels the rate basis 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > rejects a zero or negative basis 6ms
+ ✓ tests/deliveries/settle.test.ts > settle weight projection (SCR-14) > equals the prototype's calc() on its figures 13ms
  ✓ tests/deliveries/settle.test.ts > settle weight projection (SCR-14) > uses the read figures: difference, opening balance, debtor and unit 1ms
  ✓ tests/deliveries/settle.test.ts > settle weight projection (SCR-14) > setMode(): all prices the difference, carry prices nothing, part starts at 0.4 and stays editable 2ms
- ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > formats a wire-shaped trade with no server 16ms
- ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > names every pricing_type in contracts/openapi/core-v1.yaml 9ms
- ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: unknown route shows not_found in #content; nav still works 207ms
- ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: throwing screen shows screen_failed in #content; nav still works 208ms
- ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices 100 g at 70000/10 g as 7,00,000 23ms
- ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices a kg quantity per kg 2ms
- ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > keeps sub-paise exact in lowest terms and rounds once 2ms
- ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > labels the rate basis 1ms
- ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > rejects a zero or negative basis 7ms
- ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > formats quantities with the descriptor's base unit and display_dp 15ms
- ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > takes the suffix from the descriptor, not the code 1ms
- ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > shows extra digits beyond display_dp instead of rounding 1ms
- ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > raises UNIT_MISMATCH when the qty unit is not the base unit 6ms
- ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > has no unit or metal literal in src/lib 27ms
- ✓ tests/settings/vaults.test.tsx > AT-FR-122-a > adds a vault with one createVault call and lists both vaults with their DO template version 219ms
- ✓ tests/settings/vaults.test.tsx > AT-FR-122-a > refuses a blank or whitespace name on screen with zero calls 56ms
- ✓ tests/settings/templates.test.tsx > AT-FR-119-a > shows vault and issuer names, adds a new DO version with one create and no other write 261ms
- ✓ tests/settings/templates.test.tsx > AT-FR-119-a > shows 'any' for a template without vault or issuer 38ms
- ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows net with the lib formatMoney: Indian grouping, paise only when non-zero, U+2212 minus 203ms
- ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows qty with the lib formatQty in the row's unit at 4 places 48ms
- ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows pricing type with the lib pricingName 19ms
- ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > rejects an i64 string outside i64 as a typed parse error instead of throwing at render 2ms
- ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > matches every case in contracts/fixtures/prd/fr-45-rounding.json 13ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > matches every case in contracts/fixtures/prd/fr-45-rounding.json 7ms
  ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > rounds negative halves away from zero like Money::round_rupee 1ms
  ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > shows the round-off with a sign and two decimals 1ms
  ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > shows paise only when non-zero 1ms
- ✓ tests/settings/port.test.tsx > settings_implements_port_against_mock > renders all four panels in order from the mock port without touching fetch 236ms
- ✓ tests/shell/dialog_host.test.tsx > dialog_host > dialog_host: opens content inside dialog#modal > #modalBody and closes it 97ms
- ✓ tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: a 35,455 receivable is a DN with all 14 fields and the API's note no. 91ms
- ✓ tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: the list shows the DN row and choosing it opens that note 45ms
- ✓ tests/settings/unit-changes.test.tsx > AT-FR-96-a > renders old/new unit, who and when newest first, marks incomplete events, and has no controls 122ms
- ✓ tests/shell/toast_host.test.tsx > toast_host > toast_host: #toast is hidden, shows the text, then hides after 4500 ms 72ms
- ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: with no user or role, every nav item and + New booking is present and enabled 66ms
- ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: no role, permission or isAdmin checks in src/shell or src/components 3ms
- ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype money and rate strings 4ms
- ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype metal labels 0ms
+ ✓ tests/lib/lib_errors_typed_zero_writes.test.ts > lib_errors_typed_zero_writes > throws only LibError with the right code and never fetches or writes storage 8ms
  ✓ src/api/gen.test.ts > generated OpenAPI types > exposes Problem and TradeCreate 4ms
- ✓ tests/notes/AT-FR-127-b.test.tsx > AT-FR-127-b > AT-FR-127-b: we pay (diff < 0) is a CN with all 14 fields and the API's note no. 48ms
- ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: clicking through all eleven destinations makes zero network calls 118ms
- ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: no login, password or browser storage in src/shell or src/components 5ms
- ✓ tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a CN of Rs 35,455 has no tax line and its total is the amount 71ms
- ✓ tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a DN of Rs 35,455 has no tax line and its total is the amount 24ms
+ ✓ tests/notes/AT-FR-127-b.test.tsx > AT-FR-127-b > AT-FR-127-b: we pay (diff < 0) is a CN with all 14 fields and the API's note no. 73ms
+ ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype money and rate strings 6ms
+ ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype metal labels 1ms
 
  Test Files  54 passed (54)
       Tests  530 passed (530)
-   Start at  02:36:12
-   Duration  10.25s (environment 46%, tests 25%, import 15%, transform 14%, worker 1%)
+   Start at  03:56:18
+   Duration  9.74s (environment 51%, tests 28%, import 18%, transform 3%, worker 1%)
 
-Environment  happy-dom was created 54 times · 57.31s total, 46% of tracked time
+Environment  happy-dom was created 54 times · 59.37s total, 51% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
