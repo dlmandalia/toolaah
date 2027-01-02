@@ -1,0 +1,31 @@
+command: e2e.exe --exact notes::tests::refused_connection_is_connect_error stack::tests::stack_errors_typed_zero_writes   (toolaah-e2e lib tests, cargo test --locked --no-run --target x86_64-pc-windows-gnu -p toolaah-e2e --lib on WSL2 at 641dd33f, run on the Windows host)
+exit_code: 101
+timestamp: 2027-01-02T01:55:26Z
+os: windows (Microsoft Windows [Version 10.0.26300.10253])
+---
+
+running 2 tests
+test notes::tests::refused_connection_is_connect_error ... FAILED
+test stack::tests::stack_errors_typed_zero_writes ... FAILED
+
+failures:
+
+---- notes::tests::refused_connection_is_connect_error stdout ----
+
+thread 'notes::tests::refused_connection_is_connect_error' (30152) panicked at /home/dipen/toolaah-wt/470-cr-219-windows-lf/tests/e2e/notes/tests.rs:165:5:
+Timeout
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- stack::tests::stack_errors_typed_zero_writes stdout ----
+
+thread 'stack::tests::stack_errors_typed_zero_writes' (11024) panicked at /home/dipen/toolaah-wt/470-cr-219-windows-lf/tests/e2e/stack/tests.rs:180:5:
+assertion `left == right` failed
+  left: Timeout
+ right: Connect(ConnectionRefused)
+
+
+failures:
+    notes::tests::refused_connection_is_connect_error
+    stack::tests::stack_errors_typed_zero_writes
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 477 filtered out; finished in 2.04s

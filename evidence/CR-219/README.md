@@ -8,17 +8,21 @@ Issue #1016, PR #1025, branch `factory/470-cr-219-windows-lf`.
 |---|---|---|
 | `root-cause-windows.log` | Windows, before the edge fix (8fd5f14c): `pending_delivery_route` with the new `request()` error report | 101 |
 | `windows-local-fix-CR-219.log` | Windows, with the edge fix (98dea4c8): `pending_delivery_route` 30 runs, `toolaah-api` `edge` unit tests | 0 |
-| `windows-CR-219.log` | CI `rust (windows-latest)`, run 53190104635, job 164713252447, head 98dea4c8 | 1 (see Blocker) |
+| `windows-CR-219.log` | CI `rust (windows-latest)`, run 53230239319, job 164841392756, head 641dd33f (round 2) | 1 (see Blocker) |
 | `windows-ci-prefix-CR-219.log` | CI `rust (windows-latest)`, run 53184109333 attempt 2, job 164703709230, head 8fd5f14c | 1 (see Blocker) |
-| `windows-healthcheck-blocker.log` | Windows, `toolaah-core-bin` lib `healthcheck` tests (CR-214 code, not owned here) | 101 |
+| `windows-healthcheck-blocker.log` | Windows, `toolaah-core-bin` lib `healthcheck` tests before the round-2 test fix | 101 |
+| `windows-healthcheck-CR-219.log` | Windows, the same `healthcheck` tests after the round-2 fix to `healthcheck_refused_fails` | 0 |
+| `windows-e2e-refused-blocker.log` | Windows, `toolaah-e2e` `notes::tests::refused_connection_is_connect_error` and `stack::tests::stack_errors_typed_zero_writes` at 641dd33f | 101 |
 | `linux-CR-219.log` | Linux `cargo test --workspace --locked`, clean clone at 98dea4c8 | 0 |
 | `linux-pg-CR-219.log` | Linux `pending_delivery_route --features postgres` on a fresh throwaway `postgres:16` | 0 |
 | `crlf-clone.log` | Linux `core.autocrlf=true` clone of the branch: `commit.rs` is `w/lf`, `commit_lock_lint` passes | 0 |
+| `crlf-clone-workspace-linux.log` | Linux `core.autocrlf=true` clone at 641dd33f: whole `cargo test --workspace --locked --no-fail-fast` | 0 |
 | `crlf-clone-control-linux.log` | Same on `origin/main` e6b814b3: `commit.rs` is `w/crlf`, the five `commit_lock_lint_fail_*` fail | 101 |
 | `checks-linux.log` | `factory/checks.sh` from the worktree | see file |
 
-The Windows runs in `root-cause-windows.log`, `windows-local-fix-CR-219.log` and
-`windows-healthcheck-blocker.log` are test binaries built on WSL2 with
+The Windows runs in `root-cause-windows.log`, `windows-local-fix-CR-219.log`,
+`windows-healthcheck-blocker.log`, `windows-healthcheck-CR-219.log` and
+`windows-e2e-refused-blocker.log` are test binaries built on WSL2 with
 `cargo test --no-run --target x86_64-pc-windows-gnu` (the Windows host has no MSVC linker) and
 run on the Windows 11 host (`Microsoft Windows [Version 10.0.26300.10253]`), so the sockets are
 real Winsock sockets. The `pg::` tests are skipped there with `--skip pg::` because a
@@ -38,6 +42,27 @@ while `README.md` stays `w/crlf`, and all five `commit_lock_lint_fail_*` pass (`
 on CI too, `windows-CR-219.log`). Every indexed `*.rs` and `*.sql` file is already `i/lf`, so
 `git add --renormalize .` stages nothing. The nine per-directory `.gitattributes` files, binaries,
 `*.ps1`, `*.md` and logs get no new rule.
+
+**Round 2: more files that CRLF breaks.** Once CI got past `healthcheck_refused_fails`, it reached
+`wire_wa_media::cr177_stub_fixtures_read_by_m28`, which failed with `Corrupt`. Git guesses that
+`toolaah-gowa-stub/fixtures/media/packing_list.pdf` is text (`i/lf`, it has no NUL byte), so
+autocrlf rewrote it and broke its byte offsets. `cargo test` stops at the first failing target, so
+the whole workspace was then run with `--no-fail-fast` in a Linux `core.autocrlf=true` clone. That
+also showed 15 `toolaah-e2e` failures: bash rejects the `\r` in CRLF `*.sh` scripts
+(`set: pipefail: invalid option name`). In two more, `deploy/pg/test.sh` and
+`deploy/images/test.sh` build a CRLF copy of a real input with `sed 's/$/\r/'`, which gives
+`\r\r\n` when the input is already CRLF. The root file now also has:
+
+- `*.sh text eol=lf`: all 228 tracked `*.sh` files are already `i/lf`.
+- `deploy/compose.yaml`, `deploy/pg/postgresql.conf`, `deploy/pg/pg_hba.conf` and
+  `deploy/images/test-fixtures/pinned.Dockerfile` as `text eol=lf`: the four sources of those
+  `sed` copies. `deploy/healthchecks/test.sh` strips `\r` before its own copy, and that directory
+  is LF already.
+- `*.pdf -text`: it keeps the one PDF byte-exact and does not mark a binary as text.
+
+`git add --renormalize .` in a clean clone still stages nothing. In the CRLF clone the whole
+workspace passes (`crlf-clone-workspace-linux.log`, 317 `test result: ok`, 0 failed). On CI
+run 53230239319, `cr177_stub_fixtures_read_by_m28` and `s06_diff_scope` are `ok`.
 
 **Inventory.** Tracked test sources that read files as text:
 
@@ -109,20 +134,31 @@ into status 0: it panics with the body write result, the response read result an
 `pending_delivery_route_body_cap_is_413` still sends `512 * 1024 + 1` bytes and now also asserts
 `application/problem+json` and `code_num` 1004.
 
-## Blocker: `healthcheck_refused_fails` on Windows (outside the owned paths)
+## Round 2: `healthcheck_refused_fails` (ruling 2027-01-02 06:14)
 
-CI's `cargo test --workspace --locked` on windows-latest stops in `toolaah-core-bin --lib`, before
-it reaches `pending_delivery_route` or `s06_diff_scope`:
+The ruling added `crates/toolaah-core-bin/src/healthcheck.rs` to the owned paths, for that unit
+test only. Windows reports a refused loopback connect after about 2 s, while the test used the 1 s
+probe. The test now probes the closed port with `Duration::from_secs(5)` and requires exactly
+`Err("connection refused")`. It then probes the same port with the production `TIMEOUT` and requires
+a failure that is `connection refused` or `timed out`, returned within 5 s. It has no cfg, ignore,
+retry or skip. The production code, including `TIMEOUT = 1 s`, is unchanged. It passes on the
+Windows host (`windows-healthcheck-CR-219.log`) and on CI run 53230239319.
+
+## Blocker: two `tests/e2e` refused-connect tests on Windows (protected, not owned)
+
+CI run 53230239319 (`windows-CR-219.log`) now gets through `toolaah-core-bin`:
+`healthcheck_refused_fails`, `pending_delivery_route_body_cap_is_413`, `commit_lock_lint_fail_a..e`
+and `cr_206e_switch_back::tests_static::s06_diff_scope` are all `ok`. It then fails in `toolaah-e2e --lib`:
 
 ```
-test healthcheck::tests::healthcheck_refused_fails ... FAILED
-  left: Err("timed out")
- right: Err("connection refused")
+test notes::tests::refused_connection_is_connect_error ... FAILED   (tests/e2e/notes/tests.rs:165: Timeout)
+test stack::tests::stack_errors_typed_zero_writes ... FAILED        (tests/e2e/stack/tests.rs:180: left: Timeout, right: Connect(ConnectionRefused))
+test result: FAILED. 334 passed; 2 failed; 129 ignored
 ```
 
-It fails on both PR runs (before and after the edge fix) and locally on Windows
-(`windows-healthcheck-blocker.log`). The test connects to a just-closed loopback port with a 1 s
-`TIMEOUT`. Windows retries a TCP connect that gets a reset (about 2 s on loopback) before it
-reports `ConnectionRefused`, so the probe reports `timed out` first. The test is CR-214 code in
-`crates/toolaah-core-bin/src/healthcheck.rs`, which this job does not own, so `rust (windows-latest)`
-cannot go green from this branch alone.
+These have the same cause as `healthcheck_refused_fails`. Each connects to a just-closed loopback
+port with a timeout shorter than the ~2 s Windows takes to report the refusal (`SHORT` = 300 ms in
+`notes`; a 1000 ms policy in `stack`). The Windows host shows the same result
+(`windows-e2e-refused-blocker.log`, both fail in 2.04 s). Both files are under `tests/**`, which
+is protected and outside this job's owned paths, so `rust (windows-latest)` cannot go green from
+this branch. Round 1's CI never reached `toolaah-e2e`, because it stopped at `healthcheck_refused_fails`.
