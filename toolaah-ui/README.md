@@ -296,13 +296,24 @@ AI order, vaults, templates, unit changes) is unchanged and not mounted.
 "Preview settings change" and "Account access settings" show the prototype's
 toasts; "Exit demo / reset" reloads the page, which clears the session flags.
 
-Reported to Lakshmana (kept as the prototype shows them, `evidence/CR-222/README.md`):
-all of Received & Due (payments are out of v1, `01-brd.md` §4); the API key
-states and the "API credentials" and "Access and recovery" panels (v1 has no API
-keys or login, and the contract has no key endpoint); the Documents "Known
-payment shortfall … Approval required" step with the shortfall decision and the
-chains it gates; and the Cancel dialog's "Accountant confirms cancellation of
-existing Tally invoice" step.
+Reported to Lakshmana (kept as the prototype shows them; `evidence/CR-222/README.md`
+has the reasons). Each is `screen / all 7 breakpoints / state`:
+- API keys (v1 has no API keys or login; the contract has no key endpoint):
+  `dialogs / all 7 breakpoints / api-key-created`,
+  `error-and-after-action / all 7 breakpoints / settings-key-created-closed`,
+  `error-and-after-action / all 7 breakpoints / settings-revoke-dialog`, and the
+  "API credentials" and "Access and recovery" panels in
+  `page-settings / all 7 breakpoints / {default,hover-primary,hover-nav,focus-nav}`.
+- Received & Due (payments are out of v1, `01-brd.md` §4):
+  `page-received-and-due / all 7 breakpoints / {default,hover-primary,hover-nav,focus-nav}`.
+- The Documents "Known payment shortfall … Approval required" step and the
+  shortfall decision that gates Issue: `dialogs / all 7 breakpoints / documents`,
+  and `error-and-after-action / all 7 breakpoints /` `shortfall-decision-recorded`,
+  `documents-issue-enabled`, `documents-issued`, `stock-disabled-after-issue`,
+  `receipt-dialog-enabled` and `receipt-missing-ref-toast`.
+- The Cancel dialog's "Accountant confirms cancellation of existing Tally
+  invoice" step: `error-and-after-action / all 7 breakpoints /` `cancel-dialog`
+  and `cancel-no-reason-toast`.
 
 ## Serving from toolaah-core (CR-207)
 

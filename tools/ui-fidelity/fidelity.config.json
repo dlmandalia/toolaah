@@ -14,7 +14,7 @@
   {
    "_note": "Manual receipts omitted (CR-222): payments are outside v1 (01-brd.md §4), and the Lakshmana ruling of ADR-052 (2027-01-02) removes the Overview's Daily desk \"Manual receipts\" line from the v1 app. This removes only that same paragraph from the prototype's Overview, as the login omission does; it is a no-op when the paragraph is absent, and every other page re-renders #content on go(). Not a mask. See INSTALL.md.",
    "do": "eval",
-   "js": "[...document.querySelectorAll('#content article.panel')].filter((a) => a.querySelector('h2')?.textContent === 'Daily desk').forEach((a) => a.querySelectorAll(':scope > p').forEach((p) => { if (p.textContent.startsWith('Manual receipts:')) p.remove(); }))"
+   "js": "document.querySelectorAll('#content article.panel > p').forEach((p) => { if (p.textContent.startsWith('Manual receipts:') && p.parentElement.querySelector('h2')?.textContent.startsWith('Daily desk')) p.remove(); })"
   }
  ],
  "_app_fixture": "App side only (CR-220): the gate answers same-origin /v1/* from `appFixture` (path -> 200 JSON body; any other /v1/* path gets a 404 problem) through Playwright request interception, and fixes the browser clock at `appClock` (Asia/Kolkata) before the app loads. CI serves dist/ with no core. No product code reads the fixture.",
