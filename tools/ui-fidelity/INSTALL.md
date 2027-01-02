@@ -37,7 +37,13 @@ v1 has no sign-in and is tailnet-only (`01-brd.md:7`, `03-hld.md:101`, CR-220), 
 
 ## App-side fixture and clock
 CI serves `toolaah-ui/dist` with `vite preview` and no core, so on the app side only the gate:
-- answers same-origin `/v1/*` requests through Playwright request interception (`page.route`) from `appFixture` (`fixtures/v1.json`, resolved next to the config): a JSON object of path -> 200 body, matched on the path without the query. Any other `/v1/*` path gets a 404 problem. The file holds the prototype's Overview figures for `GET /v1/status` and `GET /v1/pending` (field map: `toolaah-ui/README.md`).
+- answers same-origin `/v1/*` requests through Playwright request interception (`page.route`) from `appFixture` (`fixtures/v1.json`, resolved next to the config): a JSON object of path -> 200 body, matched on the path without the query. Any other `/v1/*` path gets a 404 problem. The file holds the prototype's figures (field maps: `toolaah-ui/README.md`) for these reads, one page each (`next_cursor: null`):
+  - `GET /v1/status`: the Overview's `position` and `desk` items (CR-220), and for CR-221 the New booking options (`booking_party`), the Gold and Silver Ledger bookings (`ledger_booking`) and weight accounts (`weight_account`), and the Contacts parties (`party`).
+  - `GET /v1/pending`: the Overview's `rate_pending`, `delivery_ready` and `stock_import` items (CR-220), and for CR-221 the Reference Rate Pending bookings (`rate_pending_booking`) and the Delivery Dashboard delivery (`delivery`, behind the Settle weight and shortfall dialogs).
+  - `GET /v1/events`: the Today activity rows (`activity`, CR-221).
+  - `GET /v1/dashboard`: rows for the FR-33 table, the Contacts subview (CR-221). No gate state opens it.
+
+  The Overview reads only its own kinds, so the CR-221 items do not change what it renders.
 - fixes the browser clock at `appClock` (`2026-11-07T10:00:00+05:30`) with Playwright's clock API before the app loads, so the Shell's date line reads `Saturday, 7 November 2026 · IST` like the prototype's static header.
 
 No product code reads the fixture or knows about the gate. The prototype is a `file://` page, so the interception never matches it; its header date is static text.
