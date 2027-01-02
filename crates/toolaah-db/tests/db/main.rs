@@ -1,5 +1,6 @@
 //! U1.1 M01 integration tests: `PgDb` against the port, mocks and the `compose.test.yml` db stack
-//! (04-lld/00-contracts-db-ledger.md §3). DB tests skip when `TOOLAAH_TEST_DB_URL` is unset
+//! (04-lld/00-contracts-db-ledger.md §3), or a standalone PG16 run single_node when no standby URL
+//! is set; the quorum-loss cases stay vps. DB tests skip when `TOOLAAH_TEST_DB_URL` is unset
 //! (fails under `TOOLAAH_REQUIRE_PG=1`).
 #![allow(clippy::result_large_err)]
 
@@ -78,9 +79,14 @@ mod db {
         }
     }
 
+    /// With a standby configured (the `compose.test.yml` pair) this is vps (`DbConfig::new`);
+    /// on a standalone PG16 it is single_node (`standbys_needed = 0`), as in the PC-only product.
     fn config(env: &Env) -> DbConfig {
         let mut cfg = DbConfig::new(env.url.clone());
         cfg.standby_name = env.standby_name.clone();
+        if env.standby_url.is_none() {
+            cfg.standbys_needed = 0;
+        }
         cfg
     }
 
@@ -228,6 +234,7 @@ mod db {
         // Standby name not replicating: QUORUM_LOST before BEGIN, nothing written.
         let mut lost = config(&env);
         lost.standby_name = "not_a_standby".to_owned();
+        lost.standbys_needed = 1;
         let db = PgDb::new(lost, clock).unwrap();
         assert_eq!(
             db.quorum_probe().await.err().map(|e| e.code),
@@ -286,6 +293,7 @@ mod db {
         // QUORUM_LOST.
         let mut lost = config(&env);
         lost.standby_name = "not_a_standby".to_owned();
+        lost.standbys_needed = 1;
         let lost = PgDb::new(lost, clock.clone()).unwrap();
         assert_eq!(
             code(lost.begin_with(lost.default_opts()).await),
