@@ -1,4 +1,4 @@
-# node evidence/CR-221/app-check.cjs http://localhost:9810/ (built app at 490db38b, vite preview, gate fixture and clock)
+# node evidence/CR-221/app-check.cjs http://localhost:9810/ (built app at ffb19f89, vite preview, gate fixture and clock)
 OK   click opens the FR-33 subview | heading "Net position by party and period"
 OK   it reads GET /v1/dashboard?limit=200
 OK   the nav stays on Contacts

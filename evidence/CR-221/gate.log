@@ -1,4 +1,4 @@
-# node tools/ui-fidelity/fidelity.mjs <config: appBase http://localhost:9810, appFixture absolute> fidelity-out (repo root, WSL2), app = toolaah-ui/dist at 490db38b served by npx vite preview --port 9810 --strictPort, no core
+# node tools/ui-fidelity/fidelity.mjs <config: appBase http://localhost:9810, appFixture absolute> fidelity-out (repo root, WSL2), app = toolaah-ui/dist at ffb19f89 served by npx vite preview --port 9810 --strictPort, no core
 dialogs__desktop__supplier-receipt: FAIL (app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.)
 dialogs__desktop__api-key-created: FAIL (app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.)
 error-and-after-action__desktop__documents-issue-enabled: FAIL (app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.)
@@ -92,7 +92,7 @@ error-and-after-action__mobile-s__settings-key-created-closed: FAIL (app click #
 error-and-after-action__mobile-s__settings-revoke-dialog: FAIL (app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.)
 FAIL: 266/490 cases pass. Report: /tmp/cr221/fidelity-out/report.md
 
-real	76m32.326s
-user	4m52.527s
-sys	1m19.624s
+real	62m38.377s
+user	3m55.393s
+sys	1m6.587s
 exit code: 1

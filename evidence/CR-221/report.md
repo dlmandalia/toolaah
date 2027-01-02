@@ -1,6 +1,6 @@
 # UI fidelity gate: FAIL
 
-Prototype: design/prototype/screens | App: http://localhost:9810 | 2027-01-02T03:52:18.698Z
+Prototype: design/prototype/screens | App: http://localhost:9810 | 2027-01-02T05:34:43.798Z
 Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mismatches, 0 axe serious/critical.
 
 | screen__breakpoint__state | pixel diff | token mismatches | axe fails | result |
