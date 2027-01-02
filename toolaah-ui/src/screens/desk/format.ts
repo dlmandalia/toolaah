@@ -22,17 +22,17 @@ export function businessDate(now: Date): string {
   return `${part(parts, "year")}-${part(parts, "month")}-${part(parts, "day")}`;
 }
 
-/** A `YYYY-MM-DD` business date as the prototype's short date, e.g. `7 Nov`. */
+/** A `YYYY-MM-DD` business date as the prototype's short date, e.g. `2026-01-05` -> `5 Jan`. */
 export function shortDate(date: string): string {
   return DAY_MONTH.format(new Date(`${date}T12:00:00+05:30`));
 }
 
-/** An RFC 3339 instant as its Asia/Kolkata time, `13:15`. */
+/** An RFC 3339 instant as its Asia/Kolkata time, `HH:MM`. */
 export function shortTime(instant: string): string {
   return TIME.format(new Date(instant));
 }
 
-/** An RFC 3339 instant as the prototype's `7 Nov, 13:15` (Asia/Kolkata). */
+/** An RFC 3339 instant as the prototype's day, month and time, e.g. `5 Jan, 09:30` (Asia/Kolkata). */
 export function shortDateTime(instant: string): string {
   const d = new Date(instant);
   return `${DAY_MONTH.format(d)}, ${TIME.format(d)}`;
@@ -40,12 +40,12 @@ export function shortDateTime(instant: string): string {
 
 const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
-/** A count at the start of a sentence: words up to twelve (`Ten`), digits above. */
+/** A count at the start of a sentence: words up to twelve (`3` -> `Three`), digits above. */
 export function countWord(n: number): string {
   return WORDS[n] ?? String(n);
 }
 
-/** A decimal string as an input bound or value: `"0.600"` -> `"0.6"`, `"90.000"` -> `"90"`. */
+/** A decimal string as an input bound or value, without trailing zeros: `"1.500"` -> `"1.5"`, `"12.000"` -> `"12"`. */
 export function bound(decimal: string): string {
   return String(Number(decimal));
 }
