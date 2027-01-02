@@ -1,0 +1,19 @@
+02:34:07.733 label: iso-3benches run 3/3, commit 0d9ef664, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1), cpus 0-3
+02:34:07.734 load: 7.56 6.37 4.63 4/1136 540663
+02:34:07.736 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58223/postgres taskset -c 0-3 cargo test --locked -p toolaah-outbox --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --exact bench::t5_t6 bench::t6_release bench::gate_close_20
+02:34:07.935     Blocking waiting for file lock on package cache
+02:34:08.009     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+02:34:08.019      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1018/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+02:34:08.021 
+02:34:08.023 running 3 tests
+02:34:12.709 CR194-RESULT {"name":"t6_release","n":200,"p50_ms":11.40,"p95_ms":19.36,"p99_ms":25.40,"max_ms":26.43,"failures":0,"cap_ms":55,"pass":true,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"}
+02:34:13.215 test bench::t6_release ... ok
+02:34:14.458 CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":13.27,"p95_ms":20.82,"p99_ms":30.12,"max_ms":57.55,"failures":0,"cap_ms":50,"pass":true,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+02:34:14.647 test bench::t5_t6 ... ok
+02:34:17.650 CR194-NOTE {"name":"gate_close_20","late_claimed":28,"late_held":192,"rows_committed_after_close":192,"invariant_violations":0}
+02:34:17.651 CR194-RESULT {"name":"gate_close_20","n":200,"p50_ms":10.59,"p95_ms":15.48,"p99_ms":17.73,"max_ms":21.35,"failures":0,"cap_ms":100,"pass":true,"span":"close txn on its own toolaah_app connection: BEGIN, deps_prod CURRENT_VERSION (outbound_gate ... FOR UPDATE, waits for the 20 FOR SHARE holders to commit), INSERT ver+1 {\"state\":\"CLOSED\"}, COMMIT"}
+02:34:17.792 test bench::gate_close_20 ... ok
+02:34:17.794 
+02:34:17.795 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 9.77s
+02:34:17.796 
+02:34:17.799 exit: 0

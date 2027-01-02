@@ -1,0 +1,13 @@
+02:33:15.896 label: iso-t6_release-alone run 3/3, commit 0d9ef664, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1), cpus 0-3
+02:33:15.898 load: 6.08 6.07 4.45 3/1165 534620
+02:33:15.899 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58223/postgres taskset -c 0-3 cargo test --locked -p toolaah-outbox --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --exact bench::t6_release
+02:33:16.099     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+02:33:16.105      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1018/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+02:33:16.107 
+02:33:16.108 running 1 test
+02:33:18.344 CR194-RESULT {"name":"t6_release","n":200,"p50_ms":5.39,"p95_ms":6.88,"p99_ms":8.24,"max_ms":25.83,"failures":0,"cap_ms":55,"pass":true,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"}
+02:33:18.469 test bench::t6_release ... ok
+02:33:18.471 
+02:33:18.472 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.36s
+02:33:18.473 
+02:33:18.477 exit: 0

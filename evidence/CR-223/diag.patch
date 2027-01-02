@@ -1,0 +1,84 @@
+diff --git a/crates/toolaah-outbox/tests/m21_handoff_bench/bench.rs b/crates/toolaah-outbox/tests/m21_handoff_bench/bench.rs
+index d194c711..ec0f0aa3 100644
+--- a/crates/toolaah-outbox/tests/m21_handoff_bench/bench.rs
++++ b/crates/toolaah-outbox/tests/m21_handoff_bench/bench.rs
+@@ -88,6 +88,9 @@ impl Budget {
+         }
+         self.n += 1;
+         if let Some(d) = elapsed {
++            {
++                println!("CR223-SAMPLE {} {} {:.2} {}", self.name, i, ms(d), crate::harness::wall());
++            }
+             self.times.push(ms(d));
+         }
+     }
+@@ -158,6 +161,7 @@ async fn t5_t6() {
+              returns a batch holding the row (expire_leases txn, claim txn on the 2-connection \
+              PgOutboxStore pool)",
+         );
++        println!("CR223-PHASE t5_t6 timed-loop-start {}", crate::harness::wall());
+         for i in 0..WARMUP + TIMED {
+             let mut tx = TestTx::begin(&enq).await.unwrap();
+             let staged = queue
+@@ -216,6 +220,7 @@ async fn t6_release() {
+              SET CLAIMED, COMMIT",
+         );
+         let mut ver = 1;
++        println!("CR223-PHASE t6_release timed-loop-start {}", crate::harness::wall());
+         for (i, (_, id)) in rows.iter().enumerate() {
+             ver += 1;
+             open_gate(&app, ver).await;
+@@ -266,6 +271,7 @@ async fn gate_close_20() {
+         );
+         let (mut late_claimed, mut late_held, mut after_close, mut violations) = (0, 0, 0, 0);
+         let mut ver = 1;
++        println!("CR223-PHASE gate_close_20 timed-loop-start {}", crate::harness::wall());
+         for i in 0..WARMUP + TIMED {
+             ver += 1;
+             open_gate(&app, ver).await;
+diff --git a/crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs b/crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs
+index 4180c1b7..804c736d 100644
+--- a/crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs
++++ b/crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs
+@@ -21,6 +21,13 @@ const APPLY_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_rsc_appl
+ 
+ static COUNTER: AtomicU32 = AtomicU32::new(0);
+ 
++#[allow(clippy::disallowed_methods, clippy::disallowed_types)]
++pub fn wall() -> String {
++    let d = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap();
++    let s = d.as_secs() % 86400;
++    format!("{:02}:{:02}:{:02}.{:03}", s / 3600, s / 60 % 60, s % 60, d.subsec_millis())
++}
++
+ /// Owner options for the URL's admin database. Panics with one message naming the variable.
+ fn admin_opts() -> PgConnectOptions {
+     let url = [URL_VAR, ALIAS_VAR]
+@@ -140,6 +147,7 @@ where
+         std::process::id(),
+         COUNTER.fetch_add(1, Ordering::Relaxed)
+     );
++    println!("CR223-PHASE {test} create-start {}", wall());
+     let mut a = connect(&admin, "the owner").await;
+     sqlx::raw_sql(AssertSqlSafe(format!("CREATE DATABASE {name}")))
+         .execute(&mut a)
+@@ -151,9 +159,11 @@ where
+     };
+     let res = tokio::spawn(async move {
+         db.apply().await;
++        println!("CR223-PHASE {} migrations-done {}", db.name, wall());
+         body(db).await;
+     })
+     .await;
++    println!("CR223-PHASE {name} drop-start {}", wall());
+     let drop_sql = format!("DROP DATABASE IF EXISTS {name} WITH (FORCE)");
+     let mut retries = 0;
+     loop {
+@@ -171,6 +181,7 @@ where
+             Err(e) => panic!("teardown of {name}: {e}"),
+         }
+     }
++    println!("CR223-PHASE {name} drop-done {}", wall());
+     if let Err(e) = res {
+         std::panic::resume_unwind(e.into_panic());
+     }

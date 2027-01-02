@@ -19,24 +19,35 @@ says so.
 ## Run
 
 The target builds only with `--features pg-tests`, and every test is `#[ignore]`, so
-`cargo test --workspace` and `factory/checks.sh` run none of them. Run the benches one at a time
-(`--test-threads=1`) in the default debug profile.
+`cargo test --workspace` and `factory/checks.sh` run none of them. They run in the default debug
+profile.
+
+The tests serialize themselves (CR-223): `harness::run` holds the static
+`SERIAL: tokio::sync::Mutex<()>` for each test's whole run, from `CREATE DATABASE` to the `DROP`,
+so no bench is timed while another test of this binary runs, is set up or is torn down. The
+default-thread run (`rust-pg-all` in `.github/workflows/ci.yml` passes no `--test-threads`) is
+therefore supported and gives the same numbers as `--test-threads=1`. `run` fails a test with
+`another m21_handoff_bench test is running` if it ever finds another test inside `run`, so a test
+that bypasses `SERIAL` fails under default threads. Run in parallel, the tests tripled the bench
+p99s and pushed them over their caps (`evidence/CR-223/README.md`).
 
 Linux (bash):
 
 ```
 export TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58194/postgres
-cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --test-threads=1
+cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture
 ```
 
 Windows (pwsh):
 
 ```
 $env:TOOLAAH_TEST_PG_URL = "postgres://postgres@127.0.0.1:58194/postgres"
-cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --test-threads=1
+cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture
 ```
 
-`evidence/CR-194/run.sh` starts a throwaway `postgres:16` container with
+`--test-threads=1` still works too.
+`evidence/CR-223/run.sh` runs the target several times on a throwaway `postgres:16` pinned to 4
+CPUs with the test process. `evidence/CR-194/run.sh` starts a throwaway `postgres:16` container with
 `-c track_commit_timestamp=on`, runs the command above and writes `summary.json` and
 `pg_locks.txt`.
 

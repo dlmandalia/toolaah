@@ -1,0 +1,14 @@
+02:33:29.892 label: iso-gate_close_20-alone run 2/3, commit 0d9ef664, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1), cpus 0-3
+02:33:29.894 load: 5.32 5.91 4.43 2/1165 536982
+02:33:29.895 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58223/postgres taskset -c 0-3 cargo test --locked -p toolaah-outbox --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --exact bench::gate_close_20
+02:33:30.090     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+02:33:30.097      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1018/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+02:33:30.099 
+02:33:30.100 running 1 test
+02:33:37.397 CR194-NOTE {"name":"gate_close_20","late_claimed":14,"late_held":206,"rows_committed_after_close":206,"invariant_violations":0}
+02:33:37.399 CR194-RESULT {"name":"gate_close_20","n":200,"p50_ms":8.31,"p95_ms":10.92,"p99_ms":13.30,"max_ms":17.31,"failures":0,"cap_ms":100,"pass":true,"span":"close txn on its own toolaah_app connection: BEGIN, deps_prod CURRENT_VERSION (outbound_gate ... FOR UPDATE, waits for the 20 FOR SHARE holders to commit), INSERT ver+1 {\"state\":\"CLOSED\"}, COMMIT"}
+02:33:37.450 test bench::gate_close_20 ... ok
+02:33:37.451 
+02:33:37.453 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 7.35s
+02:33:37.454 
+02:33:37.457 exit: 0
