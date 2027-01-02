@@ -7,14 +7,17 @@ use toolaah_ports::{Page, PageReq, Read};
 use toolaah_read::pg::{PgEventStore, PgStatusStore};
 use toolaah_read::status_sse::StatusProvider;
 
-use crate::support::test_db;
+use crate::support::{FixedClock, test_db};
 
 const N: i64 = 42;
 const M: i64 = 7;
 
 fn provider(pool: &PgPool) -> StatusProvider<PgStatusStore, PgEventStore> {
     StatusProvider::new(
-        PgStatusStore::new(pool.clone()),
+        PgStatusStore::new(
+            pool.clone(),
+            std::sync::Arc::new(FixedClock::at_unix_secs(0)),
+        ),
         PgEventStore::new(pool.clone()),
     )
 }

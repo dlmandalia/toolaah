@@ -92,20 +92,28 @@ async fn pg_sets_read_and_metrics_with_no_io() {
     assert_eq!(pg.outbox().size(), 0, "no outbox connection at wire time");
 }
 
-/// The `contracts/sql` tables the read views and `metric_rss` need.
+/// The `contracts/sql` tables the read views and `metric_rss` need; 0209 (`closed_short`, read by
+/// the CR-224 `delivery_ready` item) reads `ask` from 0005.
 const SQL: &[&str] = &[
     "0001_unit_commodity.sql",
     "0002_party.sql",
     "0003_trade_stock_alloc.sql",
     "0004_docs_vaults_templates.sql",
+    "0005_ask.sql",
     "0010_event_ledger.sql",
     "0011_msg_claim.sql",
     "0012_outbox.sql",
     "0013_setting_metric.sql",
+    "0209_trade_delivery_closed_short.sql",
 ];
 
-/// The read views; their `grant` lines name roles only sql/0014 creates, so they are left out.
-const VIEWS: &[&str] = &["0100_read_views.sql", "0105_v_trade_position.sql"];
+/// The read views and 0232 (`sheet_old_excess_note`, read by the CR-224 `stock_import` item); their
+/// `grant` lines name roles only sql/0014 creates, so they are left out.
+const VIEWS: &[&str] = &[
+    "0100_read_views.sql",
+    "0105_v_trade_position.sql",
+    "0232_sheet_import.sql",
+];
 
 async fn apply_views(db: &TestDb) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");

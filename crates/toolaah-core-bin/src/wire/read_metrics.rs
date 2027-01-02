@@ -4,7 +4,8 @@
 //! - **Read.** CR-133 `ReadViews<PgReadStore, StatusProvider<PgStatusStore, PgEventStore>>`, every
 //!   store on the `PgDb` read pool. The api router merges `read::routes()` over this slot, so it
 //!   mounts `/v1/dashboard`, `/v1/status` and `/v1/pending`. `/v1/events` is served from the `event`
-//!   ledger by `PgEventStore` (CR-153).
+//!   ledger by `PgEventStore` (CR-153). `PgStatusStore` takes the `Deps` clock for the CR-224
+//!   desk's business day (ADR-019).
 //! - **Metrics.** CR-132 `pg_metrics` (`MetricsRecorder<PgMetricsStore>`) on the `PgDb` write
 //!   pool: it only inserts sql/0013 rows.
 //!
@@ -32,7 +33,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
         b.set_read(Arc::new(ReadViews::new(
             PgReadStore::new(pg.reads().clone()),
             StatusProvider::new(
-                PgStatusStore::new(pg.reads().clone()),
+                PgStatusStore::new(pg.reads().clone(), Arc::clone(&deps.clock)),
                 PgEventStore::new(pg.reads().clone()),
             ),
         )));

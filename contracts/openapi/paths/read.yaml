@@ -44,6 +44,23 @@
         $ref: '../core-v1.yaml#/components/responses/DEADLINE'
 
 /status:
+  # CR-224: a walk starts with three Overview summary items, `kind` first, then the
+  # v_trade_position rows by trade_id (each row's JSON unchanged). "Non-void" is NOT trade.void;
+  # `today` is the core Clock's IST business day (Asia/Kolkata, ADR-019), bound as a SQL date.
+  # Quantities are decimal strings of the 1e-4 base-unit integer with exactly 4 places
+  # (`[-]<v / 10000>.<|v| % 10000>`, e.g. "0.0000", "1.2500", "-0.0001").
+  # - kind "position", once for commodity.code 'gold' then once for 'silver':
+  #   commodity_code = commodity.code; unit_code = commodity.base_unit;
+  #   sales_nominal = sum of trade_delivery_v.pending over non-void sell trades of the commodity
+  #   (0 with none); purchases_nominal = the same over non-void buy trades;
+  #   remaining_nominal = sales_nominal + purchases_nominal. An i64 overflow or a missing
+  #   gold/silver commodity row is 500 INTERNAL.
+  # - kind "desk", once: sales_count = non-void sell trades with trade_day = today;
+  #   purchases_count = non-void buy trades with trade_day = today; awaiting_receipt_count =
+  #   non-void sell trades with at least one allocation in state COMMITTED or BILLED and
+  #   delivery_date <= today, counted once per trade. Counts are JSON integers. No payment field.
+  # Cursors: o:1, o:2, o:3 = after the n-th summary item; p<trade_id> = after that trade row,
+  # summary done (unchanged). Anything else is 422 VALIDATION.
   get:
     operationId: getStatus
     summary: Status view.
@@ -91,6 +108,21 @@
         $ref: '../core-v1.yaml#/components/responses/DEADLINE'
 
 /pending:
+  # CR-224: a walk starts with the Overview attention items, `kind` first, then the v_pending rows
+  # by trade_id (each row's JSON unchanged). "Non-void" is NOT trade.void. A category with nothing
+  # pending has no item.
+  # - kind "rate_pending", at most once: booking_count = non-void trades with
+  #   price_state = 'OPEN_UNPRICED'.
+  # - kind "delivery_ready", one per non-void sell trade with trade_delivery_v.unallocated > 0,
+  #   pending > 0 and NOT closed_short, by trade.id: delivery_ref = trade.ref; party_name =
+  #   party.display_name of trade.counterparty_id; detail = "<unallocated as a 4-place decimal>
+  #   <commodity.base_unit> <commodity.code>", e.g. "30.0000 kg silver".
+  # - kind "stock_import", at most once: import_count = sheet_old_excess_note rows with
+  #   cleared = false; detail = "Old-sheet excess notes to clear", plus ": " and the distinct
+  #   trimmed non-blank commodity values of those rows, sorted ascending, joined with " / ".
+  # Cursors: a:r = after rate_pending; a:d:<trade_id> = after that delivery_ready item;
+  # a:s = after stock_import; p:<trade_id> = after that pending row, attention done (unchanged).
+  # Anything else is 422 VALIDATION.
   get:
     operationId: getPending
     summary: Pending view.

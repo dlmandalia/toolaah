@@ -1,12 +1,19 @@
 //! In-memory `ReadStore` over trade records, with the rules of `v_dashboard_party_period` and
 //! `v_pending` (contracts/sql/0100_read_views.sql) and the status rule of `trade_delivery_v`
 //! (contracts/sql/0003_trade_stock_alloc.sql).
+//!
+//! CR-224 `attention` follows the same records: `rate_pending` counts non-void `open_unpriced`
+//! trades and `delivery_ready` lists non-void sells with `qty - allocated_qty > 0` and pending > 0.
+//! The records model no short-closing (as `pending` above) and the store holds no
+//! `sheet_old_excess_note` rows, so no record is `closed_short` and `stock_import` counts 0.
 
 use std::collections::BTreeMap;
 
 use toolaah_ports::{Error, ErrorCode, IstDate};
 
-use super::store::{DashboardKey, DashboardRow, PendingRow, ReadStore, StoreFuture};
+use super::store::{
+    Attention, DashboardKey, DashboardRow, DeliveryReadyRow, PendingRow, ReadStore, StoreFuture,
+};
 
 /// `trade.side`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,6 +58,17 @@ pub struct TradeRecord {
     pub promised_date: Option<IstDate>,
     /// `trade_delivery_v.delivered_qty`.
     pub delivered_qty: i64,
+    /// `trade.price_state = 'OPEN_UNPRICED'`.
+    pub open_unpriced: bool,
+    /// Σ bar weight of the trade's non-`REVERSED` allocations (`trade_delivery_v.unallocated` is
+    /// `qty` minus this).
+    pub allocated_qty: i64,
+    /// `party.display_name` of `counterparty_id`.
+    pub party_name: String,
+    /// `commodity.code` of `commodity_id`.
+    pub commodity_code: String,
+    /// `commodity.base_unit` of `commodity_id`.
+    pub unit_code: String,
 }
 
 /// `ReadStore` over a fixed list of trade records.
@@ -159,6 +177,47 @@ impl MemStore {
         }
         Ok(rows)
     }
+
+    fn attention(&self, after_delivery: Option<i64>, n: usize) -> Result<Attention, Error> {
+        let live = || self.trades.iter().filter(|t| !t.void);
+        let rate_pending_count = live().filter(|t| t.open_unpriced).count();
+        let mut ready: Vec<&TradeRecord> = live()
+            .filter(|t| t.side == Side::Sell && after_delivery.is_none_or(|a| t.trade_id > a))
+            .collect();
+        ready.sort_by_key(|t| t.trade_id);
+        let mut delivery_ready = Vec::new();
+        for t in ready {
+            if delivery_ready.len() == n {
+                break;
+            }
+            let unallocated = t
+                .qty
+                .checked_sub(t.allocated_qty)
+                .ok_or_else(|| overflow("unallocated"))?;
+            let pending = t
+                .qty
+                .checked_sub(t.delivered_qty)
+                .ok_or_else(|| overflow("pending"))?;
+            if unallocated <= 0 || pending <= 0 {
+                continue;
+            }
+            delivery_ready.push(DeliveryReadyRow {
+                trade_id: t.trade_id,
+                delivery_ref: t.r#ref.clone(),
+                party_name: t.party_name.clone(),
+                unallocated,
+                commodity_code: t.commodity_code.clone(),
+                unit_code: t.unit_code.clone(),
+            });
+        }
+        Ok(Attention {
+            rate_pending_count: i64::try_from(rate_pending_count)
+                .map_err(|_| overflow("booking_count"))?,
+            delivery_ready,
+            stock_import_count: 0,
+            stock_import_commodities: Vec::new(),
+        })
+    }
 }
 
 impl ReadStore for MemStore {
@@ -186,6 +245,19 @@ impl ReadStore for MemStore {
     {
         let rows = self.pending(after, n);
         Box::pin(async move { rows })
+    }
+
+    fn attention<'life0, 'async_trait>(
+        &'life0 self,
+        after_delivery: Option<i64>,
+        n: usize,
+    ) -> StoreFuture<'async_trait, Attention>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        let attention = self.attention(after_delivery, n);
+        Box::pin(async move { attention })
     }
 }
 

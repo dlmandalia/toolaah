@@ -41,6 +41,16 @@ fn status_sse_errors_typed_zero_writes() {
         "p01",
         "p+1",
         "1",
+        // CR-224: non-canonical summary cursors and the pending view's cursors.
+        "o:0",
+        "o:4",
+        "o:01",
+        "o:",
+        "p:o:1",
+        "p:1",
+        "a:r",
+        "a:d:1",
+        "a:s",
     ] {
         let mut req = PageReq::new(10);
         req.cursor = Some(bad.to_owned());

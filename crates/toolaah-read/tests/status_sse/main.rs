@@ -1,12 +1,14 @@
 //! U1.66 M26 `status_sse` tests: `StatusReader` over an in-memory `StatusStore` and the in-process
 //! `SseHub` on a test clock (AT-FR-62-a, AT-NFR-2-a); CR-133 `StatusProvider` (`provider.rs`);
-//! CR-153 `events` over an in-memory `EventStore` (`events.rs`).
+//! CR-153 `events` over an in-memory `EventStore` (`events.rs`); the CR-224 summary items and their
+//! cursors (`cr224.rs`).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the store double's
 // signatures trip result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
 
 mod at_fr_62;
 mod at_nfr_2;
+mod cr224;
 mod errors;
 mod events;
 mod port;
@@ -20,7 +22,9 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use toolaah_ports::{Clock, Error, IstDate, Mono, UtcTime};
-use toolaah_read::status_sse::{EventRow, EventStore, PositionRow, StatusStore};
+use toolaah_read::status_sse::{
+    CommodityPosition, DeskCounts, EventRow, EventStore, PositionRow, StatusStore, StatusSummary,
+};
 use toolaah_types::{TradeId, Version};
 
 /// One `trade` row as the store double holds it; `void` rows are hidden like `v_trade_position` does.
@@ -30,17 +34,45 @@ pub struct Seeded {
     pub void: bool,
 }
 
-#[derive(Default)]
 struct MemState {
     rows: Vec<Seeded>,
+    summary: StatusSummary,
     fail: Option<Error>,
     reads: usize,
+    summaries: usize,
     writes: usize,
 }
 
-/// In-memory `v_trade_position`: rows ascending by `trade_id`, void trades filtered out.
-/// Every call is counted; the store has no write path, so `writes` stays at zero.
-#[derive(Clone, Default)]
+/// The summary of a database with no trades: gold `g` and silver `kg` at zero, desk counts zero.
+pub fn empty_summary() -> StatusSummary {
+    let zero = |code: &str, unit: &str| CommodityPosition {
+        commodity_code: code.to_owned(),
+        unit_code: unit.to_owned(),
+        sales_pending: 0,
+        purchases_pending: 0,
+    };
+    StatusSummary {
+        gold: zero("gold", "g"),
+        silver: zero("silver", "kg"),
+        desk: DeskCounts {
+            sales_count: 0,
+            purchases_count: 0,
+            awaiting_receipt_count: 0,
+        },
+    }
+}
+
+/// The three summary item texts of [`empty_summary`].
+pub const EMPTY_SUMMARY_ITEMS: [&str; 3] = [
+    r#"{"kind":"position","commodity_code":"gold","unit_code":"g","remaining_nominal":"0.0000","sales_nominal":"0.0000","purchases_nominal":"0.0000"}"#,
+    r#"{"kind":"position","commodity_code":"silver","unit_code":"kg","remaining_nominal":"0.0000","sales_nominal":"0.0000","purchases_nominal":"0.0000"}"#,
+    r#"{"kind":"desk","awaiting_receipt_count":0,"sales_count":0,"purchases_count":0}"#,
+];
+
+/// In-memory `v_trade_position`: rows ascending by `trade_id`, void trades filtered out, and a
+/// set summary ([`empty_summary`] unless `with_summary`). Every call is counted (`reads`; the
+/// summary calls also in `summaries`); the store has no write path, so `writes` stays at zero.
+#[derive(Clone)]
 pub struct MemStore {
     state: Arc<Mutex<MemState>>,
 }
@@ -48,15 +80,31 @@ pub struct MemStore {
 impl MemStore {
     pub fn new(mut rows: Vec<Seeded>) -> MemStore {
         rows.sort_by_key(|s| s.row.trade_id);
-        let store = MemStore::default();
-        store.state.lock().unwrap().rows = rows;
-        store
+        MemStore {
+            state: Arc::new(Mutex::new(MemState {
+                rows,
+                summary: empty_summary(),
+                fail: None,
+                reads: 0,
+                summaries: 0,
+                writes: 0,
+            })),
+        }
     }
 
     pub fn failing(err: Error) -> MemStore {
-        let store = MemStore::default();
+        let store = MemStore::new(Vec::new());
         store.state.lock().unwrap().fail = Some(err);
         store
+    }
+
+    pub fn with_summary(self, summary: StatusSummary) -> MemStore {
+        self.state.lock().unwrap().summary = summary;
+        self
+    }
+
+    pub fn summaries(&self) -> usize {
+        self.state.lock().unwrap().summaries
     }
 
     pub fn reads(&self) -> usize {
@@ -87,6 +135,16 @@ impl StatusStore for MemStore {
             .take(usize::from(limit))
             .map(|r| r.row.clone())
             .collect())
+    }
+
+    async fn summary(&self) -> Result<StatusSummary, Error> {
+        let mut s = self.state.lock().unwrap();
+        s.reads += 1;
+        s.summaries += 1;
+        if let Some(e) = &s.fail {
+            return Err(e.clone());
+        }
+        Ok(s.summary.clone())
     }
 }
 

@@ -1,7 +1,11 @@
 //! CR-133 M26 `Read` over Postgres: `ReadViews<PgReadStore, StatusProvider<PgStatusStore, _>>` on
 //! `v_dashboard_party_period`, `v_pending` (sql/0100) and `v_trade_position` (sql/0105). The cases
 //! follow `crates/toolaah-core-bin/tests/wire_read.rs` (`at_fr_33_a`, `at_fr_62_a`, `wire_read`);
-//! each expected item is the exact JSON text `ReadViews` / `StatusReader` writes.
+//! each expected item is the exact JSON text `ReadViews` / `StatusReader` writes. CR-224: `status`
+//! starts with the gold and silver `position` and the `desk` items, and `pending` with the attention
+//! items; the clock is fixed at 2026-12-05 IST, a day with no seeded trade.
+
+use std::sync::Arc;
 
 use sqlx::PgPool;
 use toolaah_ports::{Page, PageReq, Read};
@@ -9,7 +13,7 @@ use toolaah_read::pg::{PgEventStore, PgReadStore, PgStatusStore};
 use toolaah_read::status_sse::StatusProvider;
 use toolaah_read::views::ReadViews;
 
-use crate::support::{commodity, seed_delivery, seed_party, test_db};
+use crate::support::{FixedClock, commodity, seed_delivery, seed_party, test_db};
 
 type PgRead = ReadViews<PgReadStore, StatusProvider<PgStatusStore, PgEventStore>>;
 
@@ -17,7 +21,11 @@ fn read(pool: &PgPool) -> PgRead {
     ReadViews::new(
         PgReadStore::new(pool.clone()),
         StatusProvider::new(
-            PgStatusStore::new(pool.clone()),
+            // 2026-12-05T06:00:00Z, 11:30 IST.
+            PgStatusStore::new(
+                pool.clone(),
+                Arc::new(FixedClock::at_unix_secs(1_796_450_400)),
+            ),
             PgEventStore::new(pool.clone()),
         ),
     )
@@ -86,6 +94,22 @@ fn status_item(id: i64, reference: &str, qty: i64, delivered: i64, status: &str)
         r#"{{"trade_id":{id},"ref":"{reference}","version":1,"qty":{qty},"delivered_qty":{delivered},"pending":{},"status":"{status}"}}"#,
         qty - delivered
     )
+}
+
+/// A CR-224 `position` item; nominals are decimal text.
+fn position_item(code: &str, unit: &str, sales: &str, purchases: &str, remaining: &str) -> String {
+    format!(
+        r#"{{"kind":"position","commodity_code":"{code}","unit_code":"{unit}","remaining_nominal":"{remaining}","sales_nominal":"{sales}","purchases_nominal":"{purchases}"}}"#
+    )
+}
+
+/// The CR-224 `desk` item with every count zero.
+const DESK_ZERO: &str =
+    r#"{"kind":"desk","awaiting_receipt_count":0,"sales_count":0,"purchases_count":0}"#;
+
+/// The gold `position` with nothing pending.
+fn gold_zero() -> String {
+    position_item("gold", "g", "0.0000", "0.0000", "0.0000")
 }
 
 /// The first page at `limit`, then each page its `next_cursor` names, until one has none.
@@ -166,7 +190,15 @@ async fn pg_read_at_fr_62_a_status_row() {
     )
     .await;
     let page = read(pool).status(PageReq::new(200)).await.unwrap();
-    assert_eq!(page.items, vec![status_item(id, "T-62", 12_500, 0, "OPEN")]);
+    assert_eq!(
+        page.items,
+        vec![
+            gold_zero(),
+            position_item("silver", "kg", "1.2500", "0.0000", "1.2500"),
+            DESK_ZERO.to_owned(),
+            status_item(id, "T-62", 12_500, 0, "OPEN"),
+        ]
+    );
     assert_eq!(page.next_cursor, None);
     db.drop_schema().await;
 }
@@ -212,6 +244,8 @@ async fn pg_read_pending_rows() {
     assert_eq!(
         page.items,
         vec![
+            // CR-224: the open sell with nothing allocated is ready for allocation.
+            r#"{"kind":"delivery_ready","delivery_ref":"T-4","party_name":"PD","detail":"4.0000 kg silver"}"#.to_owned(),
             format!(
                 r#"{{"trade_id":{open},"ref":"T-1","side":"buy","counterparty_id":{party},"commodity_id":{silver},"trade_day":"2026-11-02","promised_date":"2026-12-01","qty":10000,"delivered_qty":0,"pending":10000,"status":"OPEN"}}"#
             ),
@@ -225,6 +259,10 @@ async fn pg_read_pending_rows() {
     assert_eq!(
         status.items,
         vec![
+            gold_zero(),
+            // Sales pending 40000 (T-4; T-3 is delivered), purchases 10000 (T-1; T-2 is void).
+            position_item("silver", "kg", "4.0000", "1.0000", "5.0000"),
+            DESK_ZERO.to_owned(),
             status_item(open, "T-1", 10_000, 0, "OPEN"),
             status_item(done, "T-3", 30_000, 30_000, "DELIVERED"),
             status_item(later, "T-4", 40_000, 0, "OPEN"),
@@ -331,16 +369,25 @@ async fn pg_read_status_paging() {
     }
     let read = read(pool);
     let pages = pages(async |req| read.status(req).await.unwrap(), 2).await;
-    assert_eq!(pages.len(), 2);
+    // CR-224: the three summary items lead, so six items make three pages.
+    assert_eq!(pages.len(), 3);
     assert_eq!(pages[0].items.len(), 2);
     assert!(pages[0].next_cursor.is_some());
-    assert_eq!(pages[1].next_cursor, None);
+    assert_eq!(pages[1].items.len(), 2);
+    assert_eq!(pages[2].next_cursor, None);
     let all: Vec<String> = pages.into_iter().flat_map(|p| p.items).collect();
-    assert_eq!(all, want);
+    let mut with_summary = vec![
+        gold_zero(),
+        position_item("silver", "kg", "0.6000", "0.0000", "0.6000"),
+        DESK_ZERO.to_owned(),
+    ];
+    with_summary.extend(want);
+    assert_eq!(all, with_summary);
     db.drop_schema().await;
 }
 
-/// No trades: each view is one empty page with no cursor.
+/// No trades: dashboard and pending are one empty page with no cursor; status is only the CR-224
+/// zero summary, with no cursor.
 #[tokio::test]
 async fn pg_read_empty_db() {
     let Some(db) = test_db("rd_empty").await else {
@@ -350,10 +397,19 @@ async fn pg_read_empty_db() {
     for page in [
         read.dashboard(PageReq::new(200)).await.unwrap(),
         read.pending(PageReq::new(200)).await.unwrap(),
-        read.status(PageReq::new(200)).await.unwrap(),
     ] {
         assert!(page.items.is_empty(), "{:?}", page.items);
         assert_eq!(page.next_cursor, None);
     }
+    let status = read.status(PageReq::new(200)).await.unwrap();
+    assert_eq!(
+        status.items,
+        vec![
+            gold_zero(),
+            position_item("silver", "kg", "0.0000", "0.0000", "0.0000"),
+            DESK_ZERO.to_owned(),
+        ]
+    );
+    assert_eq!(status.next_cursor, None);
     db.drop_schema().await;
 }

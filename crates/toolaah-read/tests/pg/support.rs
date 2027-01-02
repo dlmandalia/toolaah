@@ -2,13 +2,14 @@
 //! `crates/toolaah-delivery/tests/delivery_net/pg/support.rs`.
 
 #[path = "../../../toolaah-db/tests/support/require_pg.rs"]
-mod require_pg;
+pub mod require_pg;
 
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool};
+use toolaah_ports::{Clock, IstDate, Mono, UtcTime};
 use toolaah_read::pending_delivery::{Entry, GroupRow, ReportAudit};
 
 /// Serialises the files that create or alter cluster-wide roles (0014, 0110) across tests and
@@ -460,5 +461,42 @@ pub struct Audits(pub Arc<Mutex<Vec<(Entry, u16)>>>);
 impl ReportAudit for Audits {
     async fn report_failed(&self, entry: Entry, code_num: u16) {
         self.0.lock().unwrap().push((entry, code_num));
+    }
+}
+
+/// A `Clock` stopped at one instant (CR-224 desk business day); monotonic stays at zero, so a sleep
+/// to a later deadline never completes.
+#[derive(Clone, Copy, Debug)]
+pub struct FixedClock(pub UtcTime);
+
+impl FixedClock {
+    /// The clock at `secs` seconds after the Unix epoch.
+    pub fn at_unix_secs(secs: i64) -> FixedClock {
+        FixedClock(UtcTime::from_unix_micros(secs * 1_000_000))
+    }
+}
+
+impl Clock for FixedClock {
+    fn now_utc(&self) -> UtcTime {
+        self.0
+    }
+
+    fn today_ist(&self) -> IstDate {
+        IstDate::from_utc(self.0)
+    }
+
+    fn monotonic(&self) -> Mono {
+        Mono::from_duration(std::time::Duration::ZERO)
+    }
+
+    fn sleep_until(
+        &self,
+        deadline: Mono,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
+        if deadline.as_duration().is_zero() {
+            Box::pin(std::future::ready(()))
+        } else {
+            Box::pin(std::future::pending())
+        }
     }
 }

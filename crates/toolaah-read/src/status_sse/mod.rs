@@ -2,8 +2,9 @@
 //!
 //! `StatusReader` serves `status` of the `Read` port: a read-only keyset page over
 //! `v_trade_position` (contracts/sql/0105) through the `StatusStore` seam. Its Postgres impl is
-//! `pg::PgStatusStore` (CR-133). `EventsReader` serves `events`: a read-only keyset page over the
-//! `event` ledger (contracts/sql/0010) through the `EventStore` seam, whose Postgres impl is
+//! `pg::PgStatusStore` (CR-133), led by the CR-224 Overview summary (gold and silver `position`,
+//! `desk`) from `StatusStore::summary`. `EventsReader` serves `events`: a read-only keyset page
+//! over the `event` ledger (contracts/sql/0010) through the `EventStore` seam, whose Postgres impl is
 //! `pg::PgEventStore` (CR-153). `StatusProvider` is the `Read` provider `views::ReadViews`
 //! forwards `status` and `events` to. `SseHub` is the in-process fan-out of re-allot results to
 //! SSE streams (04-lld/00-contracts-api §4); it holds no DB connection.
@@ -22,4 +23,7 @@ pub use hub::{
     SseStream,
 };
 pub use provider::StatusProvider;
-pub use reader::{MAX_LIMIT, PositionRow, StatusReader, StatusStore, StoreFuture};
+pub use reader::{
+    CommodityPosition, DeskCounts, MAX_LIMIT, PositionRow, StatusReader, StatusStore,
+    StatusSummary, StoreFuture,
+};

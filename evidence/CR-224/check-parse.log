@@ -1,0 +1,4 @@
+$ node evidence/CR-224/check-parse.mjs   # v22.22.2
+OK empty: gold 0.0000 g, silver 0.0000 kg, desk 0/0/0, attention []
+OK seeded: gold 2.4000 g, silver 216.0000 kg, desk 1/1/2, attention [rate_pending, delivery_ready, delivery_ready, stock_import]
+# exit: 0
