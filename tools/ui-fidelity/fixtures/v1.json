@@ -1,0 +1,50 @@
+{
+ "/v1/status": {
+  "items": [
+   {
+    "kind": "position",
+    "commodity_code": "gold",
+    "unit_code": "kg",
+    "remaining_nominal": "2.400",
+    "sales_nominal": "1.400",
+    "purchases_nominal": "1.000"
+   },
+   {
+    "kind": "position",
+    "commodity_code": "silver",
+    "unit_code": "kg",
+    "remaining_nominal": "180.000",
+    "sales_nominal": "120",
+    "purchases_nominal": "60"
+   },
+   {
+    "kind": "desk",
+    "awaiting_receipt_count": 3,
+    "sales_count": 4,
+    "purchases_count": 2,
+    "manual_receipts_paise": "120000000"
+   }
+  ],
+  "next_cursor": null
+ },
+ "/v1/pending": {
+  "items": [
+   {
+    "kind": "rate_pending",
+    "booking_count": 2
+   },
+   {
+    "kind": "delivery_ready",
+    "delivery_ref": "DL-2041",
+    "party_name": "Shree Metals Pvt Ltd",
+    "detail": "1 silver peti"
+   },
+   {
+    "kind": "stock_import",
+    "import_count": 1,
+    "detail": "Mixed gold / silver packing list"
+   }
+  ],
+  "next_cursor": null
+ }
+}

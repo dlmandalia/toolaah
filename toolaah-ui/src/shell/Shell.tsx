@@ -5,8 +5,11 @@ import { formatDateLine } from "./dateLine";
 import { shellErrorMessage, type ShellError } from "./errors";
 import "./prototype.css";
 
+/** What the Shell passes a mounted screen: `go` switches destination (the prototype's go(p)), `now` is its clock. */
+export type ScreenProps = { go: (id: DestinationId) => void; now: () => Date };
+
 /** Screen components by destination; missing ones show the "Not built yet" placeholder. */
-export type ScreenMap = Partial<Record<DestinationId, ComponentType>>;
+export type ScreenMap = Partial<Record<DestinationId, ComponentType<ScreenProps>>>;
 
 export type ShellProps = {
   screens?: ScreenMap;
@@ -45,6 +48,7 @@ export function Shell({ screens = {}, route, onNewBooking, now = () => new Date(
   const [view, setView] = useState<View>(() => initialView(route));
   const page = destination(view.active);
   const Screen = screens[view.active];
+  const go = (id: DestinationId) => setView({ active: id });
 
   let content: ReactNode;
   if (view.error) {
@@ -52,7 +56,7 @@ export function Shell({ screens = {}, route, onNewBooking, now = () => new Date(
   } else if (Screen) {
     content = (
       <ScreenBoundary key={view.active} id={view.active}>
-        <Screen />
+        <Screen go={go} now={now} />
       </ScreenBoundary>
     );
   } else {
@@ -79,7 +83,7 @@ export function Shell({ screens = {}, route, onNewBooking, now = () => new Date(
                     key={d.id}
                     className={active ? "active" : undefined}
                     aria-current={active ? "page" : undefined}
-                    onClick={() => setView({ active: d.id })}
+                    onClick={() => go(d.id)}
                   >
                     {d.label}
                   </button>

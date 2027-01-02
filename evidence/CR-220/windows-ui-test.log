@@ -1,0 +1,514 @@
+﻿command: cd toolaah-ui && npm test -- --reporter=verbose
+exit_code: 0
+timestamp: 2027-01-02T05:58:30.6572860+05:30
+os: Microsoft Windows NT 10.0.26300.0
+commit: 03a5804a
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/toolaah-wt/468-cr-220-ui-fidelity-winrun/toolaah-ui[39m
+
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mAT-NFR-2-a: re-allot reaches the caller within budget[2m > [22mdelivers an SSE reallot DONE synchronously, before any timer advance[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mAT-NFR-2-a: re-allot reaches the caller within budget[2m > [22mwith SSE in error, delivers DONE within 250 ms of the server switching to DONE[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mAT-FR-22-a: a save's re-allot arrives in order, once each[2m > [22mdelivers PENDING v2 then DONE v2 once each, even when DONE v2 is replayed[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(a) SSE open, no save: never polls in 5 s[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(b) SSE error: polls at a 250 ms cadence[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(b) a stream that never opens is polled within one interval[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(c) SSE open, save, no event: no poll before 2 s, then every 250 ms[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(c) an event within 2 s of the save cancels the silence watch[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(c) a poll never starts while one is in flight[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(d) a poll returning DONE stops polling[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(d) a DONE over SSE stops polling started by an error[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(e) SSE errors, then opens and delivers an event: polling stops; a later error polls again[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(f) replayed, older and racing updates are not delivered twice or out of order[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(g) unsubscribe closes the stream, clears every timer and ignores a fetch in flight[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(h) a fetcher 404 / code 1003 gives not_found and stops polling[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(h) a code 1003 without a status is not_found too[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(h) any other fetcher rejection is poll_failed and retried on the next tick[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(i) malformed data gives bad_event and the subscription keeps working[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/sse.test.ts[2m > [22mui_sse_poll_fallback_smoke[2m > [22m(j) opens /v1/trades/{id}/events, listens for reallot, and never sets Last-Event-ID[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mAT-FR-1-a[2m > [22msends a POST and a PATCH through the wrapped client to the server, with no Authorization[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mAT-FR-10-a[2m > [22mdoes not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mAT-FR-95-a[2m > [22mmarks every write (POST, PATCH, versioned action) with X-Source: ui[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mresolves a 2001 end to end, keeping theirs where the user picks it[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mmaps 2002 to its title and action with exactly one request[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mmaps 2003 to its title and action with exactly one request[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mmaps 2005 to its title and action with exactly one request[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mretries a 503 BUSY after retry_after_ms and stops after 2 retries[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mreturns a BUSY that recovers on retry as a success[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mretries a network error on a POST with the same Idempotency-Key[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mreturns a typed network error after 2 retries, and never retries a GET[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mdoes not retry a 428 or a 3001 QUORUM_LOST[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts[2m > [22mui_api_client_409_smoke[2m > [22mreturns a 202 IN_PROGRESS and a replayed 200 as typed results[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mAT-FR-51-a: a bar or box is saved with its bar no.; no bar no. is refused[32m 132[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mAT-FR-102-a: a matching bar is flagged until marked same or distinct; zeros kept[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mAT-FR-74-a contacts: adds a second and third number using each returned version[32m 88[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mAT-FR-28-a[2m > [22mshows four findings grouped by kind, then no differences for the Rs 1 case[32m 110[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mAT-FR-28-a[2m > [22mkeeps server order within a kind and drops nothing[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mis the default export too[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mstarts idle with Run check disabled and makes no call[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mdefaults the date to today in Asia/Kolkata[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mdisables Run check when the date is empty[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-26-a[2m > [22mlists versions newest first, keeps the full sha256 in title and marks only the issued one current[32m 84[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-84-a[2m > [22mkeeps the server's pinned bar marked after a re-run[32m 107[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-112-a[2m > [22msends a valid xlsx once as the raw body and shows its plan[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-112-a[2m > [22mrefuses a non-xlsx file with a message and no call[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-112-a[2m > [22maccepts the extension in any case[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-112-a[2m > [22mrefuses an xlsx over 10 MB with a message and no call[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-115-a[2m > [22mshows one row per party with its own file and downloads only that file[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-115-a[2m > [22mshows a download error on its own row only[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mAT-FR-22-a[32m 92[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mescalate button[2m > [22mcalls escalate exactly once per click, with the actor[32m 89[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mreceipts_implements_port_against_mock: one call per save, keys, in-flight and 202[32m 109[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mAT-FR-95-a contacts: edit and add send X-Source ui, If-Match and distinct Idempotency-Keys[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_implements_port_against_mock: bodies equal the golden requests and golden responses render[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_errors_typed_zero_writes: refused input sends nothing and shows a message[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery PRD v0.55 fixture[2m > [22mshows A sell 100 ΓêÆ 35 = 65, its dated rows, then a separate No date row of 5 last[32m 84[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mconverts the PRD inputs to the fixture spot strings[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mtrims surrounding whitespace[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders the four inputs for SPOT_USD on buy[32m 74[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders no inputs for FIXED_MCX on buy[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders no inputs for UNFIXED_MCX_LATER on buy[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders no inputs for OUTRIGHT on buy[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-89-a[2m > [22mrefuses a DO with invoice_no null[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-89-a[2m > [22mrefuses a DO with invoice_no ""[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-89-a[2m > [22mcreates once with an invoice no. linked[32m 56[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_implements_port_against_mock[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes 401[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes 404[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes 500[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes 503 BUSY[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes 504 DEADLINE[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mescalate button[2m > [22mnever escalates without a click[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mescalate button[2m > [22msends one escalate while one is in flight[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mescalate button[2m > [22moffers no Escalate button for a query that is not open[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mescalate button[2m > [22mshows a replayed result as the same banner, not a new one[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mescalate button[2m > [22mshows 2021 QUERY_ESCALATE_STATE through the error union and does not retry[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mbanners listed[2m > [22mshows each banner from GET /v1/banners[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mcalls runEod once with the date, the same File and a key; a double click gives one call[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mreuses the key on Retry after 503 and uses a new key after the file or date changes[32m 54[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mshows Check in progress on 202 and makes no further call[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-115-a[2m > [22mshows an empty state for no files[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mAT-FR-116-a[2m > [22mnever sends: no send or yes control, and buttons only download[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_implements_port_against_mock[2m > [22msubmits the exact body once with a key, even on double click[32m 36[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mheld list (FR-148)[2m > [22moffers Mark sent in HELD_UNPOSTED, SEND_UNKNOWN and ACKED[32m 104[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mheld list (FR-148)[2m > [22mshows age, attempts and the last reason of each row[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mheld list (FR-148)[2m > [22mshows a loading status until the first read answers[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mheld list (FR-148)[2m > [22ma failed list read offers Retry, which reads again[32m 57[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mAT-FR-30-a[2m > [22mevery field is editable whatever the pricing type or re-allot state[32m 143[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mAT-FR-30-a[2m > [22ma rate edit sends only mcx_paise with If-Match, then follows the new version[32m 83[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes rejected[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes trade_id mismatch[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes bad row[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact_errors_typed_zero_writes[2m > [22mreallot_impact_errors_typed_zero_writes unlisted status and non-problem body[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact parser[2m > [22mparses the contract fixture[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact parser[2m > [22maccepts a digit-string trade_id and ignores unknown row fields[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx[2m > [22mreallot_impact[2m > [22mreallot_impact parser[2m > [22mreturns IMPACT_SHAPE without throwing for bad bodies[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery PRD v0.55 fixture[2m > [22mleaves out a No date row whose pending is 0[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery PRD v0.55 fixture[2m > [22mkeeps A buy (30) and sell (65) as separate sections, buy first, never netted[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery PRD v0.55 fixture[2m > [22mflags a row with incomplete_qty > 0 as INCOMPLETE with that quantity, and no other row[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders the four inputs for SPOT_USD on sell[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders no inputs for FIXED_MCX on sell[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders no inputs for UNFIXED_MCX_LATER on sell[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-58-a[2m > [22mrenders no inputs for OUTRIGHT on sell[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-59-a[2m > [22msell shows GST 3% and TDS 0.10%, no TCS[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-59-a[2m > [22mbuy shows TDS 0.05% only, no GST or TCS[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-59-a[2m > [22mformats paise with Indian grouping[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mAT-FR-59-a[2m > [22mshows an empty state without amounts, never Γé╣0.00[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_implements_port_against_mock[2m > [22msends the base request plus the four spot keys exactly once[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_implements_port_against_mock[2m > [22madds no spot keys when pricing type is not SPOT_USD[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_implements_port_against_mock[2m > [22maccepts negative and zero premium and zero duty[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_implements_port_against_mock[2m > [22mdisplays a saved trade and round-trips[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22mempty spot: typed error, zero sends, message by the field[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22mabc FX: typed error, zero sends, message by the field[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22m1,000 duty: typed error, zero sends, message by the field[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22m5 dp spot: typed error, zero sends, message by the field[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22m3 dp duty: typed error, zero sends, message by the field[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22m-1 spot: typed error, zero sends, message by the field[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22m0 FX: typed error, zero sends, message by the field[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mAT-FR-7-a[2m > [22mmarks rows missing counterparty or price INCOMPLETE, first, with ΓÇö for missing cells[32m 100[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mAT-FR-68-a[2m > [22mshows MCX without premium as INCOMPLETE awaiting premium with ΓÇö for allotment, DO and net[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mAT-FR-68-a[2m > [22mshows allotment, DO and net for a complete row that carries them[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-90-a[2m > [22mblocks Create when price_fixed fails[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-90-a[2m > [22mblocks Create when invoice_linked fails[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-90-a[2m > [22mblocks Create when invoice_bars_match fails[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-90-a[2m > [22mblocks Create when invoice_totals_match fails[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-90-a[2m > [22mblocks Create when collector_matches fails[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22m-1 duty: typed error, zero sends, message by the field[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22m20-digit spot: typed error, zero sends, message by the field[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx[2m > [22mbooking_spot_errors_typed_zero_writes[2m > [22mnever throws and produces no fragment on failure[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mbanners listed[2m > [22mpages on with the cursor[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mbanners listed[2m > [22msays so when the banners cannot be read[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mno resend control for this kind[2m > [22mWA HELD: the banner shows and nothing offers a resend[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mno resend control for this kind[2m > [22mWA UNKNOWN: the banner shows and nothing offers a resend[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mno resend control for this kind[2m > [22mWA DONE: the banner shows and nothing offers a resend[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_implements_port_against_mock[2m > [22mreuses the key on Retry and makes a new one after an edit[32m 59[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_implements_port_against_mock[2m > [22mreuses the upload key and file on Retry[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_implements_port_against_mock[2m > [22mshows a running job and makes no further call[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_implements_port_against_mock[2m > [22mshows an in-progress replay without an id[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mrefuses a file over 10 MB before any call[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22maccepts a file of exactly 10 MB[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mrenders a hostile detail as literal text[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_implements_port_against_mock[2m > [22mnever reads the file[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mheld list (FR-148)[2m > [22mdraws buttons only from actions[][32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mmark sent (FR-148, FR-149)[2m > [22masks 'Seen in the LKS group?' and Yes sends seen_in_group: true with the row version[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mmark sent (FR-148, FR-149)[2m > [22m'No' sends nothing, hides Mark sent and leaves Resend and Drop[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx[2m > [22mno resend control for this kind[2m > [22moffers no resend in the error, network and not-open states[32m 50[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mAT-FR-105-a[2m > [22mtwo GST companies and no pick: required message, zero calls; a pick is sent[32m 100[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_errors_typed_zero_writes: each problem code maps to its message and nothing changes[32m 145[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_errors_typed_zero_writes: retry after 503 reuses the Idempotency-Key, new input gets a new one[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts: save and add are disabled while a write is in flight and a second click sends nothing[32m 54[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts: names render as literal text, never as markup[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts: follows the prototype layout[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery dashboard all parties[2m > [22mrenders three parties in the given order, then grand totals per side, one line per commodity/unit[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery dashboard all parties[2m > [22mhas no input, select or date/range/party control[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery dashboard all parties[2m > [22mcalls the read port once on mount with zero arguments[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery dashboard all parties[2m > [22mshows a nothing-pending message for an empty snapshot[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_implements_port_against_mock[2m > [22mcalls only getPending and getStatus, within limit, and pages with the cursor[32m 55[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_implements_port_against_mock[2m > [22mpages the status read when its next_cursor is set[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_implements_port_against_mock[2m > [22mhas no Load more when both next_cursor values are null[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_implements_port_against_mock[2m > [22mrenders the getPending contract fixture as one row with no error[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_implements_port_against_mock[2m > [22mlets an explicit server state win over the derived one[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-90-a[2m > [22mshows the Aadhaar last 4 only, in the DOM and in the parsed view[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-91-a[2m > [22mblocks Create when one_issuer fails[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-91-a[2m > [22mblocks Create when one_company fails[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-91-a[2m > [22mblocks Create when one_logistics fails[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-91-a[2m > [22mallows different rates and sends both trade ids[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_implements_port_against_mock[2m > [22mshows field errors and makes no call for a bad form[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_implements_port_against_mock[2m > [22mstarts idle[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps 401 to PROBLEM, keeps the plan, writes nothing[32m 60[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mmark sent (FR-148, FR-149)[2m > [22man ACKED row answered 'No' keeps no Mark sent[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mresend (FR-149)[2m > [22mwarns 'may duplicate' before calling, and Cancel calls nothing[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 401 to PROBLEM with the error state, Retry and no writes[32m 73[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 422 to PROBLEM with the error state, Retry and no writes[32m 56[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mAT-FR-105-a[2m > [22mone GST company is preselected and sent[32m 90[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mAT-FR-105-a[2m > [22mswitching to a party that does not own the pick clears it[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_implements_port_against_mock[2m > [22mrenders the prototype fields in order with the notice and one primary button[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery error states[2m > [22m3007 shows a retry message and no report; Retry calls the port again and renders it[32m 65[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery error states[2m > [22m400 with code 2026 shows a plain message and no report[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery error states[2m > [22m403 with code 2027 shows a plain message and no report[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery error states[2m > [22mfalls back to the HTTP status when the Problem has no code_num[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mrenders the prototype's Overview markup and text from the live reads[32m 93[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_errors_typed_zero_writes[2m > [22m500 INTERNAL: typed error, Retry, rows kept, zero writes, no navigation[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_errors_typed_zero_writes[2m > [22m503 BUSY: typed error, Retry, rows kept, zero writes, no navigation[32m 50[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps 409 to PROBLEM, keeps the plan, writes nothing[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps 413 to PROBLEM, keeps the plan, writes nothing[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps 422 to PROBLEM, keeps the plan, writes nothing[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-99-a[2m > [22mshows -R numbers as handed in and marks burned numbers[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-99-a[2m > [22mshows a series conflict and nothing as created[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-118-a[2m > [22mlists the four pack parts in order[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-118-a[2m > [22mblocks Create and Approve when a part is missing[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mAT-FR-118-a[2m > [22mshows a server BLOCKED_DO refusal and has no send control[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 500 to PROBLEM with the error state, Retry and no writes[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 503 to PROBLEM with the error state, Retry and no writes[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 504 to PROBLEM with the error state, Retry and no writes[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mresend (FR-149)[2m > [22meach attempt gets a fresh Idempotency-Key and Retry keeps it[32m 57[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mdrop[2m > [22mneeds a reason before it calls[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery error states[2m > [22mshows a generic error with Retry for an unknown status[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery error states[2m > [22mshows a generic error with Retry for a network rejection[32m 49[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery error states[2m > [22mshows a generic error with Retry for a body that does not parse[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery parseSnapshot[2m > [22maccepts the PRD fixture and rejects partial or float bodies[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery netted term (CR-066)[2m > [22mG-61-7: renders 10 ΓêÆ 9.7 ΓêÆ 0.1 = 0.2 on the working line and the grand line[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_implements_port_against_mock[2m > [22ma create matches the createTrade fixture body exactly[32m 60[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_implements_port_against_mock[2m > [22m120 kg silver and decimal inputs convert exactly[32m 50[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mGETs only /v1/status and /v1/pending, limit=200, with X-Source: ui, following next_cursor[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mshows the loading status until both reads answer[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_errors_typed_zero_writes[2m > [22m504 DEADLINE: typed error, Retry, rows kept, zero writes, no navigation[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_errors_typed_zero_writes[2m > [22mnetwork rejection: typed error, Retry, rows kept, zero writes, no navigation[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list_errors_typed_zero_writes[2m > [22munparseable item: typed error, Retry, rows kept, zero writes, no navigation[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list view states[2m > [22mloading: shows a loading status while the reads are in flight[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps 500 to PROBLEM, keeps the plan, writes nothing[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps 503 to PROBLEM, keeps the plan, writes nothing[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps 504 to PROBLEM, keeps the plan, writes nothing[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_implements_port_against_mock[2m > [22mcreates with the generated body and headers, one call per double click[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list view states[2m > [22mempty: shows No bookings[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list view states[2m > [22mloaded: shows one row per booking inside the panel[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx[2m > [22mbookings_list view states[2m > [22merror: shows the error and Retry when the first load fails[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery netted term (CR-066)[2m > [22mhides netted at 0 and when the key is missing: the three-term line exactly as today[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery netted term (CR-066)[2m > [22mrejects a negative netted with the parse error and no report[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery netted term (CR-066)[2m > [22mrejects a netted line whose booked ΓêÆ delivered ΓêÆ netted is not pending[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery netted term (CR-066)[2m > [22mrejects a netted that is not a scaled integer[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx[2m > [22mpending_delivery netted term (CR-066)[2m > [22mleaves buy and gold lines (netted 0) unchanged beside a netted sell line[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22merrors and refresh[2m > [22m409 / 2014 says the state changed and re-reads the list[32m 71[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22merrors and refresh[2m > [22m2016 and 2001 each show their own message[32m 93[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps network to NETWORK with the error state, Retry and no writes[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 200 {foo:1} to RESULT_SHAPE with the error state, Retry and no writes[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22ma 500 problem shows the alert with Retry, and Retry loads the Overview[32m 69[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22ma network failure and an unexpected status show their own alerts[32m 40[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22ma bad shape shows the result-shape alert[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mreceipts_errors_typed_zero_writes: every failure is typed, shown with Retry, and writes nothing[33m 308[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mreceipts helpers: bar no. trim, exact weight value, received-bars parser[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_implements_port_against_mock[2m > [22mqty 0.2 rate 0.3 premium -500 is exact[32m 51[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_implements_port_against_mock[2m > [22mqty 0.0001 rate 0.1 premium 0.2 is exact[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_implements_port_against_mock[2m > [22mreuses the key on Retry after 503 and stops at 202[32m 107[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_implements_port_against_mock[2m > [22muses a fresh key for a new submit[32m 40[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_implements_port_against_mock[2m > [22mapproves the view's DO when there is no create in this session[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps network to NETWORK, keeps the plan, writes nothing[32m 44[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps bad shape to PLAN_SHAPE, keeps the plan, writes nothing[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps non-problem 500 to UNEXPECTED_RESPONSE, keeps the plan, writes nothing[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps a 202 with a bad body to UNEXPECTED_RESPONSE[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mallotment_errors_typed_zero_writes[2m > [22mmaps client-side file checks to VALIDATION[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mparsePlan[2m > [22maccepts an empty plan and digit-string ids[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx[2m > [22mparsePlan[2m > [22mreturns PLAN_SHAPE without throwing for bad bodies[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mreceipts entry: brand sent as typed; bad trade, brand or declared weight blocks Save[33m 441[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mreceipts entry: field order in a row is bar no., weight, brand, declared weight[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mreceipts server field paths: a VALIDATION on trade_id shows its path: rule line[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx[2m > [22mreceipts screen[2m > [22mreceipts buildBars and toTradeId: trade rule and VALIDATION naming row and field[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22merrors and refresh[2m > [22mre-reads the list after a successful write[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mevents[2m > [22msubscribes after resend, updates the row and closes on POSTED[32m 62[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 200 MISMATCH item to RESULT_SHAPE with the error state, Retry and no writes[32m 61[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 418 to UNEXPECTED_RESPONSE with the error state, Retry and no writes[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 503 non-problem body to UNEXPECTED_RESPONSE with the error state, Retry and no writes[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mFix rates switches #title to Reference Rate Pending, as the prototype's go()[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mPrepare delivery switches #title to Deliveries, as the prototype's go()[32m 40[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mReview import switches #title to Stock, as the prototype's go()[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mevents[2m > [22msubscribes after mark-sent and closes on unmount[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx[2m > [22mevents[2m > [22mdoes not subscribe after a drop[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_implements_port_against_mock[2m > [22mmaps the pricing method for all three cases[32m 144[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 202 other body to UNEXPECTED_RESPONSE with the error state, Retry and no writes[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps a too-large file to VALIDATION without calling[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mmaps 200 and 202 answers to success outcomes[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mtoday_eod_errors_typed_zero_writes[2m > [22mreturns the problem's status, code, detail and trace_id[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22maccepts an empty result[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22maccepts the four kinds[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for null without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for {} without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for no mismatches without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for item without detail without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for unknown kind without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for MISMATCH kind without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for date not a string without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for mismatches not an array without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for item not an object without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for array body without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx[2m > [22mparseEodResult[2m > [22mreturns RESULT_SHAPE for string body without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_implements_port_against_mock[2m > [22mdownloads a version and a present pack part through getDocFile[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_implements_port_against_mock[2m > [22mshows No DO yet with zero versions[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_implements_port_against_mock[2m > [22mthe mock clients saw only createDo, approveDo and getDocFile[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22m401: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes[32m 83[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mOpen today switches #title to Today, as the prototype's go()[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22mthe desk date comes from the Shell clock in Asia/Kolkata[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview (CR-220)[2m > [22msingular counts read as the prototype's singular rows[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparses the fixture and skips items of other kinds[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparsePage rejects null without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparsePage rejects a number without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparsePage rejects an array without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparsePage rejects items not an array without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparsePage rejects a numeric cursor without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparsePage rejects a missing cursor without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects no gold position without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects no silver position without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects no desk without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects two gold positions without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects an unknown commodity without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a non-decimal nominal without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a numeric nominal without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects an empty unit without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a negative count without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a fractional count without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a non-integer paise without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects paise beyond i64 without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a string booking count without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a missing delivery ref without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a non-string detail without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx[2m > [22mOverview parser (CR-220)[2m > [22mparseOverview rejects a non-object item without throwing[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_implements_port_against_mock[2m > [22medit bodies use only TradePatch keys and never carry extras[32m 65[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: missing nickname shows its message and makes no call[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: missing direction shows its message and makes no call[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22m404 approve: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes[32m 65[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22m409: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes[32m 79[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22m422: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes[32m 77[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: missing metal shows its message and makes no call[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: missing quantity shows its message and makes no call[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: missing booking date shows its message and makes no call[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22m500: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes[32m 77[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: qty 0 shows its message and makes no call[32m 44[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: qty with 5 decimals shows its message and makes no call[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: premium with 3 decimals shows its message and makes no call[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: rate with 3 decimals shows its message and makes no call[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22m503: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes[32m 80[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22m504: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes[32m 64[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: negative rate shows its message and makes no call[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclient check: outright without a rate shows its message and makes no call[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mclearing a stored amount is refused on screen with no call[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mserver error: VALIDATION with fields keeps edits and version[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mserver error: VERSION_STALE keeps edits and version[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mserver error: RELEASED_LOCKED keeps edits and version[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mserver error: unknown code keeps edits and version[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22mserver error: rejected promise keeps edits and version[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22ma double submit while pending makes one call[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx[2m > [22mbooking_editor_errors_typed_zero_writes[2m > [22ma save with no changes makes no call[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22mnetwork: typed NETWORK, alert with Retry, no further call, view unchanged, no storage writes[32m 78[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22munexpected body: typed UNEXPECTED_RESPONSE, alert with Retry, no further call, view unchanged, no storage writes[32m 62[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22ma download error uses the same alert and leaves the panels alone[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22ma view that fails parseDoView shows the error state and no panels[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mdo_errors_typed_zero_writes[2m > [22mshows loading while a call is in flight[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for null[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for {}[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for seven checks[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for duplicate pack part[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for VOID state[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for 63-char sha256[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for no trades[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mreturns VIEW_SHAPE for float id[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mparseDoView[2m > [22mparses the base view and keeps digit-string ids[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mshows invoice_amount_mismatch from the create answer, in a notice, without blocking[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mshows invoice_amount_mismatch from a view with do_id set straight after mount (reload or view)[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mkeeps Create enabled with invoice_amount_mismatch on a view without a DO yet[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mshows rate_missing from the create answer, in a notice, without blocking[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mshows rate_missing from a view with do_id set straight after mount (reload or view)[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mkeeps Create enabled with rate_missing on a view without a DO yet[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mshows neither string after a 201 with no warning[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mshows the create answer's warning, not the view's, after a create[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mshows neither string for a view with warning absent or null[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mformats the difference with BigInt in the app rupee format[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mparseDoView keeps a valid warning and returns VIEW_SHAPE for a malformed one[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx[2m > [22mCR-107[2m > [22mcallWrite reads the warning and treats a malformed one as UNEXPECTED_RESPONSE[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mdefault export is the screen[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mloads every page in order with limit 200 and shows loading until the last page[32m 128[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mshows the empty state for a single empty page[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mrenders the table headers in order inside the panel[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mformats qty and value exactly[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mlabels FYs April to March[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mrenders a hostile party name as literal text[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mhas no input, select or button in the table state[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx[2m > [22mdashboard_implements_port_against_mock[2m > [22mparses a valid empty page and rejects bad shapes without throwing[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: filter changes pass type, issuer and fy, leaving empty ones out[32m 124[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: SUPERSEDED and CANCELLED rows are listed with amber badges[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: the list columns are in order[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: loading, then empty[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: the list shows the error title, or Network error, once with no retry[32m 36[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: the view shows loading, then a 404 as the error state[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: the default loaders read /v1/notes through the UI API client[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx[2m > [22mnotes_list_view_states[2m > [22mnotes_list_view_states: the view is read-only[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts[2m > [22mdashboard live loader (CR-207)[2m > [22mGETs /v1/dashboard with limit and cursor and X-Source: ui[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts[2m > [22mdashboard live loader (CR-207)[2m > [22mok maps to status and body[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts[2m > [22mdashboard live loader (CR-207)[2m > [22mproblem maps to status and the problem body[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts[2m > [22mdashboard live loader (CR-207)[2m > [22mbad_response maps to status with no body[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts[2m > [22mdashboard live loader (CR-207)[2m > [22min_progress maps to 202 with its body[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts[2m > [22mdashboard live loader (CR-207)[2m > [22mnetwork throws, so callDashboard reports NETWORK[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts[2m > [22mdashboard live loader (CR-207)[2m > [22muses the fetch stubbed after the module loaded[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_errors_typed_zero_writes.test.ts[2m > [22mlib_errors_typed_zero_writes[2m > [22mthrows only LibError with the right code and never fetches or writes storage[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps 500 INTERNAL on page 1 to PROBLEM[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for 500 INTERNAL on page 1, waits for Retry, writes nothing[32m 93[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/at_fr_33_a.test.tsx[2m > [22mAT-FR-33-a[2m > [22mshows every fixture row once as a month row with its period as given[32m 66[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/at_fr_33_a.test.tsx[2m > [22mAT-FR-33-a[2m > [22mshows FY totals equal to independent BigInt sums of the fixture[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/at_fr_33_a.test.tsx[2m > [22mAT-FR-33-a[2m > [22mkeeps gold and silver totals apart and splits totals at the FY boundary[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx[2m > [22mFR-156 prompt and token, no auto-bind[2m > [22mshows the prompt and confirms only on the Supersede click, with the prompt token, pair, versions and actor[32m 64[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx[2m > [22mFR-156 prompt and token, no auto-bind[2m > [22mnever confirms on render, on prompt load or on a timer[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx[2m > [22mFR-156 prompt and token, no auto-bind[2m > [22moffers no Supersede button until the prompt and its token have loaded[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx[2m > [22mFR-156 prompt and token, no auto-bind[2m > [22msends one confirm per click while a confirm is in flight[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx[2m > [22mstale or mismatched token 2023[2m > [22mshows the out-of-date message and does not retry[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx[2m > [22mstale or mismatched token 2023[2m > [22mshows other problems through the error union[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx[2m > [22mstale or mismatched token 2023[2m > [22mkeeps the confirmed result on screen[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/at_fr_33_a.test.tsx[2m > [22mAT-FR-33-a[2m > [22morders parties by first appearance, FYs ascending, months as returned then totals[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/at_fr_33_a.test.tsx[2m > [22mAT-FR-33-a[2m > [22mwraps FY total row text in strong[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps 503 BUSY on page 1 to PROBLEM[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for 503 BUSY on page 1, waits for Retry, writes nothing[32m 64[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps 504 DEADLINE on page 1 to PROBLEM[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for 504 DEADLINE on page 1, waits for Retry, writes nothing[32m 63[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps 503 BUSY on page 2 after page 1 succeeded to PROBLEM[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for 503 BUSY on page 2 after page 1 succeeded, waits for Retry, writes nothing[32m 61[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps rejected promise to NETWORK[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22mVERSION_STALE: typed message, no raw JSON, only the one failing write[32m 156[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22mVALIDATION: typed message, no raw JSON, only the one failing write[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22mshows no banner when every count is 0[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22mshows only the unhanded_60s banner with its count[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22mshows only the send_unknown banner with its count[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22mshows only the held banner with its count[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for rejected promise, waits for Retry, writes nothing[32m 61[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps 200 body {foo:1} to RESULT_SHAPE[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for 200 body {foo:1}, waits for Retry, writes nothing[32m 63[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps row with numeric net_value to RESULT_SHAPE[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22muses the singular for a count of 1[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22morders unhanded, SEND_UNKNOWN, then HELD[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22mre-reads the alerts every 15 s[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx[2m > [22mpost banner (G7-8, FR-144, FR-147)[2m > [22mre-reads on a booking-post event and stops on unmount[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22mBUSY: typed message, no raw JSON, only the one failing write[32m 64[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22mDEADLINE: typed message, no raw JSON, only the one failing write[32m 61[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: renders the prototype frame elements, ids, classes, text and ARIA[32m 58[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: date line uses the prototype format in Asia/Kolkata[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: shared components use the prototype classes[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m src/App.test.tsx[2m > [22mApp (CR-207, CR-220)[2m > [22mrenders the Shell's eleven destinations in place of the W0 text-only main[32m 97[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for row with numeric net_value, waits for Retry, writes nothing[32m 50[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps row with period 2026-13 to RESULT_SHAPE[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for row with period 2026-13, waits for Retry, writes nothing[32m 59[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps status 418 to UNEXPECTED_RESPONSE[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/App.test.tsx[2m > [22mApp (CR-207, CR-220)[2m > [22mOverview fetches /v1/status and /v1/pending with limit=200 and X-Source: ui and renders them[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/App.test.tsx[2m > [22mApp (CR-207, CR-220)[2m > [22ma 500 problem shows the Overview error alert with Retry[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22mINTERNAL: typed message, no raw JSON, only the one failing write[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22mIN_PROGRESS: typed message, no raw JSON, only the one failing write[32m 51[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: opens on Overview[32m 57[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/ai-order.test.tsx[2m > [22mAT-FR-13-a[2m > [22mshows the chain in order, saves a reorder once with caps fixed by position, then shows the new version[32m 129[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/ai-order.test.tsx[2m > [22mAT-FR-13-a[2m > [22mshows the contract default chain marked 'default, not saved' on 404[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/ai-order.test.tsx[2m > [22mAT-FR-13-a[2m > [22mhas no vendor or model name in screen source outside the default-chain constant[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for status 418, waits for Retry, writes nothing[32m 62[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mmaps 503 with a body that is not a Problem to UNEXPECTED_RESPONSE[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mshows the error state for 503 with a body that is not a Problem, waits for Retry, writes nothing[32m 61[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx[2m > [22mdashboard_errors_typed_zero_writes[2m > [22mrecovers to the table after Retry succeeds[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22mVALIDATION on a form keeps the input beside the message[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22ma retry after BUSY reuses the first Idempotency-Key[32m 77[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx[2m > [22msettings_errors_typed_zero_writes[2m > [22ma pending save disables the button and a second click records no second write[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: each nav click shows its mock and updates the header[32m 114[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: an empty screen map shows the placeholder everywhere[32m 73[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: a requested route opens that destination[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: + New booking calls the handler, and is inert without one[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: nav items are native buttons reachable by keyboard[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_errors_typed_zero_writes.test.tsx[2m > [22mshell_errors_typed_zero_writes[2m > [22mshell_errors_typed_zero_writes: typed error union and messages[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_errors_typed_zero_writes.test.tsx[2m > [22mshell_errors_typed_zero_writes[2m > [22mshell_errors_typed_zero_writes: unknown route shows not_found in #content; nav still works[32m 60[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_errors_typed_zero_writes.test.tsx[2m > [22mshell_errors_typed_zero_writes[2m > [22mshell_errors_typed_zero_writes: throwing screen shows screen_failed in #content; nav still works[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/templates.test.tsx[2m > [22mAT-FR-119-a[2m > [22mshows vault and issuer names, adds a new DO version with one create and no other write[32m 116[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/templates.test.tsx[2m > [22mAT-FR-119-a[2m > [22mshows 'any' for a template without vault or issuer[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-77-a.test.ts[2m > [22mAT-FR-77-a[2m > [22mprices 100 g at 70000/10 g as 7,00,000[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-77-a.test.ts[2m > [22mAT-FR-77-a[2m > [22mprices a kg quantity per kg[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-77-a.test.ts[2m > [22mAT-FR-77-a[2m > [22mkeeps sub-paise exact in lowest terms and rounds once[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-77-a.test.ts[2m > [22mAT-FR-77-a[2m > [22mlabels the rate basis[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-77-a.test.ts[2m > [22mAT-FR-77-a[2m > [22mrejects a zero or negative basis[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/vaults.test.tsx[2m > [22mAT-FR-122-a[2m > [22madds a vault with one createVault call and lists both vaults with their DO template version[32m 92[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_implements_port_against_mock.test.ts[2m > [22mlib_implements_port_against_mock[2m > [22mformats a wire-shaped trade with no server[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_implements_port_against_mock.test.ts[2m > [22mlib_implements_port_against_mock[2m > [22mnames every pricing_type in contracts/openapi/core-v1.yaml[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/vaults.test.tsx[2m > [22mAT-FR-122-a[2m > [22mrefuses a blank or whitespace name on screen with zero calls[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/format.test.ts[2m > [22mbookings_list format (U1.88 src/lib helpers, string maths on i64)[2m > [22mshows net with the lib formatMoney: Indian grouping, paise only when non-zero, U+2212 minus[32m 90[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/format.test.ts[2m > [22mbookings_list format (U1.88 src/lib helpers, string maths on i64)[2m > [22mshows qty with the lib formatQty in the row's unit at 4 places[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/format.test.ts[2m > [22mbookings_list format (U1.88 src/lib helpers, string maths on i64)[2m > [22mshows pricing type with the lib pricingName[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/format.test.ts[2m > [22mbookings_list format (U1.88 src/lib helpers, string maths on i64)[2m > [22mrejects an i64 string outside i64 as a typed parse error instead of throwing at render[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-34-a.test.ts[2m > [22mAT-FR-34-a[2m > [22mformats quantities with the descriptor's base unit and display_dp[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-34-a.test.ts[2m > [22mAT-FR-34-a[2m > [22mtakes the suffix from the descriptor, not the code[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-34-a.test.ts[2m > [22mAT-FR-34-a[2m > [22mshows extra digits beyond display_dp instead of rounding[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-34-a.test.ts[2m > [22mAT-FR-34-a[2m > [22mraises UNIT_MISMATCH when the qty unit is not the base unit[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-34-a.test.ts[2m > [22mAT-FR-34-a[2m > [22mhas no unit or metal literal in src/lib[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-45-a.test.ts[2m > [22mAT-FR-45-a[2m > [22mmatches every case in contracts/fixtures/prd/fr-45-rounding.json[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-45-a.test.ts[2m > [22mAT-FR-45-a[2m > [22mrounds negative halves away from zero like Money::round_rupee[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-45-a.test.ts[2m > [22mAT-FR-45-a[2m > [22mshows the round-off with a sign and two decimals[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-45-a.test.ts[2m > [22mAT-FR-45-a[2m > [22mshows paise only when non-zero[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/port.test.tsx[2m > [22msettings_implements_port_against_mock[2m > [22mrenders all four panels in order from the mock port without touching fetch[32m 147[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-127-a.test.tsx[2m > [22mAT-FR-127-a[2m > [22mAT-FR-127-a: a 35,455 receivable is a DN with all 14 fields and the API's note no.[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-127-a.test.tsx[2m > [22mAT-FR-127-a[2m > [22mAT-FR-127-a: the list shows the DN row and choosing it opens that note[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/dialog_host.test.tsx[2m > [22mdialog_host[2m > [22mdialog_host: opens content inside dialog#modal > #modalBody and closes it[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/unit-changes.test.tsx[2m > [22mAT-FR-96-a[2m > [22mrenders old/new unit, who and when newest first, marks incomplete events, and has no controls[32m 73[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/toast_host.test.tsx[2m > [22mtoast_host[2m > [22mtoast_host: #toast is hidden, shows the text, then hides after 4500 ms[32m 36[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-4-a.test.tsx[2m > [22mAT-FR-4-a[2m > [22mAT-FR-4-a: with no user or role, every nav item and + New booking is present and enabled[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-4-a.test.tsx[2m > [22mAT-FR-4-a[2m > [22mAT-FR-4-a: no role, permission or isAdmin checks in src/shell or src/components[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-1-a.test.tsx[2m > [22mAT-FR-1-a[2m > [22mAT-FR-1-a: clicking through all eleven destinations makes zero network calls[32m 84[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-1-a.test.tsx[2m > [22mAT-FR-1-a[2m > [22mAT-FR-1-a: no login, password or browser storage in src/shell or src/components[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/api/gen.test.ts[2m > [22mgenerated OpenAPI types[2m > [22mexposes Problem and TradeCreate[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts[2m > [22mlib_ui_fidelity_vs_design_prototype[2m > [22mproduces the prototype money and rate strings[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts[2m > [22mlib_ui_fidelity_vs_design_prototype[2m > [22mproduces the prototype metal labels[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-129-a.test.tsx[2m > [22mAT-FR-129-a[2m > [22mAT-FR-129-a: a CN of Rs 35,455 has no tax line and its total is the amount[32m 63[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-129-a.test.tsx[2m > [22mAT-FR-129-a[2m > [22mAT-FR-129-a: a DN of Rs 35,455 has no tax line and its total is the amount[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-127-b.test.tsx[2m > [22mAT-FR-127-b[2m > [22mAT-FR-127-b: we pay (diff < 0) is a CN with all 14 fields and the API's note no.[32m 35[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m47 passed[39m[22m[90m (47)[39m
+[2m      Tests [22m [1m[32m490 passed[39m[22m[90m (490)[39m
+[2m   Start at [22m 05:58:20
+[2m   Duration [22m 9.70s[2m (environment 64%, import 20%, tests 11%, transform 5%, worker 1%)[22m
+
+[2mEnvironment [22m [33mhappy-dom was created 47 times[39m[2m ┬╖ 78.23s total, 64% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+

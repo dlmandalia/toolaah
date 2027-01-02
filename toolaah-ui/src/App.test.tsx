@@ -16,38 +16,43 @@ const NAV_LABELS = [
   "Settings",
 ];
 
-/** Synthetic `GET /v1/dashboard` rows. */
-const ROWS = [
+/** Synthetic `GET /v1/status` and `GET /v1/pending` items (CR-220 Overview). */
+const STATUS = [
   {
-    party_id: "p-9",
-    party_name: "Synthetic Bullion Co",
-    period: "2026-05",
+    kind: "position",
     commodity_code: "gold",
-    unit_code: "g",
-    net_qty_e4: "250000",
-    net_value: "1500000",
+    unit_code: "kg",
+    remaining_nominal: "0.500",
+    sales_nominal: "0.300",
+    purchases_nominal: "0.200",
   },
   {
-    party_id: "p-8",
-    party_name: "Sample Refinery LLP",
-    period: "2026-06",
+    kind: "position",
     commodity_code: "silver",
     unit_code: "kg",
-    net_qty_e4: "-40000",
-    net_value: "-320000",
+    remaining_nominal: "45.000",
+    sales_nominal: "30",
+    purchases_nominal: "15",
   },
+  { kind: "desk", awaiting_receipt_count: 1, sales_count: 2, purchases_count: 1, manual_receipts_paise: "5000000" },
+];
+const PENDING = [
+  { kind: "delivery_ready", delivery_ref: "DL-9001", party_name: "Synthetic Bullion Co", detail: "2 gold bars" },
 ];
 
 type Call = { url: string; init: RequestInit };
 
-function stubFetch(answer: () => Response): Call[] {
+function stubFetch(answer: (url: string) => Response): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     calls.push({ url, init });
-    return answer();
+    return answer(url);
   });
   return calls;
 }
+
+const pages = (url: string) =>
+  json(200, { items: url.startsWith("/v1/status?") ? STATUS : PENDING, next_cursor: null });
 
 function json(status: number, body: unknown, type = "application/json"): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": type } });
@@ -58,9 +63,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("App (CR-207)", () => {
+describe("App (CR-207, CR-220)", () => {
   it("renders the Shell's eleven destinations in place of the W0 text-only main", async () => {
-    stubFetch(() => json(200, { items: [], next_cursor: null }));
+    stubFetch(pages);
     const { container } = render(<App />);
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect([...nav.querySelectorAll("button")].map((b) => b.textContent)).toEqual(NAV_LABELS);
@@ -69,26 +74,27 @@ describe("App (CR-207)", () => {
     expect(mains).toHaveLength(1);
     expect(mains[0].querySelector("header #title")?.textContent).toBe("Overview");
     expect(mains[0].querySelector("#content")).not.toBeNull();
-    await screen.findByText("No dashboard rows yet");
+    await screen.findByText("Needs your attention");
   });
 
-  it("Overview fetches /v1/dashboard with limit=200 and X-Source: ui and renders the rows", async () => {
-    const calls = stubFetch(() => json(200, { items: ROWS, next_cursor: null }));
+  it("Overview fetches /v1/status and /v1/pending with limit=200 and X-Source: ui and renders them", async () => {
+    const calls = stubFetch(pages);
     const { container } = render(<App />);
-    await screen.findByText("2026-05");
-    expect(calls).toHaveLength(1);
-    const { url, init } = calls[0];
-    expect(url.startsWith("/v1/dashboard?")).toBe(true);
-    expect(new URLSearchParams(url.slice(url.indexOf("?") + 1)).get("limit")).toBe("200");
-    expect(init.method).toBe("GET");
-    expect((init.headers as Record<string, string>)["X-Source"]).toBe("ui");
-    const months = [...container.querySelectorAll("tbody tr[data-row=month]")].map(
-      (tr) => tr.querySelector("td")?.textContent,
-    );
-    expect(months).toEqual(["Synthetic Bullion Co", "Sample Refinery LLP"]);
+    await screen.findByText("DL-9001 · Ready for allocation");
+    expect(calls.map((c) => c.url).sort()).toEqual(["/v1/pending?limit=200", "/v1/status?limit=200"]);
+    for (const { init } of calls) {
+      expect(init.method).toBe("GET");
+      expect((init.headers as Record<string, string>)["X-Source"]).toBe("ui");
+    }
+    const cards = [...container.querySelectorAll("#content .grid > article.panel .stat")].map((e) => e.textContent);
+    expect(cards).toEqual(["0.500 kg", "45.000 kg", "1"]);
+    expect(screen.getByText("Synthetic Bullion Co · 2 gold bars")).toBeTruthy();
+    expect(screen.getByText("Manual receipts: ₹50,000")).toBeTruthy();
+    // The FR-33 table (DashboardScreen) is no longer mounted on Overview (CR-220 Assumption 1).
+    expect(container.querySelector("table")).toBeNull();
   });
 
-  it("a 500 problem shows the dashboard error alert with Retry", async () => {
+  it("a 500 problem shows the Overview error alert with Retry", async () => {
     stubFetch(() =>
       json(
         500,
@@ -105,7 +111,7 @@ describe("App (CR-207)", () => {
     );
     render(<App />);
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("The dashboard could not be loaded (INTERNAL).");
+    expect(alert.textContent).toContain("The overview could not be loaded (INTERNAL).");
     await waitFor(() => expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy());
   });
 });
