@@ -12,12 +12,11 @@ export type Position = {
   purchases_nominal: string;
 };
 
-/** The `GET /status` item of kind `desk`: the business day's counts and manual receipts (paise, i64 string). */
+/** The `GET /status` item of kind `desk`: the business day's counts. */
 export type Desk = {
   awaiting_receipt_count: number;
   sales_count: number;
   purchases_count: number;
-  manual_receipts_paise: string;
 };
 
 /** One `GET /pending` item the Overview lists under "Needs your attention", in API order. */
@@ -36,8 +35,6 @@ export type PageResult = { ok: true; page: Page } | { ok: false; error: ResultSh
 export type ParseResult = { ok: true; overview: Overview } | { ok: false; error: ResultShapeError };
 
 const DECIMAL = /^-?[0-9]{1,15}(\.[0-9]{1,4})?$/;
-const PAISE = /^[0-9]{1,19}$/;
-const I64_MAX = 2n ** 63n - 1n;
 
 type Rec = Record<string, unknown>;
 
@@ -86,15 +83,10 @@ function desk(raw: Rec, at: string): Desk | string {
   for (const f of ["awaiting_receipt_count", "sales_count", "purchases_count"] as const) {
     if (!isCount(raw[f])) return `${at}.${f} is not a count`;
   }
-  const paise = raw.manual_receipts_paise;
-  if (typeof paise !== "string" || !PAISE.test(paise) || BigInt(paise) > I64_MAX) {
-    return `${at}.manual_receipts_paise is not a non-negative i64 string`;
-  }
   return {
     awaiting_receipt_count: raw.awaiting_receipt_count as number,
     sales_count: raw.sales_count as number,
     purchases_count: raw.purchases_count as number,
-    manual_receipts_paise: paise,
   };
 }
 

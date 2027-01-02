@@ -54,6 +54,20 @@ describe("Overview (CR-220)", () => {
     expect(container.querySelector("header .eyebrow")?.textContent).toBe("Saturday, 7 November 2026 · IST");
   });
 
+  it("renders from a desk item with no receipts amount and shows no manual-receipts line (ADR-052, CR-222)", async () => {
+    const desk = STATUS_ITEMS.find((i) => i.kind === "desk");
+    expect(Object.keys(desk ?? {})).toEqual(["kind", "awaiting_receipt_count", "sales_count", "purchases_count"]);
+    stubFetch(pages);
+    const { container } = renderShell();
+    await screen.findByText("Daily desk");
+    expect(content(container).textContent).not.toMatch(/Manual\s+receipts/);
+    expect(content(container).textContent).not.toContain("₹");
+    expect([...content(container).querySelectorAll(".two > .panel:last-child p")].map((p) => p.textContent)).toEqual([
+      "07 Nov",
+      "4 sales · 2 purchases",
+    ]);
+  });
+
   it("GETs only /v1/status and /v1/pending, limit=200, with X-Source: ui, following next_cursor", async () => {
     const calls = stubFetch((url) => {
       if (url === "/v1/status?limit=200") return json(200, { items: STATUS_ITEMS.slice(0, 1), next_cursor: "c2" });
@@ -195,8 +209,6 @@ describe("Overview parser (CR-220)", () => {
     ["an empty unit", withStatus(1, { unit_code: "" }), PENDING_ITEMS],
     ["a negative count", withStatus(2, { sales_count: -1 }), PENDING_ITEMS],
     ["a fractional count", withStatus(2, { awaiting_receipt_count: 1.5 }), PENDING_ITEMS],
-    ["a non-integer paise", withStatus(2, { manual_receipts_paise: "12.5" }), PENDING_ITEMS],
-    ["paise beyond i64", withStatus(2, { manual_receipts_paise: "99999999999999999999" }), PENDING_ITEMS],
     ["a string booking count", STATUS_ITEMS, withPending(0, { booking_count: "2" })],
     ["a missing delivery ref", STATUS_ITEMS, withPending(1, { delivery_ref: undefined })],
     ["a non-string detail", STATUS_ITEMS, withPending(2, { detail: null })],

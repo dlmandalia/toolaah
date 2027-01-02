@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { formatMoney } from "../../lib";
 import type { DestinationId } from "../../shell/destinations";
 import { callOverview, type OverviewError, type OverviewPort } from "./call";
 import { counted, deskDate } from "./format";
@@ -170,7 +169,6 @@ export function OverviewScreen({ port, go, now }: OverviewScreenProps) {
             {date.day} <small>{date.month}</small>
           </p>
           <p>{`${desk.sales_count} sales · ${desk.purchases_count} purchases`}</p>
-          <p>{`Manual receipts: ${formatMoney(desk.manual_receipts_paise)}`}</p>
           <button type="button" onClick={() => go("today")}>
             Open today
           </button>

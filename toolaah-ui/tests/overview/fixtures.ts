@@ -16,7 +16,7 @@ export const STATUS_ITEMS = [
     sales_nominal: "120",
     purchases_nominal: "60",
   },
-  { kind: "desk", awaiting_receipt_count: 3, sales_count: 4, purchases_count: 2, manual_receipts_paise: "120000000" },
+  { kind: "desk", awaiting_receipt_count: 3, sales_count: 4, purchases_count: 2 },
 ];
 
 export const PENDING_ITEMS = [
@@ -27,7 +27,8 @@ export const PENDING_ITEMS = [
 
 /**
  * `#content` of the prototype after go('Overview') (design/prototype/screens/index.html render()),
- * with its inline `onclick` handlers dropped.
+ * with its inline `onclick` handlers dropped, and without its Daily desk manual-receipts paragraph
+ * (payments are outside v1; ADR-052, 2027-01-02, CR-222).
  */
 export const PROTOTYPE_OVERVIEW_HTML =
   '<div class="grid">' +
@@ -41,7 +42,7 @@ export const PROTOTYPE_OVERVIEW_HTML =
   '<div class="row"><div><strong>DL-2041 · Ready for allocation</strong><br><small>Shree Metals Pvt Ltd · 1 silver peti</small></div><div><button>Prepare delivery</button></div></div>' +
   '<div class="row"><div><strong>1 stock import needs review</strong><br><small>Mixed gold / silver packing list</small></div><div><button>Review import</button></div></div>' +
   "</article>" +
-  '<article class="panel"><h2>Daily desk</h2><p class="stat">07 <small>Nov</small></p><p>4 sales · 2 purchases</p><p>Manual receipts: ₹12,00,000</p><button>Open today</button></article>' +
+  '<article class="panel"><h2>Daily desk</h2><p class="stat">07 <small>Nov</small></p><p>4 sales · 2 purchases</p><button>Open today</button></article>' +
   "</div>";
 
 export type Call = { url: string; init: RequestInit };
