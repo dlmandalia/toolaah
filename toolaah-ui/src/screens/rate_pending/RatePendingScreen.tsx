@@ -2,20 +2,19 @@ import { useRef, type FormEvent } from "react";
 import { useToast } from "../../components";
 import { formatMoney } from "../../lib";
 import type { ScreenProps } from "../../shell";
+import { dec, paiseDec, plain, sub, ZERO } from "../desk/decimal";
 import { bound } from "../desk/format";
 import { ReadStatus, useReads } from "../desk/reads";
 import { parseRatePending, type RatePendingBooking } from "./parse";
 
 const METAL = { gold: "Gold", silver: "Silver" } as const;
 
-/** A quantity to three decimals without float noise: `29.999000000000002` -> `29.999`. */
-const qty = (n: number) => String(Math.round(n * 1000) / 1000);
-
 /** The fixing preview toast text (the prototype's "Preview and fix" handler) for fixing `fix` of `b`. */
-export function fixingPreview(b: RatePendingBooking, fix: number): string {
-  const total = Number(b.unfixed_nominal);
+export function fixingPreview(b: RatePendingBooking, fix: string): string {
+  const total = dec(b.unfixed_nominal) ?? ZERO;
+  const q = dec(fix) ?? ZERO;
   const u = b.unit_code;
-  return `Demo fixing preview: ${qty(fix)}${u} fixed + ${qty(total - fix)}${u} pending = original ${qty(total)}${u}. No duplicate position.`;
+  return `Demo fixing preview: ${plain(q, 3)}${u} fixed + ${plain(sub(total, q), 3)}${u} pending = original ${plain(total, 3)}${u}. No duplicate position.`;
 }
 
 function PendingBooking({ b }: { b: RatePendingBooking }) {
@@ -24,7 +23,7 @@ function PendingBooking({ b }: { b: RatePendingBooking }) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    toast(fixingPreview(b, Number(quantity.current?.value)));
+    toast(fixingPreview(b, quantity.current?.value ?? ""));
   }
 
   return (
@@ -39,7 +38,7 @@ function PendingBooking({ b }: { b: RatePendingBooking }) {
             {`Confirmed Reference Rate ₹/${b.rate_basis}`}
             <input
               type="number"
-              defaultValue={String(Number(b.last_reference_rate_paise) / 100)}
+              defaultValue={plain(paiseDec(b.last_reference_rate_paise))}
               min="0.01"
               step="0.01"
               required

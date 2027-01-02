@@ -37,7 +37,7 @@ describe("Reference Rate Pending (CR-221)", () => {
   it("fixingPreview follows the quantity to fix without float noise", () => {
     const parsed = parseRatePending(PENDING_ITEMS);
     if (!parsed.ok) throw new Error("fixture");
-    expect(fixingPreview(parsed.value[0], 30.001)).toBe(
+    expect(fixingPreview(parsed.value[0], "30.001")).toBe(
       "Demo fixing preview: 30.001kg fixed + 29.999kg pending = original 60kg. No duplicate position.",
     );
   });

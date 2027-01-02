@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DeliveriesScreen, parseDeliveries, settleBasis } from "../../src/screens/deliveries";
+import { plain } from "../../src/screens/desk";
 import { PENDING_ITEMS } from "../desk/fixtures";
 import { canonical, content, mockPort, onePage, PROBLEM_500, renderDesk } from "../desk/harness";
 import { DELIVERIES, SETTLE_DIALOG, SHORTFALL_DIALOG } from "../desk/prototype";
@@ -97,7 +98,8 @@ describe("Deliveries content (CR-221, for the SCR-14 and SCR-17 dialogs)", () =>
   it("the projection basis comes from the read; errors and bad shapes show the alert", async () => {
     const parsed = parseDeliveries(PENDING_ITEMS);
     if (!parsed.ok) throw new Error("fixture");
-    expect(settleBasis(parsed.value[0])).toEqual({ difference: 1, opening: 0.6, debtor: "customer", unit: "kg" });
+    const basis = settleBasis(parsed.value[0]);
+    expect([plain(basis.difference), plain(basis.opening), basis.debtor, basis.unit]).toEqual(["1", "0.6", "customer", "kg"]);
 
     const { port } = mockPort(() => ({ status: 500, body: PROBLEM_500 }));
     renderDesk(screens, port, "deliveries");

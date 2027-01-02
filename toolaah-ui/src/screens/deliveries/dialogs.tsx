@@ -1,16 +1,17 @@
 import { useRef, useState, type FormEvent } from "react";
+import { abs, add, cmp, dec, fixed, paiseDec, plain, sub, ZERO, type Dec } from "../desk/decimal";
 import { DialogFrame, type DialogUi } from "../desk/DialogFrame";
 import type { Delivery } from "./parse";
 import { modeDefault, settleProjection, type SettleBasis, type SettleMode } from "./settle";
 
-/** Three decimals without float noise. */
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
+/** A decimal string the parser has already checked. */
+const read = (s: string): Dec => dec(s) ?? ZERO;
 
 /** The projection basis of a delivery: actual minus nominal weight, the opening balance and the debtor. */
 export function settleBasis(d: Delivery): SettleBasis {
   return {
-    difference: round3(Number(d.actual_weight) - Number(d.nominal_weight)),
-    opening: Number(d.opening_weight),
+    difference: sub(read(d.actual_weight), read(d.nominal_weight)),
+    opening: read(d.opening_weight),
     debtor: d.account_side === "CUSTOMER" ? "customer" : "supplier",
     unit: d.unit_code,
   };
@@ -18,7 +19,7 @@ export function settleBasis(d: Delivery): SettleBasis {
 
 /** The booking's Reference Rate plus premium in rupees: the default adjustment rate. */
 function netRupees(d: Delivery): string {
-  return String(Number(BigInt(d.reference_rate_paise) + BigInt(d.premium_paise)) / 100);
+  return plain(add(paiseDec(d.reference_rate_paise), paiseDec(d.premium_paise)));
 }
 
 /** The prototype's settle(): the Settle weight difference dialog (SCR-14) with its live projection. */
@@ -31,7 +32,7 @@ export function SettleDialog({ delivery: d, ui }: { delivery: Delivery; ui: Dial
   const pricedRef = useRef<HTMLInputElement>(null);
   const rateRef = useRef<HTMLInputElement>(null);
   const debtor = basis.debtor[0].toUpperCase() + basis.debtor.slice(1);
-  const sign = basis.difference > 0 ? "+" : "";
+  const sign = cmp(basis.difference, ZERO) > 0 ? "+" : "";
 
   function changeMode(m: SettleMode) {
     setMode(m);
@@ -39,11 +40,14 @@ export function SettleDialog({ delivery: d, ui }: { delivery: Delivery; ui: Dial
   }
 
   function save() {
-    const q = Number(priced);
+    const q = dec(priced);
+    const r = dec(rate);
     const valid =
       (pricedRef.current?.checkValidity() ?? false) &&
       (rateRef.current?.checkValidity() ?? false) &&
-      (q === 0 || Number(rate) > 0);
+      q !== null &&
+      r !== null &&
+      (cmp(q, ZERO) === 0 || cmp(r, ZERO) > 0);
     if (!valid) return;
     ui.toast(
       d.receipt_confirmed
@@ -70,11 +74,11 @@ export function SettleDialog({ delivery: d, ui }: { delivery: Delivery; ui: Dial
         <p>
           Difference
           <br />
-          <strong>{`${sign}${basis.difference.toFixed(3)}${u}`}</strong>
+          <strong>{`${sign}${fixed(basis.difference, 3)}${u}`}</strong>
         </p>
       </div>
       <p className="notice">
-        {`${debtor} received ${Math.abs(basis.difference).toFixed(3)}${u} extra and owes us this weight, unless priced.`}
+        {`${debtor} received ${fixed(abs(basis.difference), 3)}${u} extra and owes us this weight, unless priced.`}
       </p>
       <label>
         Settlement
@@ -93,7 +97,7 @@ export function SettleDialog({ delivery: d, ui }: { delivery: Delivery; ui: Dial
             type="number"
             value={priced}
             min="0"
-            max={String(basis.difference)}
+            max={plain(basis.difference)}
             step="0.001"
             disabled={mode !== "part"}
             onChange={(e) => setPriced(e.target.value)}

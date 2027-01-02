@@ -47,5 +47,7 @@ export function countWord(n: number): string {
 
 /** A decimal string as an input bound or value, without trailing zeros: `"1.500"` -> `"1.5"`, `"12.000"` -> `"12"`. */
 export function bound(decimal: string): string {
-  return String(Number(decimal));
+  const [int, frac = ""] = decimal.split(".");
+  const kept = frac.replace(/0+$/, "");
+  return kept ? `${int}.${kept}` : int;
 }
