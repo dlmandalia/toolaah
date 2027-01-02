@@ -3,3 +3,7 @@
 *.rs text eol=lf
 *.sql text eol=lf
 contracts/sql/lock_order.txt text eol=lf
+# Shell scripts that tests run through bash, which rejects `\r`.
+*.sh text eol=lf
+# PDF fixtures that tests parse byte for byte; git's guess treats the one in the tree as text.
+*.pdf -text
