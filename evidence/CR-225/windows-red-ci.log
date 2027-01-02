@@ -1,0 +1,511 @@
+commit: 641dd33f (PR #1025 head, tests identical to origin/main cb627f16 for these two files); source: gh run view 53230239319 --job 164841392756 --log (rust (windows-latest)); excerpt: lines 4468-4977 of 4977, from the toolaah-e2e lib run to the end of the job
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.1843906Z      Running unittests lib.rs (target\debug\build\toolaah-e2e/3f48cb553c344426\out\toolaah_e2e-3f48cb553c344426.exe)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2042163Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2042352Z running 465 tests
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2174970Z test booking_post::tests::booking_post_harness_p99_nearest_rank ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2195118Z test booking_post::tests::booking_post_harness_compose_commands ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2203493Z test booking_post::tests::booking_post_harness_rfc3339 ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2204734Z test booking_post::tests::bridge_crash_send_unknown_no_auto ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2205437Z test booking_post::tests::clerk_not_seen_resend_only ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2206037Z test booking_post::tests::clerk_seen_marks_sent ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2206654Z test booking_post::tests::confirm_to_held_p99 ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2207310Z test booking_post::tests::core_crash_after_ack_post ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2207879Z test booking_post::tests::core_crash_mid_ack_post ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2209342Z test booking_post::tests::crash_kill_command ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2211624Z test booking_post::tests::booking_post_harness_db_rows ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2212896Z test booking_post::tests::fail_3004_then_retry ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2214576Z test booking_post::tests::fail_fail_ack_posts_once ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2215549Z test booking_post::tests::fault_3001_at_begin ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2216302Z test booking_post::tests::booking_post_harness_bodies ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2218317Z test booking_post::tests::fault_3006_on_ack_post_commit ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2219000Z test booking_post::tests::fault_3006_on_intent_commit ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2219587Z test booking_post::tests::fault_3006_on_resend_commit ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2220188Z test booking_post::tests::lease_expiry_then_ack_one_entry ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2220766Z test booking_post::tests::no_entry_without_ack ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2221298Z test booking_post::tests::repeat_is_one ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2221914Z test booking_post::tests::s111_ack_before_post ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2222663Z test booking_post::tests::three_fails_hold_then_resend ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2223488Z test booking_post::tests::thumbs_up_after_post ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2224011Z test cr_034_settle_stamp::tests::cr034_h02_sql_binds_only_id_and_pending ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2224358Z test cr_034_settle_stamp::tests::cr034_h01_sql_matches_golden ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2249373Z test cr_034_settle_stamp::tests::cr034_h04_one_row_is_true ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2250128Z test cr_034_settle_stamp::tests::cr034_h03_binds_exact_sql_and_params ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2251250Z test booking_post::tests::booking_post_harness_parsers ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2254761Z test cr_034_settle_stamp::tests::cr034_h05_zero_rows_is_false_not_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2255646Z test cr_034_settle_stamp::tests::cr034_h06_pending_zero_is_internal ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2256272Z test cr_034_settle_stamp::tests::cr034_h07_pending_negative_is_internal ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2259551Z test cr_034_settle_stamp::tests::cr034_h08_deadline_error_unchanged ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2260156Z test cr_034_settle_stamp::tests::cr034_h09_other_errors_unchanged ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2260728Z test cr_034_settle_stamp::tests::cr034_h10_one_statement_no_fetch ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2264037Z test cr_034_settle_stamp::tests::cr034_h12_extreme_values_bound_verbatim ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2265508Z test cr_034_settle_stamp::tests::cr034_h11_second_settle_is_noop ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2269830Z test cr_034_settle_stamp::tests::cr034_h14_docs_say_settle_only ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2324205Z test cr_034_settle_stamp::tests::cr034_h15_handover_never_writes_columns ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2357906Z test cr_070_kind_claim::tests::cr070_h01_empty_set_is_validation ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2361206Z test cr_070_kind_claim::tests::cr070_h02_unknown_and_booking_post_are_validation ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2372482Z test cr_070_kind_claim::tests::cr070_h03_near_miss_kinds_are_refused ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2378069Z test cr_070_kind_claim::tests::cr070_h10_two_stores_claim_only_their_kinds ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2379026Z test cr_070_kind_claim::tests::cr070_h11_unscoped_store_claims_every_kind ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2381550Z test cr_070_kind_claim::tests::cr070_h12_concurrent_scoped_claims_never_cross ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2383602Z test cr_070_kind_claim::tests::cr070_h13_limit_counts_only_own_kind_rows ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2385912Z test cr_070_kind_claim::tests::cr070_h14_expired_lease_reclaimed_only_by_owner ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2390806Z test cr_070_kind_claim::tests::cr070_h15_scoped_store_keeps_gate_rule ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2431641Z test cr_070_kind_claim::tests::cr070_h16_scoped_next_due_ignores_other_kinds ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2432723Z test cr_070_kind_claim::tests::cr070_h17_scoped_limit_zero_claims_nothing ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2434891Z test cr_070_kind_claim::tests::cr070_h18_complete_is_not_kind_filtered ... ignored, needs TOOLAAH_TEST_DB_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2436345Z test cr_090_short_over_stamp::tests::cr090_h01_exact_short_commits_as_app ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2446812Z test cr_090_short_over_stamp::tests::cr090_h02_one_unit_over_is_rejected ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2450182Z test cr_090_short_over_stamp::tests::cr090_h03_g61_12_numbers ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2451485Z test cr_090_short_over_stamp::tests::cr090_h04_only_released_received_count ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2456663Z test cr_090_short_over_stamp::tests::cr090_h05_no_allocations_coalesces_to_zero ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2458946Z test cr_090_short_over_stamp::tests::cr090_h06_over_delivered_plain_update_ok ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2483925Z test cr_090_short_over_stamp::tests::cr090_h07_over_delivered_any_stamp_rejected ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2485331Z test cr_090_short_over_stamp::tests::cr090_h08_detail_names_the_numbers ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2486464Z test cr_090_short_over_stamp::tests::cr090_h09_reject_then_real_stamp_identity ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2492441Z test cr_090_short_over_stamp::tests::cr090_h10_migration_idempotent ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2500697Z test cr_090_short_over_stamp::tests::cr090_h11_trigger_shape ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2503969Z test cr_090_short_over_stamp::tests::cr090_h12_grants_unchanged ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2508698Z test cr_070_kind_claim::tests::cr070_h04_valid_sets_build_without_db ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2509675Z test cr_090_short_over_stamp::tests::cr090_h14_sees_bar_committed_while_waiting ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2511182Z test cr_090_short_over_stamp::tests::cr090_h15_no_change_and_clear_skip_check ... ignored, needs TOOLAAH_TEST_PG_URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2514747Z test cr_091_app_grants::tests::d01_app_allocates_reads_burns_and_revises_do_number ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2525354Z test cr_091_app_grants::tests::d02_app_allocates_and_burns_note_number_and_reads_note_join ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2527383Z test cr_091_app_grants::tests::d03_app_inserts_and_reads_settlement ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2528770Z test cr_091_app_grants::tests::d04_app_takes_settlement_for_share_lock ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2532854Z test cr_091_app_grants::tests::d05_app_delete_and_truncate_denied_on_each_table ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2537247Z test cr_091_app_grants::tests::d06_app_update_of_non_granted_columns_denied ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2538883Z test cr_091_app_grants::tests::d07_red_before_migration_green_after_applying_it_twice ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2544247Z test cr_091_app_grants::tests::d08_privilege_diff_is_exactly_the_grant_set_and_reapply_is_a_noop ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL to a PG16 superuser URL
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2549808Z test cr_091_app_grants::tests::s01_one_cr091_migration_numbered_after_0223 ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2554290Z test cr_090_short_over_stamp::tests::cr090_h13_file_text_rules ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2555094Z test cr_091_app_grants::tests::s02_only_grants_to_toolaah_app_outside_comments ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2557934Z test cr_091_app_grants::tests::s03_grant_set_is_exactly_the_least_privilege_set ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2559599Z test cr_101_bind_compose::check::check_accepts_comments_and_loopback_long_syntax ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2561821Z test cr_101_bind_compose::check::check_compose_rules_still_green ... ignored, compose-rules.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2564112Z test cr_101_bind_compose::check::check_crlf_and_spaced_paths ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2565388Z test cr_101_bind_compose::check::check_ignores_environment ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2567012Z test cr_101_bind_compose::check::check_own_test_sh_green ... ignored, test.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2568385Z test cr_101_bind_compose::check::check_reads_subnet_from_compose ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2570854Z test cr_101_bind_compose::check::check_real_files_pass ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2571897Z test cr_101_bind_compose::check::check_rejects_bad_listen_addresses ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2576048Z test cr_101_bind_compose::check::check_rejects_long_syntax_without_loopback_host_ip ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2578904Z test cr_101_bind_compose::check::check_rejects_trust_and_wide_host_rules ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2580950Z test cr_101_bind_compose::check::check_rejects_unbound_short_ports ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2582582Z test cr_101_bind_compose::check::check_rejects_weak_methods ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2583769Z test cr_101_bind_compose::check::check_usage_errors_exit_2 ... ignored, bind-check.sh runs through wsl bash on Windows
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2585165Z test cr_101_bind_compose::real_files::real_compose_pins_subnet_and_keeps_adr014 ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2585806Z test cr_091_app_grants::tests::s04_header_explains_each_choice ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2586578Z test cr_101_bind_compose::real_files::real_compose_ports_are_loopback_only ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2587183Z test cr_101_bind_compose::real_files::real_deploy_pg_readme ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2587706Z test cr_101_bind_compose::real_files::real_evidence_present ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2588383Z test cr_101_bind_compose::real_files::real_pg_hba_is_scram_only_and_narrow ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2589164Z test cr_101_bind_compose::real_files::real_install_readme_access_section ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2589851Z test cr_101_bind_compose::real_files::real_postgresql_conf_listen_addresses ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2590636Z test cr_101_bind_compose::real_files::real_standby_readme_forward_line ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2672850Z test cr_206e_switch_back::tests_static::s01_header_exit_table_matches_stop ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.2798592Z test booking_post::tests::crash_kill_command_kills_child ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3023535Z test cr_206e_switch_back::tests_static::s03_checklist_present ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3058572Z test cr_206e_switch_back::tests_static::s04_rollback_doc_steps ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3096105Z test cr_206e_switch_back::tests_static::s02_no_removal_no_db_connection ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3101534Z test invoice_query::tests::bodies_follow_v048_api_shapes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3106268Z test invoice_query::tests::compose_args_target_the_test_stack ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3113804Z test invoice_query::tests::dipen_admin_filter_counts_only_admin_jids ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3114736Z test invoice_query::tests::empty_dest_banner_unknown_no_send ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3115842Z test invoice_query::tests::fault_3001_confirm_at_begin ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3118478Z test invoice_query::tests::fault_3001_escalate_at_begin ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3122536Z test invoice_query::tests::fault_3006_confirm_on_commit ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3124147Z test invoice_query::tests::fault_3006_escalate_on_commit ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3125015Z test invoice_query::tests::find_ask_matches_message_id_fields ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3125887Z test invoice_query::tests::fr156_prompt_without_confirm_no_supersede ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3128302Z test invoice_query::tests::lease_expiry_then_late_ack_done_no_send ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3129134Z test invoice_query::tests::money_fields_keep_amounts_only ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3129879Z test invoice_query::tests::no_clerk_resend_from_held ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3131069Z test invoice_query::tests::no_clerk_resend_from_unknown ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3131869Z test invoice_query::tests::obj_builds_object_last_key_wins ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3137318Z test invoice_query::tests::parse_escalated_needs_all_fields ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3143406Z test invoice_query::tests::problem_code_and_reply_expect ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3151287Z test invoice_query::tests::prompt_text_names_the_pair ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3155509Z test invoice_query::tests::qe_rows_and_pull_items_parse ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3159314Z test invoice_query::tests::row_guards_and_events ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3160485Z test invoice_query::tests::s111_82_83_supersede ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3162146Z test invoice_query::tests::two_taps_one_banner ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3171508Z test invoice_query::tests::wa_down_banner_no_auto_send_after_unknown ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3178266Z test invoice_query::tests::zero_private_dipen_msgs ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3196776Z test latency::ai::tests::U3_02b_evidence_summary_json_complete ... ignored, needs U3.02b PC-stack evidence after U2.00
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3248586Z test latency::ai::tests::asked_messages_are_counted_apart ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3413970Z test latency::ai::tests::at_fr_120_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3514387Z test latency::ai::tests::at_fr_13_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3538550Z test latency::ai::tests::at_nfr_1_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3588196Z test latency::ai::tests::cloud_p95_gate_is_inclusive_at_8000_ms ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3669475Z test latency::ai::tests::each_path_needs_200_samples_and_asked_do_not_count ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3731062Z test latency::ai::tests::local_p95_gate_is_inclusive_at_20000_ms ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3759017Z test latency::ai::tests::malformed_samples_are_reported_and_excluded ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3799246Z test cr_034_settle_stamp::tests::cr034_h13_hook_called_from_nowhere_yet ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3838775Z test latency::ai::tests::max_reply_is_strictly_under_60_s ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3910979Z test latency::ai::tests::permits_cloud_two_local_one ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3923435Z test latency::ai::tests::report_is_order_independent_sorted_and_deduplicated ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3933292Z test latency::ai::tests::suite_makes_no_network_or_process_calls ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3977745Z test latency::ai::tests::summary_json_renders_report_and_refuses_bad_ids ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3978754Z test latency::ai::w2w3::live::w2w3_live_1_w2_overhead ... ignored, needs a running compose.test.yml stack with the scratch W3 adapter; see latency/ai/w2w3.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3979866Z test latency::ai::w2w3::live::w2w3_live_2_w3_delay_30s ... ignored, needs a running compose.test.yml stack with the scratch W3 adapter; see latency/ai/w2w3.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3980898Z test latency::ai::w2w3::live::w2w3_live_3_w3_hang ... ignored, needs a running compose.test.yml stack with the scratch W3 adapter; see latency/ai/w2w3.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3983063Z test latency::ai::w2w3::tests::count_top_processes_counts_lines_after_the_header ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3985099Z test latency::ai::w2w3::tests::cr190_count_top_processes_counts_adapter_plus_cat_as_two ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3987067Z test latency::ai::w2w3::tests::cr190_leak_reading_offsets_are_15_to_75_s_every_5_s ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3990171Z test latency::ai::w2w3::tests::cr190_settle_constants_are_fixed ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3993170Z test latency::ai::tests::wall_time_cap_is_one_hour ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3995798Z test latency::ai::w2w3::tests::cr190_settle_extra_row_that_never_ends_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3996457Z test latency::ai::w2w3::tests::cr190_settle_count_below_baseline_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3998346Z test latency::ai::w2w3::tests::cr190_settle_fewer_than_three_readings_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.3999862Z test latency::ai::w2w3::tests::cr190_settle_flipping_count_fails_even_when_last_is_baseline ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4000673Z test latency::ai::w2w3::tests::cr190_settle_only_two_trailing_equal_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4002193Z test latency::ai::w2w3::tests::cr190_settle_rule_feeds_all_violations_once ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4003396Z test latency::ai::w2w3::tests::cr190_settle_stable_at_baseline_passes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4004384Z test latency::ai::w2w3::tests::cr190_settle_transient_extra_row_that_ends_passes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4005232Z test latency::ai::w2w3::tests::cr190_settle_violation_text_lists_every_reading ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4006475Z test latency::ai::w2w3::tests::image_digest_list_parses_from_env_text ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4007594Z test latency::ai::w2w3::tests::leak_equal_to_baseline_passes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4009706Z test latency::ai::w2w3::tests::leak_process_count_must_equal_baseline ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4013115Z test latency::ai::w2w3::tests::leak_process_plus_one_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4014358Z test latency::ai::w2w3::tests::leak_permit_check ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4014810Z test latency::ai::w2w3::tests::leak_rss_tolerance ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4016273Z test latency::ai::w2w3::tests::leak_threads_tolerance ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4017698Z test latency::ai::w2w3::tests::parse_proc_status_missing_field_is_an_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4018968Z test latency::ai::w2w3::tests::parse_proc_status_reads_rss_and_threads ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4019897Z test latency::ai::w2w3::tests::summary_file_is_not_the_real_clock_summary ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4034996Z test latency::ai::w2w3::tests::summary_numbers_are_the_w2w3_keys_and_integers ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4047117Z test latency::ai::w2w3::tests::summary_leak_deltas_take_the_worse_case_and_may_be_negative ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4060127Z test latency::ai::w2w3::tests::summary_refuses_bad_commit_and_digests ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4074028Z test latency::ai::w2w3::tests::summary_top_level_shape ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4076143Z test latency::ai::w2w3::tests::w2_empty_set_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4079629Z test latency::ai::w2w3::tests::w2_invalid_samples_are_failures_with_reasons ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4092732Z test latency::ai::w2w3::tests::w2_known_200_set_percentiles ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4095056Z test latency::ai::w2w3::tests::w2_overhead_keeps_queue_time ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4096934Z test latency::ai::w2w3::tests::w2_overhead_subtracts_provider_time ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4111585Z test latency::ai::w2w3::tests::w2_provider_percentiles_exclude_queue ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4114670Z test latency::ai::w2w3::tests::w2_t4_before_t3_is_a_failure ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4140679Z test latency::ai::w2w3::tests::w2_verdict_max_boundary ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4178818Z test latency::ai::w2w3::tests::summary_pass_needs_every_part ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4189686Z test latency::ai::w2w3::tests::w2_verdict_n_boundary ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4211839Z test latency::ai::w2w3::tests::w2_verdict_p50_boundary ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4214349Z test latency::ai::w2w3::tests::w2w3_budget_constants_are_the_cited_rows ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4224329Z test latency::ai::w2w3::tests::w2w3_is_registered_and_live_tests_are_ignored ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4224933Z test latency::ai::w2w3::tests::w2_verdict_p99_boundary ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4226895Z test latency::ai::w2w3::tests::w2w3_request_body_shape ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4229262Z test latency::ai::w2w3::tests::w3_good_run_passes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4232626Z test latency::ai::w2w3::tests::w3_outcome_and_status_checks ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4234335Z test latency::ai::w2w3::tests::w3_fixtures_have_the_spec_delays ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4235217Z test latency::ai::w2w3::tests::w3_probe_ending_after_the_slow_call_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4237254Z test latency::ai::w2w3::tests::w3_probe_must_be_fast ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4238302Z test latency::ai::w2w3::tests::w3_probe_must_succeed_and_exist ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4239695Z test latency::ai::w2w3::tests::w3_probe_reply_checks ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4240833Z test latency::ai::w2w3::tests::w3_wall_ms_rounds_up ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4241612Z test latency::code_file::live::at_nfr_1_a_real_clock ... ignored, needs a running compose.test.yml stack; see latency/code_file/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4242832Z test latency::ai::w2w3::tests::w3_wall_time_band ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4245820Z test latency::code_file::real_clock_tests::a_non_eyes_reaction_to_this_message_is_its_reply ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4268876Z test latency::code_file::real_clock_tests::a_reply_for_another_message_and_eyes_for_this_one_are_never_taken ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4272112Z test latency::code_file::real_clock_tests::bridge_status_not_2xx_is_a_timeout ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4274734Z test latency::code_file::real_clock_tests::baseline_seq_is_taken_before_the_post_and_older_sends_are_not_read ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4278929Z test latency::code_file::real_clock_tests::code_samples_never_share_a_dup_key_qty_or_the_probe_qty ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4280873Z test latency::code_file::real_clock_tests::code_body_is_the_golden_gc_01d_code_case_with_a_stepped_qty_and_price ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4281811Z test latency::code_file::real_clock_tests::default_window_is_at_least_the_nfr_1_maximum ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4284186Z test latency::code_file::real_clock_tests::docs_no_longer_say_the_file_path_is_unsupported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4286506Z test latency::code_file::real_clock_tests::drive_routes_file_to_one_shared_wait_loop ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4288091Z test latency::code_file::real_clock_tests::every_path_other_than_code_and_file_is_unsupported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4313308Z test latency::code_file::real_clock_tests::file_baseline_is_read_before_the_post_and_older_sends_are_skipped ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4808514Z test cr_206e_switch_back::tests_static::s05_self_test_and_evidence ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4811944Z test latency::code_file::real_clock_tests::file_bridge_status_not_2xx_is_a_timeout ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4814009Z test latency::code_file::real_clock_tests::file_fixture_is_the_one_the_stub_serves_and_its_cr177_shape ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4826770Z test latency::code_file::real_clock_tests::file_bodies_are_one_fixture_and_timestamps_parse ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4828936Z test latency::code_file::real_clock_tests::file_message_has_the_code_message_envelope_and_the_cr177_document ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4854149Z test latency::code_file::real_clock_tests::file_path_posts_one_packing_list_document_to_the_lks_group ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.4880042Z test latency::code_file::real_clock_tests::file_reply_is_matched_by_id_and_only_t0_and_t7_are_set ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7178865Z test cr_206e_switch_back::tests_static::s06_diff_scope ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7344071Z test latency::code_file::real_clock_tests::file_sample_with_no_reply_is_a_timeout_and_counted_incomplete ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7345501Z test latency::code_file::real_clock_tests::image_digest_list_parses_from_the_environment_value ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7348893Z test latency::code_file::real_clock_tests::is_reply_to_matches_the_target_id_exactly_and_skips_eyes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7351051Z test latency::code_file::real_clock_tests::iso_utc_round_trips_through_the_stub_parser_to_the_second ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7353374Z test latency::code_file::real_clock_tests::live_test_is_ignored_and_never_writes_into_evidence_u302a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7788550Z test latency::code_file::real_clock_tests::file_sample_with_only_eyes_and_other_replies_is_a_timeout ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.7790789Z test latency::code_file::real_clock_tests::mod_rs_declares_the_driver_and_documents_the_live_run ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.8401331Z test latency::code_file::real_clock_tests::no_reply_is_a_timeout_naming_the_message ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.9028759Z test latency::code_file::real_clock_tests::only_eyes_and_other_replies_is_a_timeout ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:37.9388466Z test latency::code_file::real_clock_tests::run_code_file_completes_both_paths_when_both_are_answered ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.0932330Z test latency::code_file::real_clock_tests::each_sample_posts_one_distinct_code_message_to_the_lks_group ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.0959200Z test latency::code_file::real_clock_tests::t0_and_t7_come_from_the_stub_in_micros_and_nothing_else_is_set ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1220464Z test latency::code_file::real_clock_tests::run_path_counts_each_timeout_as_incomplete_and_fails_the_gate ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1223775Z test latency::code_file::real_clock_tests::the_driver_source_never_touches_a_clock_runner_or_db ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1224511Z test latency::code_file::tests::U3_02a_evidence_summary_json_complete ... ignored, needs U3.02a PC-stack evidence after U2.00
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1244386Z test latency::code_file::tests::at_nfr_1_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1248187Z test latency::code_file::tests::at_nfr_2_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1261065Z test latency::code_file::tests::sample_timings_are_deterministic_ordered_and_unique ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1287339Z test latency::code_file::tests::suite_counts_timeouts_and_wrong_paths_and_stops_on_unsupported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1291694Z test latency::lib::tests::gate_table_matches_the_lld ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1295535Z test latency::lib::tests::hop_histograms_skip_only_the_hops_a_sample_cannot_measure ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1298412Z test latency::lib::tests::incomplete_samples_fail_the_gate_and_are_never_dropped ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1300828Z test latency::lib::tests::max_reply_60_s_is_exclusive ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1302753Z test latency::lib::tests::min_samples_199_fails_200_passes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1306590Z test latency::lib::tests::nearest_rank_percentiles_on_known_sets ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1308734Z test latency::lib::tests::over_budget_is_reported_but_does_not_fail ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1310721Z test latency::lib::tests::p95_limit_is_inclusive_and_rounds_up_to_the_ms ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1313977Z test latency::lib::tests::p99_is_indicative_below_1000_samples ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1321848Z test latency::lib::tests::summary_json_shape_and_checker ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1322442Z test latency_ui::ui::live::u3_02c_real_clock ... ignored, needs a running compose.test.yml stack; see latency/ui/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1333347Z test latency_ui::ui::real_clock_tests::real_clock_a_all_ok_gives_n_samples_in_fake_timer_us ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1364823Z test latency_ui::ui::real_clock_tests::real_clock_b_timeout_is_incomplete_with_no_sample ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1365735Z test latency_ui::ui::real_clock_tests::real_clock_c_non_2xx_is_incomplete ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1366269Z test latency_ui::ui::real_clock_tests::real_clock_create_rows_rule ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1366692Z test latency_ui::ui::real_clock_tests::real_clock_d_non_monotonic_reallot_reaches_evaluate_unchanged ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1367377Z test latency_ui::ui::real_clock_tests::real_clock_e_unsupported_reallot_stops_run_and_names_flow ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1390346Z test latency_ui::ui::real_clock_tests::real_clock_f_save_keys_and_trade_ids_unique_with_ui_headers ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1394242Z test latency_ui::ui::real_clock_tests::real_clock_failed_trade_create_is_incomplete_save ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1396157Z test latency_ui::ui::real_clock_tests::real_clock_g_request_writer_puts_headers_on_the_wire ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1399449Z test latency_ui::ui::real_clock_tests::real_clock_reallot_attempt_event_order ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1407991Z test latency_ui::ui::real_clock_tests::real_clock_reallot_attempts_equal_samples_plus_incomplete ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1413423Z test latency_ui::ui::real_clock_tests::real_clock_reallot_bad_create_rows_are_incomplete_without_patch ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1419333Z test latency_ui::ui::real_clock_tests::real_clock_reallot_failed_patch_is_incomplete_and_not_measured ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1428068Z test latency_ui::ui::real_clock_tests::real_clock_reallot_no_create_row_is_unsupported_then_incomplete ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1433388Z test latency_ui::ui::real_clock_tests::real_clock_reallot_patch_if_match_is_get_version ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1437907Z test latency_ui::ui::real_clock_tests::real_clock_reallot_pending_or_failed_get_is_incomplete_without_patch ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1443992Z test latency_ui::ui::real_clock_tests::real_clock_reallot_saves_one_trade_per_attempt_and_passes_patch_version ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1446165Z test latency_ui::ui::real_clock_tests::real_clock_reallot_timeout_exceeds_hard_cap_and_recheck ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1452055Z test latency_ui::ui::real_clock_tests::real_clock_reallot_trade_is_one_silver_peti ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1454103Z test latency_ui::ui::real_clock_tests::real_clock_rows_backwards_points_pass_through_to_evaluate ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1456483Z test latency_ui::ui::real_clock_tests::real_clock_rows_equal_row_counts_as_multiset ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1458625Z test latency_ui::ui::real_clock_tests::real_clock_rows_negative_point_is_failed_with_reason ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1460555Z test latency_ui::ui::real_clock_tests::real_clock_rows_no_new_row_after_first_is_failed ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1462605Z test latency_ui::ui::real_clock_tests::real_clock_rows_no_new_row_at_first_sample_is_unsupported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1464348Z test latency_ui::ui::real_clock_tests::real_clock_rows_noop_and_error_are_failed_with_reason ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1466573Z test latency_ui::ui::real_clock_tests::real_clock_rows_null_point_is_failed_with_reason ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1469783Z test latency_ui::ui::real_clock_tests::real_clock_rows_one_good_row_gives_points_unchanged ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1471563Z test latency_ui::ui::real_clock_tests::real_clock_rows_two_new_rows_are_failed ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1473322Z test latency_ui::ui::real_clock_tests::real_clock_rows_unchanged_t_commit_is_unsupported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1475896Z test latency_ui::ui::real_clock_tests::real_clock_sample_n_is_min_samples_and_timeouts_exceed_hard_caps ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1477409Z test latency_ui::ui::real_clock_tests::real_clock_setup_failure_stops_before_any_flow ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.1482159Z test latency_ui::ui::real_clock_tests::real_clock_stack_core_missing_password_file_is_unsupported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2450605Z test latency::code_file::real_clock_tests::the_driver_only_posts_webhooks_and_reads_sends ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2452058Z test latency_ui::ui::tests::U3_02c_evidence_summary_json_complete ... ignored, needs U3.02c PC-stack evidence after U2.00
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2464126Z test latency_ui::ui::tests::at_nfr_2_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2471852Z test latency_ui::ui::tests::dashboard_p95_breach_fails_only_dashboard ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2505809Z test latency_ui::ui::tests::hard_caps_fail_on_one_outlier ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2508765Z test latency_ui::ui::tests::percentiles_nearest_rank ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2516594Z test latency_ui::ui::tests::prototype_targets_exist ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2604308Z test latency_ui::ui::tests::provenance_rules ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2608917Z test latency_ui::ui::tests::reallot_hops_from_clock_points ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2619191Z test latency_ui::ui::tests::reallot_invalid_sample_fails_run ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2627263Z test latency_ui::ui::tests::reallot_p95_gate_inclusive_and_hop_sum_reported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2642903Z test latency_ui::ui::tests::save_limits_inclusive_p95_p99 ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2670333Z test latency_ui::ui::tests::summary_is_order_independent_and_deterministic ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2686122Z test latency_ui::ui::tests::summary_json_shape_and_numbers ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2707188Z test latency_ui::ui::tests::too_few_samples_fail ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2709450Z test notes::fixture_tests::advance_body_posts_advance_ms_only ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2713692Z test notes::fixture_tests::align_created_at_sql_refuses_no_ids_and_bad_ids ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2715963Z test notes::fixture_tests::align_created_at_sql_sets_only_created_at_of_the_given_ids ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2721286Z test notes::fixture_tests::at_fr_126_d_waits_for_its_delivery_post ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2723550Z test notes::fixture_tests::bar_count_empty_allotted_bars_is_zero ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2725805Z test notes::fixture_tests::bar_count_ignores_a_bars_key_and_names_allotted_bars ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2729254Z test notes::fixture_tests::bar_count_missing_or_non_array_is_an_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2731237Z test notes::fixture_tests::bar_count_reads_allotted_bars ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2736902Z test notes::fixture_tests::clock_advance_posts_core_first_then_bridge ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2740797Z test notes::fixture_tests::ctx_start_drains_on_the_line_before_the_reset ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2742815Z test notes::fixture_tests::default_issuer_cmd_runs_psql_on_the_primary_and_stops_on_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2745524Z test notes::fixture_tests::default_issuer_sql_inserts_one_guarded_setting_without_id ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2748101Z test notes::fixture_tests::default_issuer_sql_reports_and_writes_nothing_else ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2750237Z test notes::fixture_tests::default_issuer_sql_takes_the_lowest_issuer_id_as_a_json_string ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2760913Z test notes::fixture_tests::drain_errs_at_its_limit_when_sends_keep_changing ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2762797Z test notes::fixture_tests::drain_is_quiet_after_quiet_polls_unchanged ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2764463Z test notes::fixture_tests::drain_passes_a_stub_error_through ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2766649Z test notes::fixture_tests::drain_quiet_count_resets_when_the_count_changes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2768741Z test notes::fixture_tests::drain_quiet_count_resets_when_the_highest_seq_changes ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2776912Z test notes::fixture_tests::fr72_is_registered_with_two_ignored_ats ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2796116Z test notes::fixture_tests::fr72_reads_n_and_moves_both_clocks_only ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2801672Z test notes::fixture_tests::fr72_stub_stop_is_guarded_and_never_requeued ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2803662Z test notes::fixture_tests::incomplete_body_has_mcx_and_no_premium ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2805341Z test notes::fixture_tests::is_reminder_for_matches_only_its_own_ref ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2807413Z test notes::fixture_tests::is_reminder_for_needs_the_text_to_start_with_the_prefix ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2809286Z test notes::fixture_tests::issuer_added_reads_the_returning_output ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2811090Z test notes::fixture_tests::next_step_ms_never_passes_the_limit ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2832830Z test notes::fixture_tests::notes_sources_have_no_lower_case_trade_type ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2834646Z test notes::fixture_tests::now_utc_micros_missing_or_not_an_integer_is_an_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2836656Z test notes::fixture_tests::now_utc_micros_reads_the_core_clock_reply ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2838908Z test notes::fixture_tests::outbox_states_parse_psql_rows ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2841115Z test notes::fixture_tests::party_body_uses_the_seeded_legal_entity_id ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2843012Z test notes::fixture_tests::peti_count_still_reads_peti_count ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2844751Z test notes::fixture_tests::reminder_bounds_are_the_spec_bounds ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2846585Z test notes::fixture_tests::reminder_min_404_is_cores_default_30 ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2848829Z test notes::fixture_tests::reminder_min_reads_a_positive_integer_value ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2852672Z test notes::fixture_tests::reminder_min_rejects_zero_negative_string_missing_and_other_statuses ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2854632Z test notes::fixture_tests::reminder_prefix_names_the_ref_and_a_colon ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2856728Z test notes::fixture_tests::reminder_replies_sql_matches_the_ref_with_its_colon ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2858333Z test notes::fixture_tests::reminder_replies_sql_refuses_a_ref_that_is_not_plain ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2860725Z test notes::fixture_tests::reminder_rows_sql_selects_the_trades_reminder_rows ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2862710Z test notes::fixture_tests::restart_cmds_restart_core_bridge_adapter_in_order ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2864600Z test notes::fixture_tests::seed_cmd_runs_psql_on_the_primary_and_stops_on_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2866767Z test notes::fixture_tests::seed_sql_inserts_one_guarded_legal_entity_without_id ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2868973Z test notes::fixture_tests::seed_sql_inserts_one_issuer_only_when_none_exists ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2871116Z test notes::fixture_tests::seed_sql_writes_nothing_else ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2873018Z test notes::fixture_tests::seed_steps_do_not_restart_when_the_setting_exists ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2876908Z test notes::fixture_tests::seed_steps_fail_with_the_seed_prefix_and_stop ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2879330Z test notes::fixture_tests::seed_steps_restart_core_bridge_adapter_only_when_added ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2881190Z test notes::fixture_tests::seeded_id_parses_exactly_one_row ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2883268Z test notes::fixture_tests::step_until_errs_at_its_real_time_bound_with_the_last_state ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2884914Z test notes::fixture_tests::step_until_passes_errors_through ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2886978Z test notes::fixture_tests::step_until_steps_then_probes_until_done ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2889363Z test notes::fixture_tests::trade_body_keeps_the_other_fields ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2891413Z test notes::fixture_tests::trade_body_sends_trade_type_normal ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2893780Z test notes::fixture_tests::trade_body_still_books_a_priced_normal_trade ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2894521Z test notes::fr72::at_fr_72_e2e_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2895572Z test notes::fr72::at_fr_72_e2e_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2896352Z test notes::sc15::at_fr_124_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2897112Z test notes::sc15::at_fr_124_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2897840Z test notes::sc15::at_fr_124_c ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2898555Z test notes::sc15::at_fr_125_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2899151Z test notes::sc16::at_fr_126_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2899592Z test notes::sc16::at_fr_126_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2900023Z test notes::sc16::at_fr_126_c ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2900826Z test notes::sc16::at_fr_126_d ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2901519Z test notes::sc17::at_fr_128_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2902076Z test notes::sc17::at_fr_128_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2912791Z test notes::tests::chunked_body_is_joined ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2915286Z test notes::tests::extractor_reads_nested_values_and_rejects_bad_json ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2924767Z test notes::tests::malformed_reply_is_an_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2931998Z test notes::tests::ok_json_reply_is_read_and_extracted ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2938781Z test notes::tests::problem_json_4xx_is_a_reply_not_an_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.2940611Z test notes::tests::quote_round_trips ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.5973646Z test notes::tests::refused_connection_is_connect_error ... FAILED
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8954540Z test latency::code_file::real_clock_tests::file_ids_are_unique_across_samples_paths_and_drivers ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8955286Z test outbound::tests::at_fr_132_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8955828Z test outbound::tests::at_fr_133_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8956503Z test outbound::tests::at_fr_135_a_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8957541Z test outbound::tests::at_fr_135_a_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8958476Z test outbound::tests::at_fr_135_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8959359Z test outbound::tests::at_fr_135_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8960663Z test outbound::tests::at_fr_73_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8961442Z test outbound::tests::at_fr_75_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8962026Z test outbound::tests::at_fr_75_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8962895Z test outbound::tests::outbound_harness_digits_and_ist ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8963324Z test outbound::tests::outbound_harness_fr130_body_check ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8967050Z test outbound::tests::outbound_harness_json ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8969490Z test outbound::tests::outbound_harness_parses_lists ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8970410Z test pending_delivery::tests::prd_fixture_end_to_end ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8971382Z test pending_delivery::tests::r10_wa_number_of_two_parties_is_2027 ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8972693Z test pending_delivery::tests::r11_wa_unknown_number_in_lks_group_gets_all_parties ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8973532Z test pending_delivery::tests::r11_wa_unknown_number_outside_lks_group_is_2027 ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8974166Z test pending_delivery::tests::r11b_wa_own_number_in_lks_group_gets_own_party_only ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8974769Z test pending_delivery::tests::r15_wa_each_accepted_token_gets_a_report ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8975324Z test pending_delivery::tests::r15_wa_free_text_gets_help_not_400 ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8975897Z test pending_delivery::tests::r7_date_param_in_header_and_body_are_400_2026 ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8976479Z test pending_delivery::tests::r7_date_params_in_query_are_400_2026 ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8977051Z test pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8977621Z test pending_delivery::tests::r9_wa_own_number_gets_own_party_only ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8978144Z test pending_delivery::tests::timeout_3007_on_http_and_wa ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8978729Z test replay::tests::at_nfr_1_a ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8979111Z test replay::tests::at_nfr_4_a ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8979561Z test replay::tests::clock_advance_and_set_on_core_and_bridge ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.8981152Z test replay::tests::full_golden_set_replays_within_5_min_on_fake_clock ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.9100219Z test notes::tests::silent_server_times_out ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.9101146Z test replay::tests::golden_wa_set_wired_replay_harness_p_smoke ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.9105436Z test replay::tests::harness_alloc_target_fails_closed ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.9127263Z test replay::tests::harness_corpus_loader_fails_closed ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.9134714Z test replay::tests::harness_cr187_at_nfr_1_a_prints_p95 ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.9157086Z test replay::tests::golden_corpus_has_every_booking_case ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:38.9158966Z test replay::tests::harness_cr187_fake_step_rule_per_phase ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0771090Z test replay::tests::harness_cr187_fake_only_timer_2000ms_still_counted ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0773249Z test replay::tests::harness_cr187_reply_latency_max_edges ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0781497Z test replay::tests::harness_cr187_source_counts_once ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0783304Z test replay::tests::harness_cr187_thresholds_and_config_unchanged ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0788444Z test replay::tests::harness_cr192_earlier_target_after_t0_dropped ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0796058Z test replay::tests::harness_cr192_final_ask_waits_for_text_send ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0798579Z test replay::tests::harness_cr192_first_reply_arrival_order ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0801131Z test replay::tests::harness_cr192_late_prev_send_is_not_next_t7 ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0804238Z test replay::tests::harness_cr192_late_untargeted_send_before_t0_dropped ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0807337Z test replay::tests::harness_cr192_own_and_untargeted_after_t0_attributable ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0809753Z test replay::tests::harness_cr192_prev_sends_do_not_satisfy_final_wait ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0813845Z test replay::tests::harness_cr192_runner_source_uses_rule ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0815970Z test replay::tests::harness_db_addr_from_override ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0818244Z test replay::tests::harness_given_absent_or_null_is_default ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0820387Z test replay::tests::harness_given_dates ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0828074Z test replay::tests::harness_given_fails_closed ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0830144Z test replay::tests::harness_given_kg_and_tds_units ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0834727Z test replay::tests::harness_given_loads_each_key ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0976345Z test replay::tests::harness_given_real_corpus ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0979142Z test replay::tests::harness_rewrite_and_check ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.0982526Z test replay::tests::harness_seed_bullion_jid_sql ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1014198Z test replay::tests::harness_seed_isolate_sql_scope ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1020705Z test replay::tests::harness_seed_party_upsert_sql ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1049053Z test replay::tests::harness_seed_steps_order_restarts_only_when_added ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1062412Z test replay::tests::harness_seed_toml_parse ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1064669Z test replay::tests::harness_timing_record_and_percentiles ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1342994Z test latency::code_file::real_clock_tests::message_ids_are_unique_across_samples_and_drivers ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1343549Z test replay::tests::replay_corpus_twice_same_result ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1344109Z test replay::tests::replay_duplicate_webhook_is_idempotent ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1344662Z test replay::tests::replay_harness_overhead_within_5_20_50_ms ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1345202Z test replay::tests::replay_missing_ai_fixture_key_fails_closed ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1346689Z test replay::tests::replay_records_t0_to_t7_per_message ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1347620Z test replay::tests::replay_zero_write_cases_write_nothing ... ignored, needs compose.test.yml stack (U2.00 PC run)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1348040Z test report::json_check::json_check_self_test ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1348562Z test report::tests::U3_01_evidence_summary_json_complete ... ignored, needs U3.01 PC-stack evidence after U2.00
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1351779Z test report::tests::at_fr_108_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1355130Z test report::tests::at_fr_41_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1358047Z test report::tests::at_fr_68_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1360718Z test report::tests::at_fr_69_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1364157Z test report::tests::at_fr_70_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1366851Z test report::tests::at_fr_71_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1370111Z test report::tests::at_fr_7_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1372062Z test report::tests::report_empty_run_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1376635Z test report::tests::report_is_deterministic ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1406665Z test report::tests::report_markdown_and_write_evidence ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1409845Z test report::tests::report_missing_or_duplicate_case_fails ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1413779Z test report::tests::report_outcome_compare_rules ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1421947Z test report::tests::report_overhead_percentiles_and_budget_edges ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1431413Z test report::tests::report_summary_json_shape_and_provenance ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.1434364Z test stack::tests::at_nfr_4_a ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.7279803Z test replay::tests::harness_cr187_mock_provider_800ms_real_wait_counted_once ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.7287815Z test stack::tests::stack_implements_port_against_mock ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.7288329Z test stack::tests::stack_live_health ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:39.7291160Z test stack::tests::stack_live_up_wait ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:40.3101588Z test replay::tests::harness_unreachable_stack_is_an_error ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:41.1722894Z test stack::tests::stack_errors_typed_zero_writes ... FAILED
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1535208Z test latency_ui::ui::real_clock_tests::real_clock_stack_core_unreachable_db_is_unsupported ... ok
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1535935Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1536036Z failures:
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1536166Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1536374Z ---- notes::tests::refused_connection_is_connect_error stdout ----
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1536678Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1537127Z thread 'notes::tests::refused_connection_is_connect_error' (1968) panicked at D:\a\toolaah\toolaah\tests\e2e\notes\tests.rs:165:5:
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1537748Z Timeout
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1538078Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1538423Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1538607Z ---- stack::tests::stack_errors_typed_zero_writes stdout ----
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1538942Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1539380Z thread 'stack::tests::stack_errors_typed_zero_writes' (9188) panicked at D:\a\toolaah\toolaah\tests\e2e\stack\tests.rs:180:5:
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1540018Z assertion `left == right` failed
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1540574Z   left: Timeout
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1540917Z  right: Connect(ConnectionRefused)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1541061Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1541064Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1541120Z failures:
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1541311Z     notes::tests::refused_connection_is_connect_error
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1541565Z     stack::tests::stack_errors_typed_zero_writes
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1541728Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1541938Z test result: FAILED. 334 passed; 2 failed; 129 ignored; 0 measured; 0 filtered out; finished in 5.95s
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1542202Z 
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:43.1641883Z error: test failed, to rerun pass `-p toolaah-e2e --lib`
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:44.3307327Z ##[error]Process completed with exit code 1.
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:44.7403382Z Post job cleanup.
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:46.4841624Z [command]"C:\Program Files\Git\bin\git.exe" version
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:46.5279500Z git version 2.56.1.windows.2
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:46.5431717Z Temporarily overriding HOME='D:\a\_temp\8ef7ee1d-1505-403d-8e21-cfff8b6ebdbc' before making global git config changes
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:46.5432628Z Adding repository directory to the temporary git global config as a safe directory
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:46.5440693Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\toolaah\toolaah
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:46.5774730Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:46.6084669Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:47.1666783Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:47.1917356Z http.https://github.com/.extraheader
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:47.1950496Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:47.2234262Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:47.6531353Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:47.6815525Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:48.1395711Z Cleaning up orphan processes
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:48.5038968Z Terminate orphan process: pid (4632) (vctip)
+rust (windows-latest)	UNKNOWN STEP	2027-01-02T01:53:48.6704045Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

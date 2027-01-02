@@ -1,0 +1,29 @@
+commit: cb627f16 (git archive into C:\toolaah-wt\475-cr-225-win-cb627f16; branch factory/475-cr-225-holdout-lane)
+host: Microsoft Windows NT 10.0.26300.0 (native Windows, Windows PowerShell 5.1.26100.10248)
+date: 2027-01-02T11:12:57Z
+rust: rustc 1.100.1 (20ddd0171 2026-11-25) (x86_64-pc-windows-gnu with its self-contained linker; no MSVC linker on this host; PATH prefixed, for this process only, with the toolchain's self-contained bin for dlltool)
+
+PS> cargo +stable-x86_64-pc-windows-gnu test -p toolaah-e2e --lib --locked -- notes:: stack::
+error: dlltool could not create import library with C:\Users\dipen\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\dlltool.exe -d C:\toolaah-wt\475-cr-225-win-target\debug\build\parking_lot_core/7bc13fd4d00ab610\out\rustc5OImUt\kernel32.dll_imports.def -D kernel32.dll -l C:\toolaah-wt\475-cr-225-win-target\debug\build\parking_lot_core/7bc13fd4d00ab610\out\rustc5OImUt\kernel32.dll_imports.lib -m i386:x86-64 -f --64 --no-leading-underscore --temp-prefix kernel32.dll:
+       
+       C:\Users\dipen\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\dlltool.exe: CreateProcess␍
+       
+error: could not compile `parking_lot_core` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: dlltool could not create import library with C:\Users\dipen\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\dlltool.exe -d C:\toolaah-wt\475-cr-225-win-target\debug\build\getrandom/435940a9bf07523a\out\rustc1yOECW\bcryptprimitives.dll_imports.def -D bcryptprimitives.dll -l C:\toolaah-wt\475-cr-225-win-target\debug\build\getrandom/435940a9bf07523a\out\rustc1yOECW\bcryptprimitives.dll_imports.lib -m i386:x86-64 -f --64 --no-leading-underscore --temp-prefix bcryptprimitives.dll:
+       
+       C:\Users\dipen\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\dlltool.exe: CreateProcess␍
+       
+error: could not compile `getrandom` (lib) due to 1 previous error
+error: dlltool could not create import library with C:\Users\dipen\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\dlltool.exe -d C:\toolaah-wt\475-cr-225-win-target\debug\build\windows-sys/1ea85524ce77eac3\out\rustceYzmXA\ntdll.dll_imports.def -D ntdll.dll -l C:\toolaah-wt\475-cr-225-win-target\debug\build\windows-sys/1ea85524ce77eac3\out\rustceYzmXA\ntdll.dll_imports.lib -m i386:x86-64 -f --64 --no-leading-underscore --temp-prefix ntdll.dll:
+       
+       C:\Users\dipen\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\dlltool.exe: CreateProcess␍
+       
+error: could not compile `windows-sys` (lib) due to 1 previous error
+exit code: 101; wall time: 00:00:06.5847811
+
+--- first attempt, same commit, default msvc toolchain 1.100.0 (rust-toolchain.toml) ---
+commit: cb627f16 (git archive of branch factory/475-cr-225-holdout-lane); host: Microsoft Windows NT 10.0.26300.0; 
+error: linker `link.exe` not found
+note: the msvc targets depend on the msvc linker but `link.exe` was not found
+exit code: 101; elapsed: 00:00:16.4739422

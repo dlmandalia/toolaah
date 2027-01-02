@@ -1,0 +1,227 @@
+commit: eb7bca15 (branch factory/475-cr-225-holdout-lane); host: Linux 6.6.87.2-microsoft-standard-WSL2 (WSL2); 2027-01-02T10:42:50Z
+$ cargo test -p toolaah-e2e --lib --locked -- notes:: stack::
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling utf8_iter v1.1.0
+   Compiling syn v3.0.10
+   Compiling hybrid-array v0.4.15
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cmov v0.5.4
+   Compiling icu_properties_data v2.4.0
+   Compiling ctutils v0.4.8
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling scopeguard v1.2.0
+   Compiling serde_core v1.0.229
+   Compiling memchr v2.8.3
+   Compiling equivalent v1.0.3
+   Compiling pin-project-lite v0.2.18
+   Compiling lock_api v0.4.14
+   Compiling digest v0.11.3
+   Compiling futures-core v0.3.34
+   Compiling parking_lot v0.12.5
+   Compiling errno v0.3.15
+   Compiling cpufeatures v0.3.1
+   Compiling hashbrown v0.17.2
+   Compiling autocfg v1.5.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling indexmap v2.14.2
+   Compiling num-traits v0.2.19
+   Compiling signal-hook-registry v1.4.8
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling syn v2.0.119
+   Compiling bytes v1.12.2
+   Compiling synstructure v0.14.0
+   Compiling serde v1.0.229
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling futures-sink v0.3.34
+   Compiling rand_core v0.10.1
+   Compiling thiserror v2.0.21
+   Compiling once_cell v1.21.4
+   Compiling getrandom v0.4.3
+   Compiling percent-encoding v2.3.2
+   Compiling form_urlencoded v1.2.3
+   Compiling tracing-core v0.1.36
+   Compiling hashbrown v0.16.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling zerofrom v0.1.8
+   Compiling displaydoc v0.2.7
+   Compiling yoke v0.8.4
+   Compiling tokio-macros v2.7.2
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling tokio v1.54.1
+   Compiling serde_derive v1.0.229
+   Compiling tracing-attributes v0.1.31
+   Compiling icu_provider v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling thiserror-impl v2.0.21
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling crc-catalog v2.5.0
+   Compiling log v0.4.35
+   Compiling futures-io v0.3.34
+   Compiling parking v2.2.1
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling tinyvec v1.13.3
+   Compiling event-listener v5.4.2
+   Compiling futures-util v0.3.34
+   Compiling tracing v0.1.44
+   Compiling unicode-normalization v0.1.26
+   Compiling crossbeam-queue v0.3.14
+   Compiling crc v3.4.0
+   Compiling url v2.5.9
+   Compiling tokio-stream v0.1.19
+   Compiling hashlink v0.11.1
+   Compiling async-trait v0.1.92
+   Compiling chacha20 v0.10.2
+   Compiling futures-intrusive v0.5.0
+   Compiling sha2 v0.11.2
+   Compiling hmac v0.13.0
+   Compiling either v1.19.0
+   Compiling unicode-properties v0.1.5
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/475-cr-225-holdout-lane/contracts/clock)
+   Compiling unicode-bidi v0.3.18
+   Compiling base64 v0.22.1
+   Compiling zmij v1.0.23
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/475-cr-225-holdout-lane/contracts/types)
+   Compiling itoa v1.0.19
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/475-cr-225-holdout-lane/contracts/ports)
+   Compiling stringprep v0.1.5
+   Compiling sqlx-core v0.9.1
+   Compiling hkdf v0.13.0
+   Compiling rand v0.10.4
+   Compiling atoi v2.0.0
+   Compiling futures-channel v0.3.34
+   Compiling md-5 v0.11.0
+   Compiling whoami v2.1.3
+   Compiling hex v0.4.3
+   Compiling byteorder v1.5.0
+   Compiling serde_json v1.0.154
+   Compiling toolaah-metrics v0.1.0 (/home/dipen/toolaah-wt/475-cr-225-holdout-lane/crates/toolaah-metrics)
+   Compiling dotenvy v0.15.7
+   Compiling bitflags v2.13.2
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling aho-corasick v1.1.5
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/475-cr-225-holdout-lane/crates/toolaah-outbox)
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/475-cr-225-holdout-lane/crates/toolaah-delivery)
+   Compiling regex-syntax v0.8.12
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling sqlx-postgres v0.9.1
+   Compiling regex-automata v0.4.19
+   Compiling toml_edit v0.22.27
+   Compiling toolaah-e2e v0.1.0 (/home/dipen/toolaah-wt/475-cr-225-holdout-lane/tests/e2e)
+   Compiling sqlx v0.9.1
+   Compiling toml v0.8.23
+   Compiling regex v1.13.2
+    Finished `test` profile [unoptimized] target(s) in 36.16s
+     Running unittests lib.rs (/home/dipen/.cargo-target/1034/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 81 tests
+test notes::fixture_tests::align_created_at_sql_refuses_no_ids_and_bad_ids ... ok
+test notes::fixture_tests::advance_body_posts_advance_ms_only ... ok
+test notes::fixture_tests::align_created_at_sql_sets_only_created_at_of_the_given_ids ... ok
+test notes::fixture_tests::at_fr_126_d_waits_for_its_delivery_post ... ok
+test notes::fixture_tests::bar_count_empty_allotted_bars_is_zero ... ok
+test notes::fixture_tests::bar_count_ignores_a_bars_key_and_names_allotted_bars ... ok
+test notes::fixture_tests::bar_count_missing_or_non_array_is_an_error ... ok
+test notes::fixture_tests::bar_count_reads_allotted_bars ... ok
+test notes::fixture_tests::default_issuer_cmd_runs_psql_on_the_primary_and_stops_on_error ... ok
+test notes::fixture_tests::clock_advance_posts_core_first_then_bridge ... ok
+test notes::fixture_tests::ctx_start_drains_on_the_line_before_the_reset ... ok
+test notes::fixture_tests::default_issuer_sql_inserts_one_guarded_setting_without_id ... ok
+test notes::fixture_tests::default_issuer_sql_takes_the_lowest_issuer_id_as_a_json_string ... ok
+test notes::fixture_tests::default_issuer_sql_reports_and_writes_nothing_else ... ok
+test notes::fixture_tests::drain_is_quiet_after_quiet_polls_unchanged ... ok
+test notes::fixture_tests::drain_passes_a_stub_error_through ... ok
+test notes::fixture_tests::drain_quiet_count_resets_when_the_count_changes ... ok
+test notes::fixture_tests::drain_quiet_count_resets_when_the_highest_seq_changes ... ok
+test notes::fixture_tests::fr72_is_registered_with_two_ignored_ats ... ok
+test notes::fixture_tests::incomplete_body_has_mcx_and_no_premium ... ok
+test notes::fixture_tests::fr72_stub_stop_is_guarded_and_never_requeued ... ok
+test notes::fixture_tests::drain_errs_at_its_limit_when_sends_keep_changing ... ok
+test notes::fixture_tests::is_reminder_for_matches_only_its_own_ref ... ok
+test notes::fixture_tests::is_reminder_for_needs_the_text_to_start_with_the_prefix ... ok
+test notes::fixture_tests::issuer_added_reads_the_returning_output ... ok
+test notes::fixture_tests::next_step_ms_never_passes_the_limit ... ok
+test notes::fixture_tests::now_utc_micros_missing_or_not_an_integer_is_an_error ... ok
+test notes::fixture_tests::now_utc_micros_reads_the_core_clock_reply ... ok
+test notes::fixture_tests::notes_sources_have_no_lower_case_trade_type ... ok
+test notes::fixture_tests::outbox_states_parse_psql_rows ... ok
+test notes::fixture_tests::party_body_uses_the_seeded_legal_entity_id ... ok
+test notes::fixture_tests::peti_count_still_reads_peti_count ... ok
+test notes::fixture_tests::reminder_bounds_are_the_spec_bounds ... ok
+test notes::fixture_tests::reminder_min_404_is_cores_default_30 ... ok
+test notes::fixture_tests::reminder_min_reads_a_positive_integer_value ... ok
+test notes::fixture_tests::reminder_min_rejects_zero_negative_string_missing_and_other_statuses ... ok
+test notes::fixture_tests::reminder_prefix_names_the_ref_and_a_colon ... ok
+test notes::fixture_tests::reminder_replies_sql_matches_the_ref_with_its_colon ... ok
+test notes::fixture_tests::reminder_replies_sql_refuses_a_ref_that_is_not_plain ... ok
+test notes::fixture_tests::reminder_rows_sql_selects_the_trades_reminder_rows ... ok
+test notes::fixture_tests::restart_cmds_restart_core_bridge_adapter_in_order ... ok
+test notes::fixture_tests::seed_cmd_runs_psql_on_the_primary_and_stops_on_error ... ok
+test notes::fixture_tests::fr72_reads_n_and_moves_both_clocks_only ... ok
+test notes::fixture_tests::seed_sql_inserts_one_guarded_legal_entity_without_id ... ok
+test notes::fixture_tests::seed_sql_inserts_one_issuer_only_when_none_exists ... ok
+test notes::fixture_tests::seed_sql_writes_nothing_else ... ok
+test notes::fixture_tests::seed_steps_do_not_restart_when_the_setting_exists ... ok
+test notes::fixture_tests::seed_steps_restart_core_bridge_adapter_only_when_added ... ok
+test notes::fixture_tests::seeded_id_parses_exactly_one_row ... ok
+test notes::fixture_tests::step_until_errs_at_its_real_time_bound_with_the_last_state ... ok
+test notes::fixture_tests::seed_steps_fail_with_the_seed_prefix_and_stop ... ok
+test notes::fixture_tests::step_until_passes_errors_through ... ok
+test notes::fixture_tests::step_until_steps_then_probes_until_done ... ok
+test notes::fixture_tests::trade_body_keeps_the_other_fields ... ok
+test notes::fr72::at_fr_72_e2e_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::fr72::at_fr_72_e2e_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::fixture_tests::trade_body_sends_trade_type_normal ... ok
+test notes::sc15::at_fr_124_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc15::at_fr_124_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::fixture_tests::trade_body_still_books_a_priced_normal_trade ... ok
+test notes::sc15::at_fr_124_c ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc15::at_fr_125_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_c ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_d ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc17::at_fr_128_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc17::at_fr_128_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::tests::extractor_reads_nested_values_and_rejects_bad_json ... ok
+test notes::tests::chunked_body_is_joined ... ok
+test notes::tests::ok_json_reply_is_read_and_extracted ... ok
+test notes::tests::quote_round_trips ... ok
+test notes::tests::malformed_reply_is_an_error ... ok
+test notes::tests::problem_json_4xx_is_a_reply_not_an_error ... ok
+test notes::tests::refused_connection_is_connect_error ... ok
+test stack::tests::at_nfr_4_a ... ok
+test stack::tests::stack_live_health ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test stack::tests::stack_live_up_wait ... ok
+test stack::tests::stack_implements_port_against_mock ... ok
+test notes::tests::silent_server_times_out ... ok
+test stack::tests::stack_errors_typed_zero_writes ... ok
+
+test result: ok. 68 passed; 0 failed; 13 ignored; 0 measured; 405 filtered out; finished in 0.85s
+
+exit code: 0
