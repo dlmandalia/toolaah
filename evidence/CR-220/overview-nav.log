@@ -1,8 +1,8 @@
 command: node evidence/CR-220/overview-nav-check.cjs http://localhost:5140/
 exit_code: 0
-timestamp: 2027-01-01T20:56:15+00:00
+timestamp: 2027-01-02T00:26:26+00:00
 os: Linux 6.6.87.2-microsoft-standard-WSL2 (WSL2, Ubuntu)
-commit: 511be0da
+commit: 03a5804a
 ---
 Fix rates -> #title "Reference Rate Pending" OK | cards ["2.400 kg","180.000 kg","3"] | date Saturday, 7 November 2026 · IST
 Prepare delivery -> #title "Deliveries" OK | cards ["2.400 kg","180.000 kg","3"] | date Saturday, 7 November 2026 · IST

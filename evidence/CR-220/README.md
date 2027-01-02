@@ -7,12 +7,12 @@ job worktree on branch `factory/468-cr-220-ui-fidelity`. The Windows logs come f
 `tools/ui-fidelity/INSTALL.md` requires. No core, PostgreSQL or container was used: the app-side `/v1/*`
 answers come from the gate's fixture.
 
-Every log was taken at `511be0da` (`checks.log` names its own commit in its header).
+Every log was taken at `03a5804a` (`checks.log` names its own commit in its header).
 
 | Log | Command | What it shows |
 |---|---|---|
-| `gate.log` | `node tools/ui-fidelity/fidelity.mjs <config> fidelity-out` from the repo root, with `toolaah-ui/dist` served by `npx vite preview --port 5140 --strictPort` and no core | The gate finishes all 490 cases (70 states x 7 breakpoints). It prints one line per case that threw, then `FAIL: 28/490 cases pass` and `exit code: 1`. Run time: `real 103m46s`. |
-| `report.md` | verbatim copy of `fidelity-out/report.md` from that run | 490 case rows. All 28 `page-overview__<bp>__{default,hover-primary,hover-nav,focus-nav}` rows are `PASS` with 0 token mismatches and 0 axe fails. |
+| `gate.log` | `node tools/ui-fidelity/fidelity.mjs <config> fidelity-out` from the repo root, with `toolaah-ui/dist` served by `npx vite preview --port 5140 --strictPort` and no core | The gate finishes all 490 cases (70 states x 7 breakpoints). It prints one line per case that threw, then `FAIL: 28/490 cases pass` and `exit code: 1`. Run time: `real 103m17s`. All 175 lines are the action errors listed below. |
+| `report.md` | verbatim copy of `fidelity-out/report.md` from that run | 490 case rows, one per `<screen>__<breakpoint>__<state>` id (the token table names cases as `screen / breakpoint / state`). All 28 `page-overview__<bp>__{default,hover-primary,hover-nav,focus-nav}` rows are `PASS` with 0 token mismatches and 0 axe fails. |
 | `failures.md` | `python3 evidence/CR-220/map-failures.py evidence/CR-220/report.md evidence/CR-220/failures.md` | All 462 `**FAIL**` rows, each mapped to #1020 (210) or #1021 (252). 0 unmapped. The script exits 1 if any failure is unmapped or any `page-overview` row is not `PASS`; here it exited 0. |
 | `ui-test.log` | `cd toolaah-ui && npm test` (Linux) | 47 files, 490 tests pass, including `tests/overview/overview.test.tsx` and `tests/shell/AT-FR-1-a.test.tsx`. |
 | `ui-build.log` | `cd toolaah-ui && npm run build` (Linux) | `vite build` succeeds. |
@@ -22,7 +22,7 @@ Every log was taken at `511be0da` (`checks.log` names its own commit in its head
 | `overview-nav.log` | `node evidence/CR-220/overview-nav-check.cjs http://localhost:5140/` (built app, gate fixture and clock) | Overview shows `2.400 kg`, `180.000 kg`, `3` and the date `Saturday, 7 November 2026 · IST`. "Fix rates", "Prepare delivery", "Review import" and "Open today" set `#title` to "Reference Rate Pending", "Deliveries", "Stock" and "Today". The only requests are `GET /v1/status?limit=200` and `GET /v1/pending?limit=200`. |
 | `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` from the worktree | The full factory checks. |
 
-For the Windows run, `git archive 511be0da toolaah-ui contracts` was unpacked to
+For the Windows run, `git archive 03a5804a toolaah-ui contracts` was unpacked to
 `C:\toolaah-wt\468-cr-220-ui-fidelity-winrun` (the UI tests read `contracts/` fixtures), `npm ci` was run there,
 the logs were captured, and then the folder was removed.
 
@@ -40,11 +40,6 @@ the actions are the same.
   `dialogs` and `error-and-after-action` state fails on an action error, because its `#content`/`dialog` selector
   does not exist in the app yet. That is 25 states x 7 = 175 cases, about 30 s each (Playwright's default action
   timeout, unchanged), so roughly 88 of the 103 minutes. Each state's issue is listed in `failures.md`.
-- One extra action error was caused by the run, not the app: `page-today__desktop__hover-primary` timed out
-  clicking `#nav button:text-is("Today")`. At 20:55:32, 14 s after the gate started, the `ui-build.log` capture
-  ran `npm run build`, which empties `dist/` (`emptyOutDir`) while `vite preview` is serving it. That case's page
-  load fell in that window and got no app. The other 27 `page-today` cases (and the first run of this gate at
-  `9d69041a`, with no parallel build) failed only on the visual diff. It is a #1020 state either way.
 
 `page-overview/*/focus-nav` passes with 597-605 px (0.038%-0.095%, under the unchanged 0.1% limit). The
 difference is the focus ring on the active nav button. The prototype's login click was a mouse click, so the

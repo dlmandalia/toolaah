@@ -1,8 +1,8 @@
 command: cd tools/ui-fidelity && npm test
 exit_code: 0
-timestamp: 2027-01-01T20:56:11+00:00
+timestamp: 2027-01-01T22:43:44+00:00
 os: Linux 6.6.87.2-microsoft-standard-WSL2 (WSL2, Ubuntu)
-commit: 511be0da
+commit: 03a5804a
 ---
 
 > test
@@ -12,37 +12,37 @@ TAP version 13
 # Subtest: actions run on both sides when a state has no per-side list
 ok 1 - actions run on both sides when a state has no per-side list
   ---
-  duration_ms: 2.184505
+  duration_ms: 2.344507
   type: 'test'
   ...
 # Subtest: config-level lists run first, on their own side only
 ok 2 - config-level lists run first, on their own side only
   ---
-  duration_ms: 0.321201
+  duration_ms: 0.297901
   type: 'test'
   ...
 # Subtest: a state-level per-side list replaces actions for that side only
 ok 3 - a state-level per-side list replaces actions for that side only
   ---
-  duration_ms: 0.1937
+  duration_ms: 0.2204
   type: 'test'
   ...
 # Subtest: a missing selector fails that case, later cases still run, exit code 1
 ok 4 - a missing selector fails that case, later cases still run, exit code 1
   ---
-  duration_ms: 35142.196068
+  duration_ms: 36850.880198
   type: 'test'
   ...
 # Subtest: all cases passing exits 0
 ok 5 - all cases passing exits 0
   ---
-  duration_ms: 2409.38512
+  duration_ms: 2258.050489
   type: 'test'
   ...
 # Subtest: a bad config is a setup error: exit code 2
 ok 6 - a bad config is a setup error: exit code 2
   ---
-  duration_ms: 1063.0867
+  duration_ms: 1019.399516
   type: 'test'
   ...
 1..6
@@ -53,4 +53,4 @@ ok 6 - a bad config is a setup error: exit code 2
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 38680.207135
+# duration_ms 40191.990796

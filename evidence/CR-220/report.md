@@ -1,6 +1,6 @@
 # UI fidelity gate: FAIL
 
-Prototype: design/prototype/screens | App: http://localhost:5140 | 2027-01-01T22:39:04.150Z
+Prototype: design/prototype/screens | App: http://localhost:5140 | 2027-01-02T00:26:07.627Z
 Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mismatches, 0 axe serious/critical.
 
 | screen__breakpoint__state | pixel diff | token mismatches | axe fails | result |
@@ -10,7 +10,7 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-overview__desktop__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__desktop__focus-nav | 0.038% (605 px) | 0 | 0 | PASS |
 | page-today__desktop__default | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
-| page-today__desktop__hover-primary | 100.000% (error: app click #nav button:text-is("Today"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| page-today__desktop__hover-primary | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
 | page-today__desktop__hover-nav | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
 | page-today__desktop__focus-nav | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
 | page-gold-ledger__desktop__default | 100.000% (size 1440x1120 vs 1440x900) | 5 | 0 | **FAIL** |
@@ -499,2609 +499,2619 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 ## Token mismatches (prototype vs app)
 | case | selector | prop | prototype | app |
 |---|---|---|---|---|
-| page-today__desktop__default | `body`[0] | height | 1130px | 717px |
-| page-today__desktop__default | `h2`[0] | box.y | 594px | 506px |
-| page-today__desktop__default | `button` | count | 13 | 12 |
-| page-today__desktop__default | `input` | count | 1 | 0 |
-| page-today__desktop__default | `label` | count | 1 | 0 |
-| page-today__desktop__default | `.panel`[0] | height | 407px | 126.5px |
-| page-today__desktop__default | `.panel`[0] | box.y | 569px | 481px |
-| page-today__desktop__default | `.badge` | count | 2 | 0 |
-| page-today__desktop__default | `.row` | count | 4 | 0 |
-| page-today__desktop__default | `footer`[0] | box.y | 1040px | 627px |
-| page-today__desktop__hover-nav | `body`[0] | height | 1130px | 717px |
-| page-today__desktop__hover-nav | `h2`[0] | box.y | 594px | 506px |
-| page-today__desktop__hover-nav | `button` | count | 13 | 12 |
-| page-today__desktop__hover-nav | `input` | count | 1 | 0 |
-| page-today__desktop__hover-nav | `label` | count | 1 | 0 |
-| page-today__desktop__hover-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__desktop__hover-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-today__desktop__hover-nav | `.badge` | count | 2 | 0 |
-| page-today__desktop__hover-nav | `.row` | count | 4 | 0 |
-| page-today__desktop__hover-nav | `footer`[0] | box.y | 1040px | 627px |
-| page-today__desktop__focus-nav | `body`[0] | height | 1130px | 717px |
-| page-today__desktop__focus-nav | `h2`[0] | box.y | 594px | 506px |
-| page-today__desktop__focus-nav | `button` | count | 13 | 12 |
-| page-today__desktop__focus-nav | `input` | count | 1 | 0 |
-| page-today__desktop__focus-nav | `label` | count | 1 | 0 |
-| page-today__desktop__focus-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__desktop__focus-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-today__desktop__focus-nav | `.badge` | count | 2 | 0 |
-| page-today__desktop__focus-nav | `.row` | count | 4 | 0 |
-| page-today__desktop__focus-nav | `footer`[0] | box.y | 1040px | 627px |
-| page-gold-ledger__desktop__default | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__desktop__default | `h2` | count | 2 | 1 |
-| page-gold-ledger__desktop__default | `button` | count | 15 | 12 |
-| page-gold-ledger__desktop__default | `.panel` | count | 2 | 1 |
-| page-gold-ledger__desktop__default | `footer`[0] | box.y | 1030px | 627px |
-| page-gold-ledger__desktop__hover-primary | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__desktop__hover-primary | `h2` | count | 2 | 1 |
-| page-gold-ledger__desktop__hover-primary | `button` | count | 15 | 12 |
-| page-gold-ledger__desktop__hover-primary | `.panel` | count | 2 | 1 |
-| page-gold-ledger__desktop__hover-primary | `footer`[0] | box.y | 1030px | 627px |
-| page-gold-ledger__desktop__hover-nav | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__desktop__hover-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__desktop__hover-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__desktop__hover-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__desktop__hover-nav | `footer`[0] | box.y | 1030px | 627px |
-| page-gold-ledger__desktop__focus-nav | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__desktop__focus-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__desktop__focus-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__desktop__focus-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__desktop__focus-nav | `footer`[0] | box.y | 1030px | 627px |
-| page-silver-ledger__desktop__default | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__desktop__default | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__desktop__default | `h3` | count | 1 | 0 |
-| page-silver-ledger__desktop__default | `button` | count | 17 | 12 |
-| page-silver-ledger__desktop__default | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__desktop__default | `input` | count | 4 | 0 |
-| page-silver-ledger__desktop__default | `select` | count | 1 | 0 |
-| page-silver-ledger__desktop__default | `label` | count | 5 | 0 |
-| page-silver-ledger__desktop__default | `.panel` | count | 3 | 1 |
-| page-silver-ledger__desktop__default | `.badge` | count | 1 | 0 |
-| page-silver-ledger__desktop__default | `.stat` | count | 2 | 0 |
-| page-silver-ledger__desktop__default | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__desktop__default | `.row` | count | 1 | 0 |
-| page-silver-ledger__desktop__default | `footer`[0] | box.y | 1160px | 627px |
-| page-silver-ledger__desktop__hover-primary | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__desktop__hover-primary | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__desktop__hover-primary | `h3` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-primary | `button` | count | 17 | 12 |
-| page-silver-ledger__desktop__hover-primary | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__desktop__hover-primary | `input` | count | 4 | 0 |
-| page-silver-ledger__desktop__hover-primary | `select` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-primary | `label` | count | 5 | 0 |
-| page-silver-ledger__desktop__hover-primary | `.panel` | count | 3 | 1 |
-| page-silver-ledger__desktop__hover-primary | `.badge` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-primary | `.stat` | count | 2 | 0 |
-| page-silver-ledger__desktop__hover-primary | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__desktop__hover-primary | `.row` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-primary | `footer`[0] | box.y | 1160px | 627px |
-| page-silver-ledger__desktop__hover-nav | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__desktop__hover-nav | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__desktop__hover-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__desktop__hover-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__desktop__hover-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__desktop__hover-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__desktop__hover-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__desktop__hover-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__desktop__hover-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__desktop__hover-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__desktop__hover-nav | `footer`[0] | box.y | 1160px | 627px |
-| page-silver-ledger__desktop__focus-nav | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__desktop__focus-nav | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__desktop__focus-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__desktop__focus-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__desktop__focus-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__desktop__focus-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__desktop__focus-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__desktop__focus-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__desktop__focus-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__desktop__focus-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__desktop__focus-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__desktop__focus-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__desktop__focus-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__desktop__focus-nav | `footer`[0] | box.y | 1160px | 627px |
-| page-reference-rate-pending__desktop__default | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__desktop__default | `button` | count | 13 | 12 |
-| page-reference-rate-pending__desktop__default | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__default | `input` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__default | `label` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__default | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__desktop__default | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__default | `footer`[0] | box.y | 852px | 627px |
-| page-reference-rate-pending__desktop__hover-primary | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__desktop__hover-primary | `button` | count | 13 | 12 |
-| page-reference-rate-pending__desktop__hover-primary | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__hover-primary | `input` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__hover-primary | `label` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__hover-primary | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__desktop__hover-primary | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__hover-primary | `footer`[0] | box.y | 852px | 627px |
-| page-reference-rate-pending__desktop__hover-nav | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__desktop__hover-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__desktop__hover-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__hover-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__hover-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__hover-nav | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__desktop__hover-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__hover-nav | `footer`[0] | box.y | 852px | 627px |
-| page-reference-rate-pending__desktop__focus-nav | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__desktop__focus-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__desktop__focus-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__focus-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__focus-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__desktop__focus-nav | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__desktop__focus-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__desktop__focus-nav | `footer`[0] | box.y | 852px | 627px |
-| page-deliveries__desktop__default | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__desktop__default | `h2`[0] | width | 235.688px | 1326px |
-| page-deliveries__desktop__default | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__desktop__default | `button` | count | 18 | 12 |
-| page-deliveries__desktop__default | `button.primary` | count | 2 | 1 |
-| page-deliveries__desktop__default | `input` | count | 1 | 0 |
-| page-deliveries__desktop__default | `label` | count | 1 | 0 |
-| page-deliveries__desktop__default | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__desktop__default | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__desktop__default | `.notice` | count | 2 | 1 |
-| page-deliveries__desktop__default | `.badge` | count | 1 | 0 |
-| page-deliveries__desktop__default | `.row` | count | 1 | 0 |
-| page-deliveries__desktop__default | `footer`[0] | box.y | 1020px | 627px |
-| page-deliveries__desktop__hover-primary | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__desktop__hover-primary | `h2`[0] | width | 235.688px | 1326px |
-| page-deliveries__desktop__hover-primary | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__desktop__hover-primary | `button` | count | 18 | 12 |
-| page-deliveries__desktop__hover-primary | `button.primary` | count | 2 | 1 |
-| page-deliveries__desktop__hover-primary | `input` | count | 1 | 0 |
-| page-deliveries__desktop__hover-primary | `label` | count | 1 | 0 |
-| page-deliveries__desktop__hover-primary | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__desktop__hover-primary | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__desktop__hover-primary | `.notice` | count | 2 | 1 |
-| page-deliveries__desktop__hover-primary | `.badge` | count | 1 | 0 |
-| page-deliveries__desktop__hover-primary | `.row` | count | 1 | 0 |
-| page-deliveries__desktop__hover-primary | `footer`[0] | box.y | 1020px | 627px |
-| page-deliveries__desktop__hover-nav | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__desktop__hover-nav | `h2`[0] | width | 235.688px | 1326px |
-| page-deliveries__desktop__hover-nav | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__desktop__hover-nav | `button` | count | 18 | 12 |
-| page-deliveries__desktop__hover-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__desktop__hover-nav | `input` | count | 1 | 0 |
-| page-deliveries__desktop__hover-nav | `label` | count | 1 | 0 |
-| page-deliveries__desktop__hover-nav | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__desktop__hover-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__desktop__hover-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__desktop__hover-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__desktop__hover-nav | `.row` | count | 1 | 0 |
-| page-deliveries__desktop__hover-nav | `footer`[0] | box.y | 1020px | 627px |
-| page-deliveries__desktop__focus-nav | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__desktop__focus-nav | `h2`[0] | width | 235.688px | 1326px |
-| page-deliveries__desktop__focus-nav | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__desktop__focus-nav | `button` | count | 18 | 12 |
-| page-deliveries__desktop__focus-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__desktop__focus-nav | `input` | count | 1 | 0 |
-| page-deliveries__desktop__focus-nav | `label` | count | 1 | 0 |
-| page-deliveries__desktop__focus-nav | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__desktop__focus-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__desktop__focus-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__desktop__focus-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__desktop__focus-nav | `.row` | count | 1 | 0 |
-| page-deliveries__desktop__focus-nav | `footer`[0] | box.y | 1020px | 627px |
-| page-received-and-due__desktop__default | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__desktop__default | `h2` | count | 2 | 1 |
-| page-received-and-due__desktop__default | `button` | count | 13 | 12 |
-| page-received-and-due__desktop__default | `button.primary` | count | 2 | 1 |
-| page-received-and-due__desktop__default | `input` | count | 4 | 0 |
-| page-received-and-due__desktop__default | `select` | count | 2 | 0 |
-| page-received-and-due__desktop__default | `label` | count | 6 | 0 |
-| page-received-and-due__desktop__default | `.panel` | count | 2 | 1 |
-| page-received-and-due__desktop__default | `.notice` | count | 2 | 1 |
-| page-received-and-due__desktop__default | `footer`[0] | box.y | 1019px | 627px |
-| page-received-and-due__desktop__hover-primary | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__desktop__hover-primary | `h2` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-primary | `button` | count | 13 | 12 |
-| page-received-and-due__desktop__hover-primary | `button.primary` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-primary | `input` | count | 4 | 0 |
-| page-received-and-due__desktop__hover-primary | `select` | count | 2 | 0 |
-| page-received-and-due__desktop__hover-primary | `label` | count | 6 | 0 |
-| page-received-and-due__desktop__hover-primary | `.panel` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-primary | `.notice` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-primary | `footer`[0] | box.y | 1019px | 627px |
-| page-received-and-due__desktop__hover-nav | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__desktop__hover-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-nav | `button` | count | 13 | 12 |
-| page-received-and-due__desktop__hover-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-nav | `input` | count | 4 | 0 |
-| page-received-and-due__desktop__hover-nav | `select` | count | 2 | 0 |
-| page-received-and-due__desktop__hover-nav | `label` | count | 6 | 0 |
-| page-received-and-due__desktop__hover-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__desktop__hover-nav | `footer`[0] | box.y | 1019px | 627px |
-| page-received-and-due__desktop__focus-nav | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__desktop__focus-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__desktop__focus-nav | `button` | count | 13 | 12 |
-| page-received-and-due__desktop__focus-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__desktop__focus-nav | `input` | count | 4 | 0 |
-| page-received-and-due__desktop__focus-nav | `select` | count | 2 | 0 |
-| page-received-and-due__desktop__focus-nav | `label` | count | 6 | 0 |
-| page-received-and-due__desktop__focus-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__desktop__focus-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__desktop__focus-nav | `footer`[0] | box.y | 1019px | 627px |
-| page-stock__desktop__default | `body`[0] | height | 1162.5px | 717px |
-| page-stock__desktop__default | `h2` | count | 2 | 1 |
-| page-stock__desktop__default | `button` | count | 15 | 12 |
-| page-stock__desktop__default | `input` | count | 1 | 0 |
-| page-stock__desktop__default | `select` | count | 1 | 0 |
-| page-stock__desktop__default | `label` | count | 3 | 0 |
-| page-stock__desktop__default | `.panel` | count | 2 | 1 |
-| page-stock__desktop__default | `.badge` | count | 1 | 0 |
-| page-stock__desktop__default | `.row` | count | 2 | 0 |
-| page-stock__desktop__default | `footer`[0] | box.y | 1073px | 627px |
-| page-stock__desktop__hover-primary | `body`[0] | height | 1162.5px | 717px |
-| page-stock__desktop__hover-primary | `h2` | count | 2 | 1 |
-| page-stock__desktop__hover-primary | `button` | count | 15 | 12 |
-| page-stock__desktop__hover-primary | `input` | count | 1 | 0 |
-| page-stock__desktop__hover-primary | `select` | count | 1 | 0 |
-| page-stock__desktop__hover-primary | `label` | count | 3 | 0 |
-| page-stock__desktop__hover-primary | `.panel` | count | 2 | 1 |
-| page-stock__desktop__hover-primary | `.badge` | count | 1 | 0 |
-| page-stock__desktop__hover-primary | `.row` | count | 2 | 0 |
-| page-stock__desktop__hover-primary | `footer`[0] | box.y | 1073px | 627px |
-| page-stock__desktop__hover-nav | `body`[0] | height | 1162.5px | 717px |
-| page-stock__desktop__hover-nav | `h2` | count | 2 | 1 |
-| page-stock__desktop__hover-nav | `button` | count | 15 | 12 |
-| page-stock__desktop__hover-nav | `input` | count | 1 | 0 |
-| page-stock__desktop__hover-nav | `select` | count | 1 | 0 |
-| page-stock__desktop__hover-nav | `label` | count | 3 | 0 |
-| page-stock__desktop__hover-nav | `.panel` | count | 2 | 1 |
-| page-stock__desktop__hover-nav | `.badge` | count | 1 | 0 |
-| page-stock__desktop__hover-nav | `.row` | count | 2 | 0 |
-| page-stock__desktop__hover-nav | `footer`[0] | box.y | 1073px | 627px |
-| page-stock__desktop__focus-nav | `body`[0] | height | 1162.5px | 717px |
-| page-stock__desktop__focus-nav | `h2` | count | 2 | 1 |
-| page-stock__desktop__focus-nav | `button` | count | 15 | 12 |
-| page-stock__desktop__focus-nav | `input` | count | 1 | 0 |
-| page-stock__desktop__focus-nav | `select` | count | 1 | 0 |
-| page-stock__desktop__focus-nav | `label` | count | 3 | 0 |
-| page-stock__desktop__focus-nav | `.panel` | count | 2 | 1 |
-| page-stock__desktop__focus-nav | `.badge` | count | 1 | 0 |
-| page-stock__desktop__focus-nav | `.row` | count | 2 | 0 |
-| page-stock__desktop__focus-nav | `footer`[0] | box.y | 1073px | 627px |
-| page-contacts__desktop__default | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__desktop__default | `h2` | count | 2 | 1 |
-| page-contacts__desktop__default | `button` | count | 14 | 12 |
-| page-contacts__desktop__default | `.panel` | count | 2 | 1 |
-| page-contacts__desktop__default | `.badge` | count | 1 | 0 |
-| page-contacts__desktop__default | `.row` | count | 2 | 0 |
-| page-contacts__desktop__default | `footer`[0] | box.y | 1026px | 627px |
-| page-contacts__desktop__hover-primary | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__desktop__hover-primary | `h2` | count | 2 | 1 |
-| page-contacts__desktop__hover-primary | `button` | count | 14 | 12 |
-| page-contacts__desktop__hover-primary | `.panel` | count | 2 | 1 |
-| page-contacts__desktop__hover-primary | `.badge` | count | 1 | 0 |
-| page-contacts__desktop__hover-primary | `.row` | count | 2 | 0 |
-| page-contacts__desktop__hover-primary | `footer`[0] | box.y | 1026px | 627px |
-| page-contacts__desktop__hover-nav | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__desktop__hover-nav | `h2` | count | 2 | 1 |
-| page-contacts__desktop__hover-nav | `button` | count | 14 | 12 |
-| page-contacts__desktop__hover-nav | `.panel` | count | 2 | 1 |
-| page-contacts__desktop__hover-nav | `.badge` | count | 1 | 0 |
-| page-contacts__desktop__hover-nav | `.row` | count | 2 | 0 |
-| page-contacts__desktop__hover-nav | `footer`[0] | box.y | 1026px | 627px |
-| page-contacts__desktop__focus-nav | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__desktop__focus-nav | `h2` | count | 2 | 1 |
-| page-contacts__desktop__focus-nav | `button` | count | 14 | 12 |
-| page-contacts__desktop__focus-nav | `.panel` | count | 2 | 1 |
-| page-contacts__desktop__focus-nav | `.badge` | count | 1 | 0 |
-| page-contacts__desktop__focus-nav | `.row` | count | 2 | 0 |
-| page-contacts__desktop__focus-nav | `footer`[0] | box.y | 1026px | 627px |
-| page-activity-history__desktop__default | `body`[0] | height | 1048px | 717px |
-| page-activity-history__desktop__default | `button` | count | 13 | 12 |
-| page-activity-history__desktop__default | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__desktop__default | `footer`[0] | box.y | 958px | 627px |
-| page-activity-history__desktop__hover-primary | `body`[0] | height | 1048px | 717px |
-| page-activity-history__desktop__hover-primary | `button` | count | 13 | 12 |
-| page-activity-history__desktop__hover-primary | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__desktop__hover-primary | `footer`[0] | box.y | 958px | 627px |
-| page-activity-history__desktop__hover-nav | `body`[0] | height | 1048px | 717px |
-| page-activity-history__desktop__hover-nav | `button` | count | 13 | 12 |
-| page-activity-history__desktop__hover-nav | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__desktop__hover-nav | `footer`[0] | box.y | 958px | 627px |
-| page-activity-history__desktop__focus-nav | `body`[0] | height | 1048px | 717px |
-| page-activity-history__desktop__focus-nav | `button` | count | 13 | 12 |
-| page-activity-history__desktop__focus-nav | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__desktop__focus-nav | `footer`[0] | box.y | 958px | 627px |
-| page-settings__desktop__default | `body`[0] | height | 1520px | 717px |
-| page-settings__desktop__default | `h2` | count | 3 | 1 |
-| page-settings__desktop__default | `button` | count | 17 | 12 |
-| page-settings__desktop__default | `input` | count | 4 | 0 |
-| page-settings__desktop__default | `label` | count | 4 | 0 |
-| page-settings__desktop__default | `.panel` | count | 3 | 1 |
-| page-settings__desktop__default | `.notice` | count | 2 | 1 |
-| page-settings__desktop__default | `footer`[0] | box.y | 1430px | 627px |
-| page-settings__desktop__hover-primary | `body`[0] | height | 1520px | 717px |
-| page-settings__desktop__hover-primary | `h2` | count | 3 | 1 |
-| page-settings__desktop__hover-primary | `button` | count | 17 | 12 |
-| page-settings__desktop__hover-primary | `input` | count | 4 | 0 |
-| page-settings__desktop__hover-primary | `label` | count | 4 | 0 |
-| page-settings__desktop__hover-primary | `.panel` | count | 3 | 1 |
-| page-settings__desktop__hover-primary | `.notice` | count | 2 | 1 |
-| page-settings__desktop__hover-primary | `footer`[0] | box.y | 1430px | 627px |
-| page-settings__desktop__hover-nav | `body`[0] | height | 1520px | 717px |
-| page-settings__desktop__hover-nav | `h2` | count | 3 | 1 |
-| page-settings__desktop__hover-nav | `button` | count | 17 | 12 |
-| page-settings__desktop__hover-nav | `input` | count | 4 | 0 |
-| page-settings__desktop__hover-nav | `label` | count | 4 | 0 |
-| page-settings__desktop__hover-nav | `.panel` | count | 3 | 1 |
-| page-settings__desktop__hover-nav | `.notice` | count | 2 | 1 |
-| page-settings__desktop__hover-nav | `footer`[0] | box.y | 1430px | 627px |
-| page-settings__desktop__focus-nav | `body`[0] | height | 1520px | 717px |
-| page-settings__desktop__focus-nav | `h2` | count | 3 | 1 |
-| page-settings__desktop__focus-nav | `button` | count | 17 | 12 |
-| page-settings__desktop__focus-nav | `input` | count | 4 | 0 |
-| page-settings__desktop__focus-nav | `label` | count | 4 | 0 |
-| page-settings__desktop__focus-nav | `.panel` | count | 3 | 1 |
-| page-settings__desktop__focus-nav | `.notice` | count | 2 | 1 |
-| page-settings__desktop__focus-nav | `footer`[0] | box.y | 1430px | 627px |
-| dialogs__desktop__new-booking | `h2` | count | 3 | 2 |
-| dialogs__desktop__new-booking | `button` | count | 18 | 16 |
-| dialogs__desktop__new-booking | `button.primary` | count | 2 | 1 |
-| dialogs__desktop__new-booking | `input` | count | 4 | 0 |
-| dialogs__desktop__new-booking | `select` | count | 6 | 0 |
-| dialogs__desktop__new-booking | `label` | count | 11 | 0 |
-| dialogs__desktop__new-booking | `.notice` | count | 2 | 1 |
-| dialogs__desktop__new-booking | `dialog`[0] | margin-top | 45px | auto |
-| dialogs__desktop__new-booking | `dialog`[0] | margin-right | 380px | auto |
-| dialogs__desktop__new-booking | `dialog`[0] | margin-bottom | 45px | auto |
-| dialogs__desktop__new-booking | `dialog`[0] | margin-left | 380px | auto |
-| dialogs__desktop__new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
-| dialogs__desktop__new-booking | `dialog`[0] | height | 810px | fit-content |
-| dialogs__desktop__new-booking | `dialog`[0] | box.x | 380px | 0px |
-| dialogs__desktop__new-booking | `dialog`[0] | box.y | 45px | 0px |
-| page-today__laptop__default | `body`[0] | height | 1130px | 717px |
-| page-today__laptop__default | `h2`[0] | box.y | 594px | 506px |
-| page-today__laptop__default | `button` | count | 13 | 12 |
-| page-today__laptop__default | `input` | count | 1 | 0 |
-| page-today__laptop__default | `label` | count | 1 | 0 |
-| page-today__laptop__default | `.panel`[0] | height | 407px | 126.5px |
-| page-today__laptop__default | `.panel`[0] | box.y | 569px | 481px |
-| page-today__laptop__default | `.badge` | count | 2 | 0 |
-| page-today__laptop__default | `.row` | count | 4 | 0 |
-| page-today__laptop__default | `footer`[0] | box.y | 1040px | 627px |
-| page-today__laptop__hover-primary | `body`[0] | height | 1130px | 717px |
-| page-today__laptop__hover-primary | `h2`[0] | box.y | 594px | 506px |
-| page-today__laptop__hover-primary | `button` | count | 13 | 12 |
-| page-today__laptop__hover-primary | `input` | count | 1 | 0 |
-| page-today__laptop__hover-primary | `label` | count | 1 | 0 |
-| page-today__laptop__hover-primary | `.panel`[0] | height | 407px | 126.5px |
-| page-today__laptop__hover-primary | `.panel`[0] | box.y | 569px | 481px |
-| page-today__laptop__hover-primary | `.badge` | count | 2 | 0 |
-| page-today__laptop__hover-primary | `.row` | count | 4 | 0 |
-| page-today__laptop__hover-primary | `footer`[0] | box.y | 1040px | 627px |
-| page-today__laptop__hover-nav | `body`[0] | height | 1130px | 717px |
-| page-today__laptop__hover-nav | `h2`[0] | box.y | 594px | 506px |
-| page-today__laptop__hover-nav | `button` | count | 13 | 12 |
-| page-today__laptop__hover-nav | `input` | count | 1 | 0 |
-| page-today__laptop__hover-nav | `label` | count | 1 | 0 |
-| page-today__laptop__hover-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__laptop__hover-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-today__laptop__hover-nav | `.badge` | count | 2 | 0 |
-| page-today__laptop__hover-nav | `.row` | count | 4 | 0 |
-| page-today__laptop__hover-nav | `footer`[0] | box.y | 1040px | 627px |
-| page-today__laptop__focus-nav | `body`[0] | height | 1130px | 717px |
-| page-today__laptop__focus-nav | `h2`[0] | box.y | 594px | 506px |
-| page-today__laptop__focus-nav | `button` | count | 13 | 12 |
-| page-today__laptop__focus-nav | `input` | count | 1 | 0 |
-| page-today__laptop__focus-nav | `label` | count | 1 | 0 |
-| page-today__laptop__focus-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__laptop__focus-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-today__laptop__focus-nav | `.badge` | count | 2 | 0 |
-| page-today__laptop__focus-nav | `.row` | count | 4 | 0 |
-| page-today__laptop__focus-nav | `footer`[0] | box.y | 1040px | 627px |
-| page-gold-ledger__laptop__default | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__laptop__default | `h2` | count | 2 | 1 |
-| page-gold-ledger__laptop__default | `button` | count | 15 | 12 |
-| page-gold-ledger__laptop__default | `.panel` | count | 2 | 1 |
-| page-gold-ledger__laptop__default | `footer`[0] | box.y | 1030px | 627px |
-| page-gold-ledger__laptop__hover-primary | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__laptop__hover-primary | `h2` | count | 2 | 1 |
-| page-gold-ledger__laptop__hover-primary | `button` | count | 15 | 12 |
-| page-gold-ledger__laptop__hover-primary | `.panel` | count | 2 | 1 |
-| page-gold-ledger__laptop__hover-primary | `footer`[0] | box.y | 1030px | 627px |
-| page-gold-ledger__laptop__hover-nav | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__laptop__hover-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__laptop__hover-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__laptop__hover-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__laptop__hover-nav | `footer`[0] | box.y | 1030px | 627px |
-| page-gold-ledger__laptop__focus-nav | `body`[0] | height | 1120px | 717px |
-| page-gold-ledger__laptop__focus-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__laptop__focus-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__laptop__focus-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__laptop__focus-nav | `footer`[0] | box.y | 1030px | 627px |
-| page-silver-ledger__laptop__default | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__laptop__default | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__laptop__default | `h3` | count | 1 | 0 |
-| page-silver-ledger__laptop__default | `button` | count | 17 | 12 |
-| page-silver-ledger__laptop__default | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__laptop__default | `input` | count | 4 | 0 |
-| page-silver-ledger__laptop__default | `select` | count | 1 | 0 |
-| page-silver-ledger__laptop__default | `label` | count | 5 | 0 |
-| page-silver-ledger__laptop__default | `.panel` | count | 3 | 1 |
-| page-silver-ledger__laptop__default | `.badge` | count | 1 | 0 |
-| page-silver-ledger__laptop__default | `.stat` | count | 2 | 0 |
-| page-silver-ledger__laptop__default | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__laptop__default | `.row` | count | 1 | 0 |
-| page-silver-ledger__laptop__default | `footer`[0] | box.y | 1160px | 627px |
-| page-silver-ledger__laptop__hover-primary | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__laptop__hover-primary | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__laptop__hover-primary | `h3` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-primary | `button` | count | 17 | 12 |
-| page-silver-ledger__laptop__hover-primary | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__laptop__hover-primary | `input` | count | 4 | 0 |
-| page-silver-ledger__laptop__hover-primary | `select` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-primary | `label` | count | 5 | 0 |
-| page-silver-ledger__laptop__hover-primary | `.panel` | count | 3 | 1 |
-| page-silver-ledger__laptop__hover-primary | `.badge` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-primary | `.stat` | count | 2 | 0 |
-| page-silver-ledger__laptop__hover-primary | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__laptop__hover-primary | `.row` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-primary | `footer`[0] | box.y | 1160px | 627px |
-| page-silver-ledger__laptop__hover-nav | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__laptop__hover-nav | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__laptop__hover-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__laptop__hover-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__laptop__hover-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__laptop__hover-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__laptop__hover-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__laptop__hover-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__laptop__hover-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__laptop__hover-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__laptop__hover-nav | `footer`[0] | box.y | 1160px | 627px |
-| page-silver-ledger__laptop__focus-nav | `body`[0] | height | 1249.5px | 717px |
-| page-silver-ledger__laptop__focus-nav | `h2`[0] | box.y | 618px | 506px |
-| page-silver-ledger__laptop__focus-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__laptop__focus-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__laptop__focus-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__laptop__focus-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__laptop__focus-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__laptop__focus-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__laptop__focus-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__laptop__focus-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__laptop__focus-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__laptop__focus-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__laptop__focus-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__laptop__focus-nav | `footer`[0] | box.y | 1160px | 627px |
-| page-reference-rate-pending__laptop__default | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__laptop__default | `button` | count | 13 | 12 |
-| page-reference-rate-pending__laptop__default | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__default | `input` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__default | `label` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__default | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__laptop__default | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__default | `footer`[0] | box.y | 852px | 627px |
-| page-reference-rate-pending__laptop__hover-primary | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__laptop__hover-primary | `button` | count | 13 | 12 |
-| page-reference-rate-pending__laptop__hover-primary | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__hover-primary | `input` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__hover-primary | `label` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__hover-primary | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__laptop__hover-primary | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__hover-primary | `footer`[0] | box.y | 852px | 627px |
-| page-reference-rate-pending__laptop__hover-nav | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__laptop__hover-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__laptop__hover-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__hover-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__hover-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__hover-nav | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__laptop__hover-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__hover-nav | `footer`[0] | box.y | 852px | 627px |
-| page-reference-rate-pending__laptop__focus-nav | `body`[0] | height | 942px | 717px |
-| page-reference-rate-pending__laptop__focus-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__laptop__focus-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__focus-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__focus-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__laptop__focus-nav | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__laptop__focus-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__laptop__focus-nav | `footer`[0] | box.y | 852px | 627px |
-| page-deliveries__laptop__default | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__laptop__default | `h2`[0] | width | 235.688px | 1166px |
-| page-deliveries__laptop__default | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__laptop__default | `button` | count | 18 | 12 |
-| page-deliveries__laptop__default | `button.primary` | count | 2 | 1 |
-| page-deliveries__laptop__default | `input` | count | 1 | 0 |
-| page-deliveries__laptop__default | `label` | count | 1 | 0 |
-| page-deliveries__laptop__default | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__laptop__default | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__laptop__default | `.notice` | count | 2 | 1 |
-| page-deliveries__laptop__default | `.badge` | count | 1 | 0 |
-| page-deliveries__laptop__default | `.row` | count | 1 | 0 |
-| page-deliveries__laptop__default | `footer`[0] | box.y | 1020px | 627px |
-| page-deliveries__laptop__hover-primary | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__laptop__hover-primary | `h2`[0] | width | 235.688px | 1166px |
-| page-deliveries__laptop__hover-primary | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__laptop__hover-primary | `button` | count | 18 | 12 |
-| page-deliveries__laptop__hover-primary | `button.primary` | count | 2 | 1 |
-| page-deliveries__laptop__hover-primary | `input` | count | 1 | 0 |
-| page-deliveries__laptop__hover-primary | `label` | count | 1 | 0 |
-| page-deliveries__laptop__hover-primary | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__laptop__hover-primary | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__laptop__hover-primary | `.notice` | count | 2 | 1 |
-| page-deliveries__laptop__hover-primary | `.badge` | count | 1 | 0 |
-| page-deliveries__laptop__hover-primary | `.row` | count | 1 | 0 |
-| page-deliveries__laptop__hover-primary | `footer`[0] | box.y | 1020px | 627px |
-| page-deliveries__laptop__hover-nav | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__laptop__hover-nav | `h2`[0] | width | 235.688px | 1166px |
-| page-deliveries__laptop__hover-nav | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__laptop__hover-nav | `button` | count | 18 | 12 |
-| page-deliveries__laptop__hover-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__laptop__hover-nav | `input` | count | 1 | 0 |
-| page-deliveries__laptop__hover-nav | `label` | count | 1 | 0 |
-| page-deliveries__laptop__hover-nav | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__laptop__hover-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__laptop__hover-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__laptop__hover-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__laptop__hover-nav | `.row` | count | 1 | 0 |
-| page-deliveries__laptop__hover-nav | `footer`[0] | box.y | 1020px | 627px |
-| page-deliveries__laptop__focus-nav | `body`[0] | height | 1109.5px | 717px |
-| page-deliveries__laptop__focus-nav | `h2`[0] | width | 235.688px | 1166px |
-| page-deliveries__laptop__focus-nav | `h2`[0] | box.y | 610px | 506px |
-| page-deliveries__laptop__focus-nav | `button` | count | 18 | 12 |
-| page-deliveries__laptop__focus-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__laptop__focus-nav | `input` | count | 1 | 0 |
-| page-deliveries__laptop__focus-nav | `label` | count | 1 | 0 |
-| page-deliveries__laptop__focus-nav | `.panel`[0] | height | 430.5px | 126.5px |
-| page-deliveries__laptop__focus-nav | `.panel`[0] | box.y | 569px | 481px |
-| page-deliveries__laptop__focus-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__laptop__focus-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__laptop__focus-nav | `.row` | count | 1 | 0 |
-| page-deliveries__laptop__focus-nav | `footer`[0] | box.y | 1020px | 627px |
-| page-received-and-due__laptop__default | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__laptop__default | `h2` | count | 2 | 1 |
-| page-received-and-due__laptop__default | `button` | count | 13 | 12 |
-| page-received-and-due__laptop__default | `button.primary` | count | 2 | 1 |
-| page-received-and-due__laptop__default | `input` | count | 4 | 0 |
-| page-received-and-due__laptop__default | `select` | count | 2 | 0 |
-| page-received-and-due__laptop__default | `label` | count | 6 | 0 |
-| page-received-and-due__laptop__default | `.panel` | count | 2 | 1 |
-| page-received-and-due__laptop__default | `.notice` | count | 2 | 1 |
-| page-received-and-due__laptop__default | `footer`[0] | box.y | 1019px | 627px |
-| page-received-and-due__laptop__hover-primary | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__laptop__hover-primary | `h2` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-primary | `button` | count | 13 | 12 |
-| page-received-and-due__laptop__hover-primary | `button.primary` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-primary | `input` | count | 4 | 0 |
-| page-received-and-due__laptop__hover-primary | `select` | count | 2 | 0 |
-| page-received-and-due__laptop__hover-primary | `label` | count | 6 | 0 |
-| page-received-and-due__laptop__hover-primary | `.panel` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-primary | `.notice` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-primary | `footer`[0] | box.y | 1019px | 627px |
-| page-received-and-due__laptop__hover-nav | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__laptop__hover-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-nav | `button` | count | 13 | 12 |
-| page-received-and-due__laptop__hover-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-nav | `input` | count | 4 | 0 |
-| page-received-and-due__laptop__hover-nav | `select` | count | 2 | 0 |
-| page-received-and-due__laptop__hover-nav | `label` | count | 6 | 0 |
-| page-received-and-due__laptop__hover-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__laptop__hover-nav | `footer`[0] | box.y | 1019px | 627px |
-| page-received-and-due__laptop__focus-nav | `body`[0] | height | 1108.5px | 717px |
-| page-received-and-due__laptop__focus-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__laptop__focus-nav | `button` | count | 13 | 12 |
-| page-received-and-due__laptop__focus-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__laptop__focus-nav | `input` | count | 4 | 0 |
-| page-received-and-due__laptop__focus-nav | `select` | count | 2 | 0 |
-| page-received-and-due__laptop__focus-nav | `label` | count | 6 | 0 |
-| page-received-and-due__laptop__focus-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__laptop__focus-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__laptop__focus-nav | `footer`[0] | box.y | 1019px | 627px |
-| page-stock__laptop__default | `body`[0] | height | 1182px | 717px |
-| page-stock__laptop__default | `h2` | count | 2 | 1 |
-| page-stock__laptop__default | `button` | count | 15 | 12 |
-| page-stock__laptop__default | `input` | count | 1 | 0 |
-| page-stock__laptop__default | `select` | count | 1 | 0 |
-| page-stock__laptop__default | `label` | count | 3 | 0 |
-| page-stock__laptop__default | `.panel` | count | 2 | 1 |
-| page-stock__laptop__default | `.badge` | count | 1 | 0 |
-| page-stock__laptop__default | `.row` | count | 2 | 0 |
-| page-stock__laptop__default | `footer`[0] | box.y | 1092px | 627px |
-| page-stock__laptop__hover-primary | `body`[0] | height | 1182px | 717px |
-| page-stock__laptop__hover-primary | `h2` | count | 2 | 1 |
-| page-stock__laptop__hover-primary | `button` | count | 15 | 12 |
-| page-stock__laptop__hover-primary | `input` | count | 1 | 0 |
-| page-stock__laptop__hover-primary | `select` | count | 1 | 0 |
-| page-stock__laptop__hover-primary | `label` | count | 3 | 0 |
-| page-stock__laptop__hover-primary | `.panel` | count | 2 | 1 |
-| page-stock__laptop__hover-primary | `.badge` | count | 1 | 0 |
-| page-stock__laptop__hover-primary | `.row` | count | 2 | 0 |
-| page-stock__laptop__hover-primary | `footer`[0] | box.y | 1092px | 627px |
-| page-stock__laptop__hover-nav | `body`[0] | height | 1182px | 717px |
-| page-stock__laptop__hover-nav | `h2` | count | 2 | 1 |
-| page-stock__laptop__hover-nav | `button` | count | 15 | 12 |
-| page-stock__laptop__hover-nav | `input` | count | 1 | 0 |
-| page-stock__laptop__hover-nav | `select` | count | 1 | 0 |
-| page-stock__laptop__hover-nav | `label` | count | 3 | 0 |
-| page-stock__laptop__hover-nav | `.panel` | count | 2 | 1 |
-| page-stock__laptop__hover-nav | `.badge` | count | 1 | 0 |
-| page-stock__laptop__hover-nav | `.row` | count | 2 | 0 |
-| page-stock__laptop__hover-nav | `footer`[0] | box.y | 1092px | 627px |
-| page-stock__laptop__focus-nav | `body`[0] | height | 1182px | 717px |
-| page-stock__laptop__focus-nav | `h2` | count | 2 | 1 |
-| page-stock__laptop__focus-nav | `button` | count | 15 | 12 |
-| page-stock__laptop__focus-nav | `input` | count | 1 | 0 |
-| page-stock__laptop__focus-nav | `select` | count | 1 | 0 |
-| page-stock__laptop__focus-nav | `label` | count | 3 | 0 |
-| page-stock__laptop__focus-nav | `.panel` | count | 2 | 1 |
-| page-stock__laptop__focus-nav | `.badge` | count | 1 | 0 |
-| page-stock__laptop__focus-nav | `.row` | count | 2 | 0 |
-| page-stock__laptop__focus-nav | `footer`[0] | box.y | 1092px | 627px |
-| page-contacts__laptop__default | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__laptop__default | `h2` | count | 2 | 1 |
-| page-contacts__laptop__default | `button` | count | 14 | 12 |
-| page-contacts__laptop__default | `.panel` | count | 2 | 1 |
-| page-contacts__laptop__default | `.badge` | count | 1 | 0 |
-| page-contacts__laptop__default | `.row` | count | 2 | 0 |
-| page-contacts__laptop__default | `footer`[0] | box.y | 1026px | 627px |
-| page-contacts__laptop__hover-primary | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__laptop__hover-primary | `h2` | count | 2 | 1 |
-| page-contacts__laptop__hover-primary | `button` | count | 14 | 12 |
-| page-contacts__laptop__hover-primary | `.panel` | count | 2 | 1 |
-| page-contacts__laptop__hover-primary | `.badge` | count | 1 | 0 |
-| page-contacts__laptop__hover-primary | `.row` | count | 2 | 0 |
-| page-contacts__laptop__hover-primary | `footer`[0] | box.y | 1026px | 627px |
-| page-contacts__laptop__hover-nav | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__laptop__hover-nav | `h2` | count | 2 | 1 |
-| page-contacts__laptop__hover-nav | `button` | count | 14 | 12 |
-| page-contacts__laptop__hover-nav | `.panel` | count | 2 | 1 |
-| page-contacts__laptop__hover-nav | `.badge` | count | 1 | 0 |
-| page-contacts__laptop__hover-nav | `.row` | count | 2 | 0 |
-| page-contacts__laptop__hover-nav | `footer`[0] | box.y | 1026px | 627px |
-| page-contacts__laptop__focus-nav | `body`[0] | height | 1115.5px | 717px |
-| page-contacts__laptop__focus-nav | `h2` | count | 2 | 1 |
-| page-contacts__laptop__focus-nav | `button` | count | 14 | 12 |
-| page-contacts__laptop__focus-nav | `.panel` | count | 2 | 1 |
-| page-contacts__laptop__focus-nav | `.badge` | count | 1 | 0 |
-| page-contacts__laptop__focus-nav | `.row` | count | 2 | 0 |
-| page-contacts__laptop__focus-nav | `footer`[0] | box.y | 1026px | 627px |
-| page-activity-history__laptop__default | `body`[0] | height | 1048px | 717px |
-| page-activity-history__laptop__default | `button` | count | 13 | 12 |
-| page-activity-history__laptop__default | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__laptop__default | `footer`[0] | box.y | 958px | 627px |
-| page-activity-history__laptop__hover-primary | `body`[0] | height | 1048px | 717px |
-| page-activity-history__laptop__hover-primary | `button` | count | 13 | 12 |
-| page-activity-history__laptop__hover-primary | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__laptop__hover-primary | `footer`[0] | box.y | 958px | 627px |
-| page-activity-history__laptop__hover-nav | `body`[0] | height | 1048px | 717px |
-| page-activity-history__laptop__hover-nav | `button` | count | 13 | 12 |
-| page-activity-history__laptop__hover-nav | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__laptop__hover-nav | `footer`[0] | box.y | 958px | 627px |
-| page-activity-history__laptop__focus-nav | `body`[0] | height | 1048px | 717px |
-| page-activity-history__laptop__focus-nav | `button` | count | 13 | 12 |
-| page-activity-history__laptop__focus-nav | `.panel`[0] | height | 457.5px | 126.5px |
-| page-activity-history__laptop__focus-nav | `footer`[0] | box.y | 958px | 627px |
-| page-settings__laptop__default | `body`[0] | height | 1539.5px | 717px |
-| page-settings__laptop__default | `h2` | count | 3 | 1 |
-| page-settings__laptop__default | `button` | count | 17 | 12 |
-| page-settings__laptop__default | `input` | count | 4 | 0 |
-| page-settings__laptop__default | `label` | count | 4 | 0 |
-| page-settings__laptop__default | `.panel` | count | 3 | 1 |
-| page-settings__laptop__default | `.notice` | count | 2 | 1 |
-| page-settings__laptop__default | `footer`[0] | box.y | 1450px | 627px |
-| page-settings__laptop__hover-primary | `body`[0] | height | 1539.5px | 717px |
-| page-settings__laptop__hover-primary | `h2` | count | 3 | 1 |
-| page-settings__laptop__hover-primary | `button` | count | 17 | 12 |
-| page-settings__laptop__hover-primary | `input` | count | 4 | 0 |
-| page-settings__laptop__hover-primary | `label` | count | 4 | 0 |
-| page-settings__laptop__hover-primary | `.panel` | count | 3 | 1 |
-| page-settings__laptop__hover-primary | `.notice` | count | 2 | 1 |
-| page-settings__laptop__hover-primary | `footer`[0] | box.y | 1450px | 627px |
-| page-settings__laptop__hover-nav | `body`[0] | height | 1539.5px | 717px |
-| page-settings__laptop__hover-nav | `h2` | count | 3 | 1 |
-| page-settings__laptop__hover-nav | `button` | count | 17 | 12 |
-| page-settings__laptop__hover-nav | `input` | count | 4 | 0 |
-| page-settings__laptop__hover-nav | `label` | count | 4 | 0 |
-| page-settings__laptop__hover-nav | `.panel` | count | 3 | 1 |
-| page-settings__laptop__hover-nav | `.notice` | count | 2 | 1 |
-| page-settings__laptop__hover-nav | `footer`[0] | box.y | 1450px | 627px |
-| page-settings__laptop__focus-nav | `body`[0] | height | 1539.5px | 717px |
-| page-settings__laptop__focus-nav | `h2` | count | 3 | 1 |
-| page-settings__laptop__focus-nav | `button` | count | 17 | 12 |
-| page-settings__laptop__focus-nav | `input` | count | 4 | 0 |
-| page-settings__laptop__focus-nav | `label` | count | 4 | 0 |
-| page-settings__laptop__focus-nav | `.panel` | count | 3 | 1 |
-| page-settings__laptop__focus-nav | `.notice` | count | 2 | 1 |
-| page-settings__laptop__focus-nav | `footer`[0] | box.y | 1450px | 627px |
-| dialogs__laptop__new-booking | `h2` | count | 3 | 2 |
-| dialogs__laptop__new-booking | `button` | count | 18 | 16 |
-| dialogs__laptop__new-booking | `button.primary` | count | 2 | 1 |
-| dialogs__laptop__new-booking | `input` | count | 4 | 0 |
-| dialogs__laptop__new-booking | `select` | count | 6 | 0 |
-| dialogs__laptop__new-booking | `label` | count | 11 | 0 |
-| dialogs__laptop__new-booking | `.notice` | count | 2 | 1 |
-| dialogs__laptop__new-booking | `dialog`[0] | margin-top | 45px | auto |
-| dialogs__laptop__new-booking | `dialog`[0] | margin-right | 300px | auto |
-| dialogs__laptop__new-booking | `dialog`[0] | margin-bottom | 45px | auto |
-| dialogs__laptop__new-booking | `dialog`[0] | margin-left | 300px | auto |
-| dialogs__laptop__new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
-| dialogs__laptop__new-booking | `dialog`[0] | height | 810px | fit-content |
-| dialogs__laptop__new-booking | `dialog`[0] | box.x | 300px | 0px |
-| dialogs__laptop__new-booking | `dialog`[0] | box.y | 45px | 0px |
-| page-today__tablet-l__default | `body`[0] | height | 1122px | 709px |
-| page-today__tablet-l__default | `h2`[0] | box.y | 590px | 502px |
-| page-today__tablet-l__default | `button` | count | 13 | 12 |
-| page-today__tablet-l__default | `input` | count | 1 | 0 |
-| page-today__tablet-l__default | `label` | count | 1 | 0 |
-| page-today__tablet-l__default | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet-l__default | `.panel`[0] | box.y | 565px | 477px |
-| page-today__tablet-l__default | `.badge` | count | 2 | 0 |
-| page-today__tablet-l__default | `.row` | count | 4 | 0 |
-| page-today__tablet-l__default | `footer`[0] | box.y | 1036px | 623px |
-| page-today__tablet-l__hover-primary | `body`[0] | height | 1122px | 709px |
-| page-today__tablet-l__hover-primary | `h2`[0] | box.y | 590px | 502px |
-| page-today__tablet-l__hover-primary | `button` | count | 13 | 12 |
-| page-today__tablet-l__hover-primary | `input` | count | 1 | 0 |
-| page-today__tablet-l__hover-primary | `label` | count | 1 | 0 |
-| page-today__tablet-l__hover-primary | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet-l__hover-primary | `.panel`[0] | box.y | 565px | 477px |
-| page-today__tablet-l__hover-primary | `.badge` | count | 2 | 0 |
-| page-today__tablet-l__hover-primary | `.row` | count | 4 | 0 |
-| page-today__tablet-l__hover-primary | `footer`[0] | box.y | 1036px | 623px |
-| page-today__tablet-l__hover-nav | `body`[0] | height | 1122px | 709px |
-| page-today__tablet-l__hover-nav | `h2`[0] | box.y | 590px | 502px |
-| page-today__tablet-l__hover-nav | `button` | count | 13 | 12 |
-| page-today__tablet-l__hover-nav | `input` | count | 1 | 0 |
-| page-today__tablet-l__hover-nav | `label` | count | 1 | 0 |
-| page-today__tablet-l__hover-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet-l__hover-nav | `.panel`[0] | box.y | 565px | 477px |
-| page-today__tablet-l__hover-nav | `.badge` | count | 2 | 0 |
-| page-today__tablet-l__hover-nav | `.row` | count | 4 | 0 |
-| page-today__tablet-l__hover-nav | `footer`[0] | box.y | 1036px | 623px |
-| page-today__tablet-l__focus-nav | `body`[0] | height | 1122px | 709px |
-| page-today__tablet-l__focus-nav | `h2`[0] | box.y | 590px | 502px |
-| page-today__tablet-l__focus-nav | `button` | count | 13 | 12 |
-| page-today__tablet-l__focus-nav | `input` | count | 1 | 0 |
-| page-today__tablet-l__focus-nav | `label` | count | 1 | 0 |
-| page-today__tablet-l__focus-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet-l__focus-nav | `.panel`[0] | box.y | 565px | 477px |
-| page-today__tablet-l__focus-nav | `.badge` | count | 2 | 0 |
-| page-today__tablet-l__focus-nav | `.row` | count | 4 | 0 |
-| page-today__tablet-l__focus-nav | `footer`[0] | box.y | 1036px | 623px |
-| page-gold-ledger__tablet-l__default | `body`[0] | height | 1189px | 709px |
-| page-gold-ledger__tablet-l__default | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__default | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet-l__default | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__default | `footer`[0] | box.y | 1103px | 623px |
-| page-gold-ledger__tablet-l__hover-primary | `body`[0] | height | 1189px | 709px |
-| page-gold-ledger__tablet-l__hover-primary | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__hover-primary | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__hover-primary | `footer`[0] | box.y | 1103px | 623px |
-| page-gold-ledger__tablet-l__hover-nav | `body`[0] | height | 1189px | 709px |
-| page-gold-ledger__tablet-l__hover-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__hover-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__hover-nav | `footer`[0] | box.y | 1103px | 623px |
-| page-gold-ledger__tablet-l__focus-nav | `body`[0] | height | 1189px | 709px |
-| page-gold-ledger__tablet-l__focus-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__focus-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet-l__focus-nav | `footer`[0] | box.y | 1103px | 623px |
-| page-silver-ledger__tablet-l__default | `body`[0] | height | 1318.5px | 709px |
-| page-silver-ledger__tablet-l__default | `h2`[0] | box.y | 614px | 502px |
-| page-silver-ledger__tablet-l__default | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__default | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet-l__default | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__default | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet-l__default | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__default | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet-l__default | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__default | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__default | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet-l__default | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__default | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__default | `footer`[0] | box.y | 1233px | 623px |
-| page-silver-ledger__tablet-l__hover-primary | `body`[0] | height | 1318.5px | 709px |
-| page-silver-ledger__tablet-l__hover-primary | `h2`[0] | box.y | 614px | 502px |
-| page-silver-ledger__tablet-l__hover-primary | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-primary | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet-l__hover-primary | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__hover-primary | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet-l__hover-primary | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-primary | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet-l__hover-primary | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-primary | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet-l__hover-primary | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__hover-primary | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-primary | `footer`[0] | box.y | 1233px | 623px |
-| page-silver-ledger__tablet-l__hover-nav | `body`[0] | height | 1318.5px | 709px |
-| page-silver-ledger__tablet-l__hover-nav | `h2`[0] | box.y | 614px | 502px |
-| page-silver-ledger__tablet-l__hover-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet-l__hover-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__hover-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet-l__hover-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet-l__hover-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet-l__hover-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__hover-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__hover-nav | `footer`[0] | box.y | 1233px | 623px |
-| page-silver-ledger__tablet-l__focus-nav | `body`[0] | height | 1318.5px | 709px |
-| page-silver-ledger__tablet-l__focus-nav | `h2`[0] | box.y | 614px | 502px |
-| page-silver-ledger__tablet-l__focus-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__focus-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet-l__focus-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__focus-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet-l__focus-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__focus-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet-l__focus-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__focus-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet-l__focus-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet-l__focus-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet-l__focus-nav | `footer`[0] | box.y | 1233px | 623px |
-| page-reference-rate-pending__tablet-l__default | `body`[0] | height | 934px | 709px |
-| page-reference-rate-pending__tablet-l__default | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet-l__default | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__default | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__default | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__default | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__tablet-l__default | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__default | `footer`[0] | box.y | 848px | 623px |
-| page-reference-rate-pending__tablet-l__hover-primary | `body`[0] | height | 934px | 709px |
-| page-reference-rate-pending__tablet-l__hover-primary | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet-l__hover-primary | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__hover-primary | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__hover-primary | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__hover-primary | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__tablet-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__hover-primary | `footer`[0] | box.y | 848px | 623px |
-| page-reference-rate-pending__tablet-l__hover-nav | `body`[0] | height | 934px | 709px |
-| page-reference-rate-pending__tablet-l__hover-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet-l__hover-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__hover-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__hover-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__hover-nav | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__tablet-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__hover-nav | `footer`[0] | box.y | 848px | 623px |
-| page-reference-rate-pending__tablet-l__focus-nav | `body`[0] | height | 934px | 709px |
-| page-reference-rate-pending__tablet-l__focus-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet-l__focus-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__focus-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__focus-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet-l__focus-nav | `.panel`[0] | height | 351.5px | 126.5px |
-| page-reference-rate-pending__tablet-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet-l__focus-nav | `footer`[0] | box.y | 848px | 623px |
-| page-deliveries__tablet-l__default | `body`[0] | height | 1272.5px | 709px |
-| page-deliveries__tablet-l__default | `h2`[0] | width | 235.688px | 810px |
-| page-deliveries__tablet-l__default | `h2`[0] | box.y | 606px | 502px |
-| page-deliveries__tablet-l__default | `button` | count | 18 | 12 |
-| page-deliveries__tablet-l__default | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet-l__default | `input` | count | 1 | 0 |
-| page-deliveries__tablet-l__default | `label` | count | 1 | 0 |
-| page-deliveries__tablet-l__default | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet-l__default | `.panel`[0] | box.y | 565px | 477px |
-| page-deliveries__tablet-l__default | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet-l__default | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet-l__default | `.row` | count | 1 | 0 |
-| page-deliveries__tablet-l__default | `footer`[0] | box.y | 1187px | 623px |
-| page-deliveries__tablet-l__hover-primary | `body`[0] | height | 1272.5px | 709px |
-| page-deliveries__tablet-l__hover-primary | `h2`[0] | width | 235.688px | 810px |
-| page-deliveries__tablet-l__hover-primary | `h2`[0] | box.y | 606px | 502px |
-| page-deliveries__tablet-l__hover-primary | `button` | count | 18 | 12 |
-| page-deliveries__tablet-l__hover-primary | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet-l__hover-primary | `input` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-primary | `label` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-primary | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet-l__hover-primary | `.panel`[0] | box.y | 565px | 477px |
-| page-deliveries__tablet-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-primary | `.row` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-primary | `footer`[0] | box.y | 1187px | 623px |
-| page-deliveries__tablet-l__hover-nav | `body`[0] | height | 1272.5px | 709px |
-| page-deliveries__tablet-l__hover-nav | `h2`[0] | width | 235.688px | 810px |
-| page-deliveries__tablet-l__hover-nav | `h2`[0] | box.y | 606px | 502px |
-| page-deliveries__tablet-l__hover-nav | `button` | count | 18 | 12 |
-| page-deliveries__tablet-l__hover-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet-l__hover-nav | `input` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-nav | `label` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-nav | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet-l__hover-nav | `.panel`[0] | box.y | 565px | 477px |
-| page-deliveries__tablet-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-nav | `.row` | count | 1 | 0 |
-| page-deliveries__tablet-l__hover-nav | `footer`[0] | box.y | 1187px | 623px |
-| page-deliveries__tablet-l__focus-nav | `body`[0] | height | 1272.5px | 709px |
-| page-deliveries__tablet-l__focus-nav | `h2`[0] | width | 235.688px | 810px |
-| page-deliveries__tablet-l__focus-nav | `h2`[0] | box.y | 606px | 502px |
-| page-deliveries__tablet-l__focus-nav | `button` | count | 18 | 12 |
-| page-deliveries__tablet-l__focus-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet-l__focus-nav | `input` | count | 1 | 0 |
-| page-deliveries__tablet-l__focus-nav | `label` | count | 1 | 0 |
-| page-deliveries__tablet-l__focus-nav | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet-l__focus-nav | `.panel`[0] | box.y | 565px | 477px |
-| page-deliveries__tablet-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet-l__focus-nav | `.row` | count | 1 | 0 |
-| page-deliveries__tablet-l__focus-nav | `footer`[0] | box.y | 1187px | 623px |
-| page-received-and-due__tablet-l__default | `body`[0] | height | 1473.5px | 709px |
-| page-received-and-due__tablet-l__default | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet-l__default | `button` | count | 13 | 12 |
-| page-received-and-due__tablet-l__default | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet-l__default | `input` | count | 4 | 0 |
-| page-received-and-due__tablet-l__default | `select` | count | 2 | 0 |
-| page-received-and-due__tablet-l__default | `label` | count | 6 | 0 |
-| page-received-and-due__tablet-l__default | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet-l__default | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet-l__default | `footer`[0] | box.y | 1388px | 623px |
-| page-received-and-due__tablet-l__hover-primary | `body`[0] | height | 1473.5px | 709px |
-| page-received-and-due__tablet-l__hover-primary | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-primary | `button` | count | 13 | 12 |
-| page-received-and-due__tablet-l__hover-primary | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-primary | `input` | count | 4 | 0 |
-| page-received-and-due__tablet-l__hover-primary | `select` | count | 2 | 0 |
-| page-received-and-due__tablet-l__hover-primary | `label` | count | 6 | 0 |
-| page-received-and-due__tablet-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-primary | `footer`[0] | box.y | 1388px | 623px |
-| page-received-and-due__tablet-l__hover-nav | `body`[0] | height | 1473.5px | 709px |
-| page-received-and-due__tablet-l__hover-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-nav | `button` | count | 13 | 12 |
-| page-received-and-due__tablet-l__hover-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-nav | `input` | count | 4 | 0 |
-| page-received-and-due__tablet-l__hover-nav | `select` | count | 2 | 0 |
-| page-received-and-due__tablet-l__hover-nav | `label` | count | 6 | 0 |
-| page-received-and-due__tablet-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet-l__hover-nav | `footer`[0] | box.y | 1388px | 623px |
-| page-received-and-due__tablet-l__focus-nav | `body`[0] | height | 1473.5px | 709px |
-| page-received-and-due__tablet-l__focus-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet-l__focus-nav | `button` | count | 13 | 12 |
-| page-received-and-due__tablet-l__focus-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet-l__focus-nav | `input` | count | 4 | 0 |
-| page-received-and-due__tablet-l__focus-nav | `select` | count | 2 | 0 |
-| page-received-and-due__tablet-l__focus-nav | `label` | count | 6 | 0 |
-| page-received-and-due__tablet-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet-l__focus-nav | `footer`[0] | box.y | 1388px | 623px |
-| page-stock__tablet-l__default | `body`[0] | height | 1460px | 709px |
-| page-stock__tablet-l__default | `h2` | count | 2 | 1 |
-| page-stock__tablet-l__default | `button` | count | 15 | 12 |
-| page-stock__tablet-l__default | `input` | count | 1 | 0 |
-| page-stock__tablet-l__default | `select` | count | 1 | 0 |
-| page-stock__tablet-l__default | `label` | count | 3 | 0 |
-| page-stock__tablet-l__default | `.panel` | count | 2 | 1 |
-| page-stock__tablet-l__default | `.badge` | count | 1 | 0 |
-| page-stock__tablet-l__default | `.row` | count | 2 | 0 |
-| page-stock__tablet-l__default | `footer`[0] | box.y | 1374px | 623px |
-| page-stock__tablet-l__hover-primary | `body`[0] | height | 1460px | 709px |
-| page-stock__tablet-l__hover-primary | `h2` | count | 2 | 1 |
-| page-stock__tablet-l__hover-primary | `button` | count | 15 | 12 |
-| page-stock__tablet-l__hover-primary | `input` | count | 1 | 0 |
-| page-stock__tablet-l__hover-primary | `select` | count | 1 | 0 |
-| page-stock__tablet-l__hover-primary | `label` | count | 3 | 0 |
-| page-stock__tablet-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-stock__tablet-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-stock__tablet-l__hover-primary | `.row` | count | 2 | 0 |
-| page-stock__tablet-l__hover-primary | `footer`[0] | box.y | 1374px | 623px |
-| page-stock__tablet-l__hover-nav | `body`[0] | height | 1460px | 709px |
-| page-stock__tablet-l__hover-nav | `h2` | count | 2 | 1 |
-| page-stock__tablet-l__hover-nav | `button` | count | 15 | 12 |
-| page-stock__tablet-l__hover-nav | `input` | count | 1 | 0 |
-| page-stock__tablet-l__hover-nav | `select` | count | 1 | 0 |
-| page-stock__tablet-l__hover-nav | `label` | count | 3 | 0 |
-| page-stock__tablet-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-stock__tablet-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-stock__tablet-l__hover-nav | `.row` | count | 2 | 0 |
-| page-stock__tablet-l__hover-nav | `footer`[0] | box.y | 1374px | 623px |
-| page-stock__tablet-l__focus-nav | `body`[0] | height | 1460px | 709px |
-| page-stock__tablet-l__focus-nav | `h2` | count | 2 | 1 |
-| page-stock__tablet-l__focus-nav | `button` | count | 15 | 12 |
-| page-stock__tablet-l__focus-nav | `input` | count | 1 | 0 |
-| page-stock__tablet-l__focus-nav | `select` | count | 1 | 0 |
-| page-stock__tablet-l__focus-nav | `label` | count | 3 | 0 |
-| page-stock__tablet-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-stock__tablet-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-stock__tablet-l__focus-nav | `.row` | count | 2 | 0 |
-| page-stock__tablet-l__focus-nav | `footer`[0] | box.y | 1374px | 623px |
-| page-contacts__tablet-l__default | `body`[0] | height | 1107.5px | 709px |
-| page-contacts__tablet-l__default | `h2` | count | 2 | 1 |
-| page-contacts__tablet-l__default | `button` | count | 14 | 12 |
-| page-contacts__tablet-l__default | `.panel` | count | 2 | 1 |
-| page-contacts__tablet-l__default | `.badge` | count | 1 | 0 |
-| page-contacts__tablet-l__default | `.row` | count | 2 | 0 |
-| page-contacts__tablet-l__default | `footer`[0] | box.y | 1022px | 623px |
-| page-contacts__tablet-l__hover-primary | `body`[0] | height | 1107.5px | 709px |
-| page-contacts__tablet-l__hover-primary | `h2` | count | 2 | 1 |
-| page-contacts__tablet-l__hover-primary | `button` | count | 14 | 12 |
-| page-contacts__tablet-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-contacts__tablet-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-contacts__tablet-l__hover-primary | `.row` | count | 2 | 0 |
-| page-contacts__tablet-l__hover-primary | `footer`[0] | box.y | 1022px | 623px |
-| page-contacts__tablet-l__hover-nav | `body`[0] | height | 1107.5px | 709px |
-| page-contacts__tablet-l__hover-nav | `h2` | count | 2 | 1 |
-| page-contacts__tablet-l__hover-nav | `button` | count | 14 | 12 |
-| page-contacts__tablet-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-contacts__tablet-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-contacts__tablet-l__hover-nav | `.row` | count | 2 | 0 |
-| page-contacts__tablet-l__hover-nav | `footer`[0] | box.y | 1022px | 623px |
-| page-contacts__tablet-l__focus-nav | `body`[0] | height | 1107.5px | 709px |
-| page-contacts__tablet-l__focus-nav | `h2` | count | 2 | 1 |
-| page-contacts__tablet-l__focus-nav | `button` | count | 14 | 12 |
-| page-contacts__tablet-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-contacts__tablet-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-contacts__tablet-l__focus-nav | `.row` | count | 2 | 0 |
-| page-contacts__tablet-l__focus-nav | `footer`[0] | box.y | 1022px | 623px |
-| page-activity-history__tablet-l__default | `body`[0] | height | 1059.5px | 709px |
-| page-activity-history__tablet-l__default | `button` | count | 13 | 12 |
-| page-activity-history__tablet-l__default | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet-l__default | `footer`[0] | box.y | 974px | 623px |
-| page-activity-history__tablet-l__hover-primary | `body`[0] | height | 1059.5px | 709px |
-| page-activity-history__tablet-l__hover-primary | `button` | count | 13 | 12 |
-| page-activity-history__tablet-l__hover-primary | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet-l__hover-primary | `footer`[0] | box.y | 974px | 623px |
-| page-activity-history__tablet-l__hover-nav | `body`[0] | height | 1059.5px | 709px |
-| page-activity-history__tablet-l__hover-nav | `button` | count | 13 | 12 |
-| page-activity-history__tablet-l__hover-nav | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet-l__hover-nav | `footer`[0] | box.y | 974px | 623px |
-| page-activity-history__tablet-l__focus-nav | `body`[0] | height | 1059.5px | 709px |
-| page-activity-history__tablet-l__focus-nav | `button` | count | 13 | 12 |
-| page-activity-history__tablet-l__focus-nav | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet-l__focus-nav | `footer`[0] | box.y | 974px | 623px |
-| page-settings__tablet-l__default | `body`[0] | height | 1554px | 709px |
-| page-settings__tablet-l__default | `h2` | count | 3 | 1 |
-| page-settings__tablet-l__default | `button` | count | 17 | 12 |
-| page-settings__tablet-l__default | `input` | count | 4 | 0 |
-| page-settings__tablet-l__default | `label` | count | 4 | 0 |
-| page-settings__tablet-l__default | `.panel` | count | 3 | 1 |
-| page-settings__tablet-l__default | `.notice` | count | 2 | 1 |
-| page-settings__tablet-l__default | `footer`[0] | box.y | 1468px | 623px |
-| page-settings__tablet-l__hover-primary | `body`[0] | height | 1554px | 709px |
-| page-settings__tablet-l__hover-primary | `h2` | count | 3 | 1 |
-| page-settings__tablet-l__hover-primary | `button` | count | 17 | 12 |
-| page-settings__tablet-l__hover-primary | `input` | count | 4 | 0 |
-| page-settings__tablet-l__hover-primary | `label` | count | 4 | 0 |
-| page-settings__tablet-l__hover-primary | `.panel` | count | 3 | 1 |
-| page-settings__tablet-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-settings__tablet-l__hover-primary | `footer`[0] | box.y | 1468px | 623px |
-| page-settings__tablet-l__hover-nav | `body`[0] | height | 1554px | 709px |
-| page-settings__tablet-l__hover-nav | `h2` | count | 3 | 1 |
-| page-settings__tablet-l__hover-nav | `button` | count | 17 | 12 |
-| page-settings__tablet-l__hover-nav | `input` | count | 4 | 0 |
-| page-settings__tablet-l__hover-nav | `label` | count | 4 | 0 |
-| page-settings__tablet-l__hover-nav | `.panel` | count | 3 | 1 |
-| page-settings__tablet-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-settings__tablet-l__hover-nav | `footer`[0] | box.y | 1468px | 623px |
-| page-settings__tablet-l__focus-nav | `body`[0] | height | 1554px | 709px |
-| page-settings__tablet-l__focus-nav | `h2` | count | 3 | 1 |
-| page-settings__tablet-l__focus-nav | `button` | count | 17 | 12 |
-| page-settings__tablet-l__focus-nav | `input` | count | 4 | 0 |
-| page-settings__tablet-l__focus-nav | `label` | count | 4 | 0 |
-| page-settings__tablet-l__focus-nav | `.panel` | count | 3 | 1 |
-| page-settings__tablet-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-settings__tablet-l__focus-nav | `footer`[0] | box.y | 1468px | 623px |
-| dialogs__tablet-l__new-booking | `h2` | count | 3 | 2 |
-| dialogs__tablet-l__new-booking | `button` | count | 18 | 16 |
-| dialogs__tablet-l__new-booking | `button.primary` | count | 2 | 1 |
-| dialogs__tablet-l__new-booking | `input` | count | 4 | 0 |
-| dialogs__tablet-l__new-booking | `select` | count | 6 | 0 |
-| dialogs__tablet-l__new-booking | `label` | count | 11 | 0 |
-| dialogs__tablet-l__new-booking | `.notice` | count | 2 | 1 |
-| dialogs__tablet-l__new-booking | `dialog`[0] | margin-top | 45px | auto |
-| dialogs__tablet-l__new-booking | `dialog`[0] | margin-right | 110px | auto |
-| dialogs__tablet-l__new-booking | `dialog`[0] | margin-bottom | 45px | auto |
-| dialogs__tablet-l__new-booking | `dialog`[0] | margin-left | 110px | auto |
-| dialogs__tablet-l__new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
-| dialogs__tablet-l__new-booking | `dialog`[0] | height | 810px | fit-content |
-| dialogs__tablet-l__new-booking | `dialog`[0] | box.x | 110px | 0px |
-| dialogs__tablet-l__new-booking | `dialog`[0] | box.y | 45px | 0px |
-| page-today__tablet__default | `body`[0] | height | 1170px | 757px |
-| page-today__tablet__default | `h2`[0] | box.y | 638px | 550px |
-| page-today__tablet__default | `button` | count | 13 | 12 |
-| page-today__tablet__default | `input` | count | 1 | 0 |
-| page-today__tablet__default | `label` | count | 1 | 0 |
-| page-today__tablet__default | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet__default | `.panel`[0] | box.y | 613px | 525px |
-| page-today__tablet__default | `.badge` | count | 2 | 0 |
-| page-today__tablet__default | `.row` | count | 4 | 0 |
-| page-today__tablet__default | `footer`[0] | box.y | 1084px | 671px |
-| page-today__tablet__hover-primary | `body`[0] | height | 1170px | 757px |
-| page-today__tablet__hover-primary | `h2`[0] | box.y | 638px | 550px |
-| page-today__tablet__hover-primary | `button` | count | 13 | 12 |
-| page-today__tablet__hover-primary | `input` | count | 1 | 0 |
-| page-today__tablet__hover-primary | `label` | count | 1 | 0 |
-| page-today__tablet__hover-primary | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet__hover-primary | `.panel`[0] | box.y | 613px | 525px |
-| page-today__tablet__hover-primary | `.badge` | count | 2 | 0 |
-| page-today__tablet__hover-primary | `.row` | count | 4 | 0 |
-| page-today__tablet__hover-primary | `footer`[0] | box.y | 1084px | 671px |
-| page-today__tablet__hover-nav | `body`[0] | height | 1170px | 757px |
-| page-today__tablet__hover-nav | `h2`[0] | box.y | 638px | 550px |
-| page-today__tablet__hover-nav | `button` | count | 13 | 12 |
-| page-today__tablet__hover-nav | `input` | count | 1 | 0 |
-| page-today__tablet__hover-nav | `label` | count | 1 | 0 |
-| page-today__tablet__hover-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet__hover-nav | `.panel`[0] | box.y | 613px | 525px |
-| page-today__tablet__hover-nav | `.badge` | count | 2 | 0 |
-| page-today__tablet__hover-nav | `.row` | count | 4 | 0 |
-| page-today__tablet__hover-nav | `footer`[0] | box.y | 1084px | 671px |
-| page-today__tablet__focus-nav | `body`[0] | height | 1170px | 757px |
-| page-today__tablet__focus-nav | `h2`[0] | box.y | 638px | 550px |
-| page-today__tablet__focus-nav | `button` | count | 13 | 12 |
-| page-today__tablet__focus-nav | `input` | count | 1 | 0 |
-| page-today__tablet__focus-nav | `label` | count | 1 | 0 |
-| page-today__tablet__focus-nav | `.panel`[0] | height | 407px | 126.5px |
-| page-today__tablet__focus-nav | `.panel`[0] | box.y | 613px | 525px |
-| page-today__tablet__focus-nav | `.badge` | count | 2 | 0 |
-| page-today__tablet__focus-nav | `.row` | count | 4 | 0 |
-| page-today__tablet__focus-nav | `footer`[0] | box.y | 1084px | 671px |
-| page-gold-ledger__tablet__default | `body`[0] | height | 1259.5px | 757px |
-| page-gold-ledger__tablet__default | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet__default | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet__default | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet__default | `footer`[0] | box.y | 1174px | 671px |
-| page-gold-ledger__tablet__hover-primary | `body`[0] | height | 1259.5px | 757px |
-| page-gold-ledger__tablet__hover-primary | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet__hover-primary | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet__hover-primary | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet__hover-primary | `footer`[0] | box.y | 1174px | 671px |
-| page-gold-ledger__tablet__hover-nav | `body`[0] | height | 1259.5px | 757px |
-| page-gold-ledger__tablet__hover-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet__hover-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet__hover-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet__hover-nav | `footer`[0] | box.y | 1174px | 671px |
-| page-gold-ledger__tablet__focus-nav | `body`[0] | height | 1259.5px | 757px |
-| page-gold-ledger__tablet__focus-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__tablet__focus-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__tablet__focus-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__tablet__focus-nav | `footer`[0] | box.y | 1174px | 671px |
-| page-silver-ledger__tablet__default | `body`[0] | height | 1366.5px | 757px |
-| page-silver-ledger__tablet__default | `h2`[0] | box.y | 662px | 550px |
-| page-silver-ledger__tablet__default | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet__default | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet__default | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet__default | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet__default | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet__default | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet__default | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet__default | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet__default | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet__default | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet__default | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet__default | `footer`[0] | box.y | 1281px | 671px |
-| page-silver-ledger__tablet__hover-primary | `body`[0] | height | 1366.5px | 757px |
-| page-silver-ledger__tablet__hover-primary | `h2`[0] | box.y | 662px | 550px |
-| page-silver-ledger__tablet__hover-primary | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-primary | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet__hover-primary | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet__hover-primary | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet__hover-primary | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-primary | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet__hover-primary | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet__hover-primary | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-primary | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet__hover-primary | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet__hover-primary | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-primary | `footer`[0] | box.y | 1281px | 671px |
-| page-silver-ledger__tablet__hover-nav | `body`[0] | height | 1366.5px | 757px |
-| page-silver-ledger__tablet__hover-nav | `h2`[0] | box.y | 662px | 550px |
-| page-silver-ledger__tablet__hover-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet__hover-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet__hover-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet__hover-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet__hover-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet__hover-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet__hover-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet__hover-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet__hover-nav | `footer`[0] | box.y | 1281px | 671px |
-| page-silver-ledger__tablet__focus-nav | `body`[0] | height | 1366.5px | 757px |
-| page-silver-ledger__tablet__focus-nav | `h2`[0] | box.y | 662px | 550px |
-| page-silver-ledger__tablet__focus-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__tablet__focus-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__tablet__focus-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__tablet__focus-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__tablet__focus-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__tablet__focus-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__tablet__focus-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__tablet__focus-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__tablet__focus-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__tablet__focus-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__tablet__focus-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__tablet__focus-nav | `footer`[0] | box.y | 1281px | 671px |
-| page-reference-rate-pending__tablet__default | `body`[0] | height | 1004.5px | 757px |
-| page-reference-rate-pending__tablet__default | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet__default | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__default | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__default | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__default | `.panel`[0] | height | 374px | 126.5px |
-| page-reference-rate-pending__tablet__default | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__default | `footer`[0] | box.y | 919px | 671px |
-| page-reference-rate-pending__tablet__hover-primary | `body`[0] | height | 1004.5px | 757px |
-| page-reference-rate-pending__tablet__hover-primary | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet__hover-primary | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__hover-primary | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__hover-primary | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__hover-primary | `.panel`[0] | height | 374px | 126.5px |
-| page-reference-rate-pending__tablet__hover-primary | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__hover-primary | `footer`[0] | box.y | 919px | 671px |
-| page-reference-rate-pending__tablet__hover-nav | `body`[0] | height | 1004.5px | 757px |
-| page-reference-rate-pending__tablet__hover-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet__hover-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__hover-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__hover-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__hover-nav | `.panel`[0] | height | 374px | 126.5px |
-| page-reference-rate-pending__tablet__hover-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__hover-nav | `footer`[0] | box.y | 919px | 671px |
-| page-reference-rate-pending__tablet__focus-nav | `body`[0] | height | 1004.5px | 757px |
-| page-reference-rate-pending__tablet__focus-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__tablet__focus-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__focus-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__focus-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__tablet__focus-nav | `.panel`[0] | height | 374px | 126.5px |
-| page-reference-rate-pending__tablet__focus-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__tablet__focus-nav | `footer`[0] | box.y | 919px | 671px |
-| page-deliveries__tablet__default | `body`[0] | height | 1320.5px | 757px |
-| page-deliveries__tablet__default | `h2`[0] | width | 235.688px | 678px |
-| page-deliveries__tablet__default | `h2`[0] | box.y | 654px | 550px |
-| page-deliveries__tablet__default | `button` | count | 18 | 12 |
-| page-deliveries__tablet__default | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet__default | `input` | count | 1 | 0 |
-| page-deliveries__tablet__default | `label` | count | 1 | 0 |
-| page-deliveries__tablet__default | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet__default | `.panel`[0] | box.y | 613px | 525px |
-| page-deliveries__tablet__default | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet__default | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet__default | `.row` | count | 1 | 0 |
-| page-deliveries__tablet__default | `footer`[0] | box.y | 1235px | 671px |
-| page-deliveries__tablet__hover-primary | `body`[0] | height | 1320.5px | 757px |
-| page-deliveries__tablet__hover-primary | `h2`[0] | width | 235.688px | 678px |
-| page-deliveries__tablet__hover-primary | `h2`[0] | box.y | 654px | 550px |
-| page-deliveries__tablet__hover-primary | `button` | count | 18 | 12 |
-| page-deliveries__tablet__hover-primary | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet__hover-primary | `input` | count | 1 | 0 |
-| page-deliveries__tablet__hover-primary | `label` | count | 1 | 0 |
-| page-deliveries__tablet__hover-primary | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet__hover-primary | `.panel`[0] | box.y | 613px | 525px |
-| page-deliveries__tablet__hover-primary | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet__hover-primary | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet__hover-primary | `.row` | count | 1 | 0 |
-| page-deliveries__tablet__hover-primary | `footer`[0] | box.y | 1235px | 671px |
-| page-deliveries__tablet__hover-nav | `body`[0] | height | 1320.5px | 757px |
-| page-deliveries__tablet__hover-nav | `h2`[0] | width | 235.688px | 678px |
-| page-deliveries__tablet__hover-nav | `h2`[0] | box.y | 654px | 550px |
-| page-deliveries__tablet__hover-nav | `button` | count | 18 | 12 |
-| page-deliveries__tablet__hover-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet__hover-nav | `input` | count | 1 | 0 |
-| page-deliveries__tablet__hover-nav | `label` | count | 1 | 0 |
-| page-deliveries__tablet__hover-nav | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet__hover-nav | `.panel`[0] | box.y | 613px | 525px |
-| page-deliveries__tablet__hover-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet__hover-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet__hover-nav | `.row` | count | 1 | 0 |
-| page-deliveries__tablet__hover-nav | `footer`[0] | box.y | 1235px | 671px |
-| page-deliveries__tablet__focus-nav | `body`[0] | height | 1320.5px | 757px |
-| page-deliveries__tablet__focus-nav | `h2`[0] | width | 235.688px | 678px |
-| page-deliveries__tablet__focus-nav | `h2`[0] | box.y | 654px | 550px |
-| page-deliveries__tablet__focus-nav | `button` | count | 18 | 12 |
-| page-deliveries__tablet__focus-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__tablet__focus-nav | `input` | count | 1 | 0 |
-| page-deliveries__tablet__focus-nav | `label` | count | 1 | 0 |
-| page-deliveries__tablet__focus-nav | `.panel`[0] | height | 601.5px | 126.5px |
-| page-deliveries__tablet__focus-nav | `.panel`[0] | box.y | 613px | 525px |
-| page-deliveries__tablet__focus-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__tablet__focus-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__tablet__focus-nav | `.row` | count | 1 | 0 |
-| page-deliveries__tablet__focus-nav | `footer`[0] | box.y | 1235px | 671px |
-| page-received-and-due__tablet__default | `body`[0] | height | 1544px | 757px |
-| page-received-and-due__tablet__default | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet__default | `button` | count | 13 | 12 |
-| page-received-and-due__tablet__default | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet__default | `input` | count | 4 | 0 |
-| page-received-and-due__tablet__default | `select` | count | 2 | 0 |
-| page-received-and-due__tablet__default | `label` | count | 6 | 0 |
-| page-received-and-due__tablet__default | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet__default | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet__default | `footer`[0] | box.y | 1458px | 671px |
-| page-received-and-due__tablet__hover-primary | `body`[0] | height | 1544px | 757px |
-| page-received-and-due__tablet__hover-primary | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-primary | `button` | count | 13 | 12 |
-| page-received-and-due__tablet__hover-primary | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-primary | `input` | count | 4 | 0 |
-| page-received-and-due__tablet__hover-primary | `select` | count | 2 | 0 |
-| page-received-and-due__tablet__hover-primary | `label` | count | 6 | 0 |
-| page-received-and-due__tablet__hover-primary | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-primary | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-primary | `footer`[0] | box.y | 1458px | 671px |
-| page-received-and-due__tablet__hover-nav | `body`[0] | height | 1544px | 757px |
-| page-received-and-due__tablet__hover-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-nav | `button` | count | 13 | 12 |
-| page-received-and-due__tablet__hover-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-nav | `input` | count | 4 | 0 |
-| page-received-and-due__tablet__hover-nav | `select` | count | 2 | 0 |
-| page-received-and-due__tablet__hover-nav | `label` | count | 6 | 0 |
-| page-received-and-due__tablet__hover-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet__hover-nav | `footer`[0] | box.y | 1458px | 671px |
-| page-received-and-due__tablet__focus-nav | `body`[0] | height | 1544px | 757px |
-| page-received-and-due__tablet__focus-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__tablet__focus-nav | `button` | count | 13 | 12 |
-| page-received-and-due__tablet__focus-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__tablet__focus-nav | `input` | count | 4 | 0 |
-| page-received-and-due__tablet__focus-nav | `select` | count | 2 | 0 |
-| page-received-and-due__tablet__focus-nav | `label` | count | 6 | 0 |
-| page-received-and-due__tablet__focus-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__tablet__focus-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__tablet__focus-nav | `footer`[0] | box.y | 1458px | 671px |
-| page-stock__tablet__default | `body`[0] | height | 1527.5px | 757px |
-| page-stock__tablet__default | `h2` | count | 2 | 1 |
-| page-stock__tablet__default | `button` | count | 15 | 12 |
-| page-stock__tablet__default | `input` | count | 1 | 0 |
-| page-stock__tablet__default | `select` | count | 1 | 0 |
-| page-stock__tablet__default | `label` | count | 3 | 0 |
-| page-stock__tablet__default | `.panel` | count | 2 | 1 |
-| page-stock__tablet__default | `.badge` | count | 1 | 0 |
-| page-stock__tablet__default | `.row` | count | 2 | 0 |
-| page-stock__tablet__default | `footer`[0] | box.y | 1442px | 671px |
-| page-stock__tablet__hover-primary | `body`[0] | height | 1527.5px | 757px |
-| page-stock__tablet__hover-primary | `h2` | count | 2 | 1 |
-| page-stock__tablet__hover-primary | `button` | count | 15 | 12 |
-| page-stock__tablet__hover-primary | `input` | count | 1 | 0 |
-| page-stock__tablet__hover-primary | `select` | count | 1 | 0 |
-| page-stock__tablet__hover-primary | `label` | count | 3 | 0 |
-| page-stock__tablet__hover-primary | `.panel` | count | 2 | 1 |
-| page-stock__tablet__hover-primary | `.badge` | count | 1 | 0 |
-| page-stock__tablet__hover-primary | `.row` | count | 2 | 0 |
-| page-stock__tablet__hover-primary | `footer`[0] | box.y | 1442px | 671px |
-| page-stock__tablet__hover-nav | `body`[0] | height | 1527.5px | 757px |
-| page-stock__tablet__hover-nav | `h2` | count | 2 | 1 |
-| page-stock__tablet__hover-nav | `button` | count | 15 | 12 |
-| page-stock__tablet__hover-nav | `input` | count | 1 | 0 |
-| page-stock__tablet__hover-nav | `select` | count | 1 | 0 |
-| page-stock__tablet__hover-nav | `label` | count | 3 | 0 |
-| page-stock__tablet__hover-nav | `.panel` | count | 2 | 1 |
-| page-stock__tablet__hover-nav | `.badge` | count | 1 | 0 |
-| page-stock__tablet__hover-nav | `.row` | count | 2 | 0 |
-| page-stock__tablet__hover-nav | `footer`[0] | box.y | 1442px | 671px |
-| page-stock__tablet__focus-nav | `body`[0] | height | 1527.5px | 757px |
-| page-stock__tablet__focus-nav | `h2` | count | 2 | 1 |
-| page-stock__tablet__focus-nav | `button` | count | 15 | 12 |
-| page-stock__tablet__focus-nav | `input` | count | 1 | 0 |
-| page-stock__tablet__focus-nav | `select` | count | 1 | 0 |
-| page-stock__tablet__focus-nav | `label` | count | 3 | 0 |
-| page-stock__tablet__focus-nav | `.panel` | count | 2 | 1 |
-| page-stock__tablet__focus-nav | `.badge` | count | 1 | 0 |
-| page-stock__tablet__focus-nav | `.row` | count | 2 | 0 |
-| page-stock__tablet__focus-nav | `footer`[0] | box.y | 1442px | 671px |
-| page-contacts__tablet__default | `body`[0] | height | 1155.5px | 757px |
-| page-contacts__tablet__default | `h2` | count | 2 | 1 |
-| page-contacts__tablet__default | `button` | count | 14 | 12 |
-| page-contacts__tablet__default | `.panel` | count | 2 | 1 |
-| page-contacts__tablet__default | `.badge` | count | 1 | 0 |
-| page-contacts__tablet__default | `.row` | count | 2 | 0 |
-| page-contacts__tablet__default | `footer`[0] | box.y | 1070px | 671px |
-| page-contacts__tablet__hover-primary | `body`[0] | height | 1155.5px | 757px |
-| page-contacts__tablet__hover-primary | `h2` | count | 2 | 1 |
-| page-contacts__tablet__hover-primary | `button` | count | 14 | 12 |
-| page-contacts__tablet__hover-primary | `.panel` | count | 2 | 1 |
-| page-contacts__tablet__hover-primary | `.badge` | count | 1 | 0 |
-| page-contacts__tablet__hover-primary | `.row` | count | 2 | 0 |
-| page-contacts__tablet__hover-primary | `footer`[0] | box.y | 1070px | 671px |
-| page-contacts__tablet__hover-nav | `body`[0] | height | 1155.5px | 757px |
-| page-contacts__tablet__hover-nav | `h2` | count | 2 | 1 |
-| page-contacts__tablet__hover-nav | `button` | count | 14 | 12 |
-| page-contacts__tablet__hover-nav | `.panel` | count | 2 | 1 |
-| page-contacts__tablet__hover-nav | `.badge` | count | 1 | 0 |
-| page-contacts__tablet__hover-nav | `.row` | count | 2 | 0 |
-| page-contacts__tablet__hover-nav | `footer`[0] | box.y | 1070px | 671px |
-| page-contacts__tablet__focus-nav | `body`[0] | height | 1155.5px | 757px |
-| page-contacts__tablet__focus-nav | `h2` | count | 2 | 1 |
-| page-contacts__tablet__focus-nav | `button` | count | 14 | 12 |
-| page-contacts__tablet__focus-nav | `.panel` | count | 2 | 1 |
-| page-contacts__tablet__focus-nav | `.badge` | count | 1 | 0 |
-| page-contacts__tablet__focus-nav | `.row` | count | 2 | 0 |
-| page-contacts__tablet__focus-nav | `footer`[0] | box.y | 1070px | 671px |
-| page-activity-history__tablet__default | `body`[0] | height | 1107.5px | 757px |
-| page-activity-history__tablet__default | `button` | count | 13 | 12 |
-| page-activity-history__tablet__default | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet__default | `footer`[0] | box.y | 1022px | 671px |
-| page-activity-history__tablet__hover-primary | `body`[0] | height | 1107.5px | 757px |
-| page-activity-history__tablet__hover-primary | `button` | count | 13 | 12 |
-| page-activity-history__tablet__hover-primary | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet__hover-primary | `footer`[0] | box.y | 1022px | 671px |
-| page-activity-history__tablet__hover-nav | `body`[0] | height | 1107.5px | 757px |
-| page-activity-history__tablet__hover-nav | `button` | count | 13 | 12 |
-| page-activity-history__tablet__hover-nav | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet__hover-nav | `footer`[0] | box.y | 1022px | 671px |
-| page-activity-history__tablet__focus-nav | `body`[0] | height | 1107.5px | 757px |
-| page-activity-history__tablet__focus-nav | `button` | count | 13 | 12 |
-| page-activity-history__tablet__focus-nav | `.panel`[0] | height | 477px | 126.5px |
-| page-activity-history__tablet__focus-nav | `footer`[0] | box.y | 1022px | 671px |
-| page-settings__tablet__default | `body`[0] | height | 1602px | 757px |
-| page-settings__tablet__default | `h2` | count | 3 | 1 |
-| page-settings__tablet__default | `button` | count | 17 | 12 |
-| page-settings__tablet__default | `input` | count | 4 | 0 |
-| page-settings__tablet__default | `label` | count | 4 | 0 |
-| page-settings__tablet__default | `.panel` | count | 3 | 1 |
-| page-settings__tablet__default | `.notice` | count | 2 | 1 |
-| page-settings__tablet__default | `footer`[0] | box.y | 1516px | 671px |
-| page-settings__tablet__hover-primary | `body`[0] | height | 1602px | 757px |
-| page-settings__tablet__hover-primary | `h2` | count | 3 | 1 |
-| page-settings__tablet__hover-primary | `button` | count | 17 | 12 |
-| page-settings__tablet__hover-primary | `input` | count | 4 | 0 |
-| page-settings__tablet__hover-primary | `label` | count | 4 | 0 |
-| page-settings__tablet__hover-primary | `.panel` | count | 3 | 1 |
-| page-settings__tablet__hover-primary | `.notice` | count | 2 | 1 |
-| page-settings__tablet__hover-primary | `footer`[0] | box.y | 1516px | 671px |
-| page-settings__tablet__hover-nav | `body`[0] | height | 1602px | 757px |
-| page-settings__tablet__hover-nav | `h2` | count | 3 | 1 |
-| page-settings__tablet__hover-nav | `button` | count | 17 | 12 |
-| page-settings__tablet__hover-nav | `input` | count | 4 | 0 |
-| page-settings__tablet__hover-nav | `label` | count | 4 | 0 |
-| page-settings__tablet__hover-nav | `.panel` | count | 3 | 1 |
-| page-settings__tablet__hover-nav | `.notice` | count | 2 | 1 |
-| page-settings__tablet__hover-nav | `footer`[0] | box.y | 1516px | 671px |
-| page-settings__tablet__focus-nav | `body`[0] | height | 1602px | 757px |
-| page-settings__tablet__focus-nav | `h2` | count | 3 | 1 |
-| page-settings__tablet__focus-nav | `button` | count | 17 | 12 |
-| page-settings__tablet__focus-nav | `input` | count | 4 | 0 |
-| page-settings__tablet__focus-nav | `label` | count | 4 | 0 |
-| page-settings__tablet__focus-nav | `.panel` | count | 3 | 1 |
-| page-settings__tablet__focus-nav | `.notice` | count | 2 | 1 |
-| page-settings__tablet__focus-nav | `footer`[0] | box.y | 1516px | 671px |
-| dialogs__tablet__new-booking | `h2` | count | 3 | 2 |
-| dialogs__tablet__new-booking | `button` | count | 18 | 16 |
-| dialogs__tablet__new-booking | `button.primary` | count | 2 | 1 |
-| dialogs__tablet__new-booking | `input` | count | 4 | 0 |
-| dialogs__tablet__new-booking | `select` | count | 6 | 0 |
-| dialogs__tablet__new-booking | `label` | count | 11 | 0 |
-| dialogs__tablet__new-booking | `.notice` | count | 2 | 1 |
-| dialogs__tablet__new-booking | `dialog`[0] | margin-top | 45px | auto |
-| dialogs__tablet__new-booking | `dialog`[0] | margin-right | 44px | auto |
-| dialogs__tablet__new-booking | `dialog`[0] | margin-bottom | 45px | auto |
-| dialogs__tablet__new-booking | `dialog`[0] | margin-left | 44px | auto |
-| dialogs__tablet__new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
-| dialogs__tablet__new-booking | `dialog`[0] | height | 810px | fit-content |
-| dialogs__tablet__new-booking | `dialog`[0] | box.x | 44px | 0px |
-| dialogs__tablet__new-booking | `dialog`[0] | box.y | 45px | 0px |
-| page-today__phone-l__default | `body`[0] | height | 1033.69px | 620.688px |
-| page-today__phone-l__default | `h2`[0] | box.y | 514px | 425px |
-| page-today__phone-l__default | `button` | count | 13 | 12 |
-| page-today__phone-l__default | `input` | count | 1 | 0 |
-| page-today__phone-l__default | `label` | count | 1 | 0 |
-| page-today__phone-l__default | `.panel`[0] | height | 391px | 110.5px |
-| page-today__phone-l__default | `.panel`[0] | box.y | 497px | 408px |
-| page-today__phone-l__default | `.badge` | count | 2 | 0 |
-| page-today__phone-l__default | `.row` | count | 4 | 0 |
-| page-today__phone-l__default | `footer`[0] | box.y | 952px | 539px |
-| page-today__phone-l__hover-primary | `body`[0] | height | 1033.69px | 620.688px |
-| page-today__phone-l__hover-primary | `h2`[0] | box.y | 514px | 425px |
-| page-today__phone-l__hover-primary | `button` | count | 13 | 12 |
-| page-today__phone-l__hover-primary | `input` | count | 1 | 0 |
-| page-today__phone-l__hover-primary | `label` | count | 1 | 0 |
-| page-today__phone-l__hover-primary | `.panel`[0] | height | 391px | 110.5px |
-| page-today__phone-l__hover-primary | `.panel`[0] | box.y | 497px | 408px |
-| page-today__phone-l__hover-primary | `.badge` | count | 2 | 0 |
-| page-today__phone-l__hover-primary | `.row` | count | 4 | 0 |
-| page-today__phone-l__hover-primary | `footer`[0] | box.y | 952px | 539px |
-| page-today__phone-l__hover-nav | `body`[0] | height | 1033.69px | 620.688px |
-| page-today__phone-l__hover-nav | `h2`[0] | box.y | 514px | 425px |
-| page-today__phone-l__hover-nav | `button` | count | 13 | 12 |
-| page-today__phone-l__hover-nav | `input` | count | 1 | 0 |
-| page-today__phone-l__hover-nav | `label` | count | 1 | 0 |
-| page-today__phone-l__hover-nav | `.panel`[0] | height | 391px | 110.5px |
-| page-today__phone-l__hover-nav | `.panel`[0] | box.y | 497px | 408px |
-| page-today__phone-l__hover-nav | `.badge` | count | 2 | 0 |
-| page-today__phone-l__hover-nav | `.row` | count | 4 | 0 |
-| page-today__phone-l__hover-nav | `footer`[0] | box.y | 952px | 539px |
-| page-today__phone-l__focus-nav | `body`[0] | height | 1033.69px | 620.688px |
-| page-today__phone-l__focus-nav | `h2`[0] | box.y | 514px | 425px |
-| page-today__phone-l__focus-nav | `button` | count | 13 | 12 |
-| page-today__phone-l__focus-nav | `input` | count | 1 | 0 |
-| page-today__phone-l__focus-nav | `label` | count | 1 | 0 |
-| page-today__phone-l__focus-nav | `.panel`[0] | height | 391px | 110.5px |
-| page-today__phone-l__focus-nav | `.panel`[0] | box.y | 497px | 408px |
-| page-today__phone-l__focus-nav | `.badge` | count | 2 | 0 |
-| page-today__phone-l__focus-nav | `.row` | count | 4 | 0 |
-| page-today__phone-l__focus-nav | `footer`[0] | box.y | 952px | 539px |
-| page-gold-ledger__phone-l__default | `body`[0] | height | 1206.69px | 620.688px |
-| page-gold-ledger__phone-l__default | `h2` | count | 2 | 1 |
-| page-gold-ledger__phone-l__default | `button` | count | 15 | 12 |
-| page-gold-ledger__phone-l__default | `.panel` | count | 2 | 1 |
-| page-gold-ledger__phone-l__default | `footer`[0] | box.y | 1125px | 539px |
-| page-gold-ledger__phone-l__hover-primary | `body`[0] | height | 1206.69px | 620.688px |
-| page-gold-ledger__phone-l__hover-primary | `h2` | count | 2 | 1 |
-| page-gold-ledger__phone-l__hover-primary | `button` | count | 15 | 12 |
-| page-gold-ledger__phone-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-gold-ledger__phone-l__hover-primary | `footer`[0] | box.y | 1125px | 539px |
-| page-gold-ledger__phone-l__hover-nav | `body`[0] | height | 1206.69px | 620.688px |
-| page-gold-ledger__phone-l__hover-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__phone-l__hover-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__phone-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__phone-l__hover-nav | `footer`[0] | box.y | 1125px | 539px |
-| page-gold-ledger__phone-l__focus-nav | `body`[0] | height | 1206.69px | 620.688px |
-| page-gold-ledger__phone-l__focus-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__phone-l__focus-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__phone-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__phone-l__focus-nav | `footer`[0] | box.y | 1125px | 539px |
-| page-silver-ledger__phone-l__default | `body`[0] | height | 1478.69px | 643.188px |
-| page-silver-ledger__phone-l__default | `h2`[0] | box.y | 560px | 448px |
-| page-silver-ledger__phone-l__default | `h3` | count | 1 | 0 |
-| page-silver-ledger__phone-l__default | `button` | count | 17 | 12 |
-| page-silver-ledger__phone-l__default | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__phone-l__default | `input` | count | 4 | 0 |
-| page-silver-ledger__phone-l__default | `select` | count | 1 | 0 |
-| page-silver-ledger__phone-l__default | `label` | count | 5 | 0 |
-| page-silver-ledger__phone-l__default | `.panel` | count | 3 | 1 |
-| page-silver-ledger__phone-l__default | `.badge` | count | 1 | 0 |
-| page-silver-ledger__phone-l__default | `.stat` | count | 2 | 0 |
-| page-silver-ledger__phone-l__default | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__phone-l__default | `.row` | count | 1 | 0 |
-| page-silver-ledger__phone-l__default | `footer`[0] | box.y | 1397px | 561px |
-| page-silver-ledger__phone-l__hover-primary | `body`[0] | height | 1478.69px | 643.188px |
-| page-silver-ledger__phone-l__hover-primary | `h2`[0] | box.y | 560px | 448px |
-| page-silver-ledger__phone-l__hover-primary | `h3` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-primary | `button` | count | 17 | 12 |
-| page-silver-ledger__phone-l__hover-primary | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__phone-l__hover-primary | `input` | count | 4 | 0 |
-| page-silver-ledger__phone-l__hover-primary | `select` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-primary | `label` | count | 5 | 0 |
-| page-silver-ledger__phone-l__hover-primary | `.panel` | count | 3 | 1 |
-| page-silver-ledger__phone-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-primary | `.stat` | count | 2 | 0 |
-| page-silver-ledger__phone-l__hover-primary | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__phone-l__hover-primary | `.row` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-primary | `footer`[0] | box.y | 1397px | 561px |
-| page-silver-ledger__phone-l__hover-nav | `body`[0] | height | 1478.69px | 643.188px |
-| page-silver-ledger__phone-l__hover-nav | `h2`[0] | box.y | 560px | 448px |
-| page-silver-ledger__phone-l__hover-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__phone-l__hover-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__phone-l__hover-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__phone-l__hover-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__phone-l__hover-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__phone-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__phone-l__hover-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__phone-l__hover-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__phone-l__hover-nav | `footer`[0] | box.y | 1397px | 561px |
-| page-silver-ledger__phone-l__focus-nav | `body`[0] | height | 1478.69px | 643.188px |
-| page-silver-ledger__phone-l__focus-nav | `h2`[0] | box.y | 560px | 448px |
-| page-silver-ledger__phone-l__focus-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__phone-l__focus-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__phone-l__focus-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__phone-l__focus-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__phone-l__focus-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__phone-l__focus-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__phone-l__focus-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__phone-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__phone-l__focus-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__phone-l__focus-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__phone-l__focus-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__phone-l__focus-nav | `footer`[0] | box.y | 1397px | 561px |
-| page-reference-rate-pending__phone-l__default | `body`[0] | height | 960.688px | 620.688px |
-| page-reference-rate-pending__phone-l__default | `button` | count | 13 | 12 |
-| page-reference-rate-pending__phone-l__default | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__default | `input` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__default | `label` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__default | `.panel`[0] | height | 450.5px | 110.5px |
-| page-reference-rate-pending__phone-l__default | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__default | `footer`[0] | box.y | 879px | 539px |
-| page-reference-rate-pending__phone-l__hover-primary | `body`[0] | height | 960.688px | 620.688px |
-| page-reference-rate-pending__phone-l__hover-primary | `button` | count | 13 | 12 |
-| page-reference-rate-pending__phone-l__hover-primary | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__hover-primary | `input` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__hover-primary | `label` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__hover-primary | `.panel`[0] | height | 450.5px | 110.5px |
-| page-reference-rate-pending__phone-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__hover-primary | `footer`[0] | box.y | 879px | 539px |
-| page-reference-rate-pending__phone-l__hover-nav | `body`[0] | height | 960.688px | 620.688px |
-| page-reference-rate-pending__phone-l__hover-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__phone-l__hover-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__hover-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__hover-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__hover-nav | `.panel`[0] | height | 450.5px | 110.5px |
-| page-reference-rate-pending__phone-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__hover-nav | `footer`[0] | box.y | 879px | 539px |
-| page-reference-rate-pending__phone-l__focus-nav | `body`[0] | height | 960.688px | 620.688px |
-| page-reference-rate-pending__phone-l__focus-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__phone-l__focus-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__focus-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__focus-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__phone-l__focus-nav | `.panel`[0] | height | 450.5px | 110.5px |
-| page-reference-rate-pending__phone-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__phone-l__focus-nav | `footer`[0] | box.y | 879px | 539px |
-| page-deliveries__phone-l__default | `body`[0] | height | 1261.19px | 620.688px |
-| page-deliveries__phone-l__default | `h2`[0] | width | 235.688px | 584px |
-| page-deliveries__phone-l__default | `h2`[0] | box.y | 530px | 425px |
-| page-deliveries__phone-l__default | `button` | count | 18 | 12 |
-| page-deliveries__phone-l__default | `button.primary` | count | 2 | 1 |
-| page-deliveries__phone-l__default | `input` | count | 1 | 0 |
-| page-deliveries__phone-l__default | `label` | count | 1 | 0 |
-| page-deliveries__phone-l__default | `.panel`[0] | height | 662.5px | 110.5px |
-| page-deliveries__phone-l__default | `.panel`[0] | box.y | 497px | 408px |
-| page-deliveries__phone-l__default | `.notice` | count | 2 | 1 |
-| page-deliveries__phone-l__default | `.badge` | count | 1 | 0 |
-| page-deliveries__phone-l__default | `.row` | count | 1 | 0 |
-| page-deliveries__phone-l__default | `footer`[0] | box.y | 1179px | 539px |
-| page-deliveries__phone-l__hover-primary | `body`[0] | height | 1261.19px | 620.688px |
-| page-deliveries__phone-l__hover-primary | `h2`[0] | width | 235.688px | 584px |
-| page-deliveries__phone-l__hover-primary | `h2`[0] | box.y | 530px | 425px |
-| page-deliveries__phone-l__hover-primary | `button` | count | 18 | 12 |
-| page-deliveries__phone-l__hover-primary | `button.primary` | count | 2 | 1 |
-| page-deliveries__phone-l__hover-primary | `input` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-primary | `label` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-primary | `.panel`[0] | height | 662.5px | 110.5px |
-| page-deliveries__phone-l__hover-primary | `.panel`[0] | box.y | 497px | 408px |
-| page-deliveries__phone-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-deliveries__phone-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-primary | `.row` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-primary | `footer`[0] | box.y | 1179px | 539px |
-| page-deliveries__phone-l__hover-nav | `body`[0] | height | 1261.19px | 620.688px |
-| page-deliveries__phone-l__hover-nav | `h2`[0] | width | 235.688px | 584px |
-| page-deliveries__phone-l__hover-nav | `h2`[0] | box.y | 530px | 425px |
-| page-deliveries__phone-l__hover-nav | `button` | count | 18 | 12 |
-| page-deliveries__phone-l__hover-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__phone-l__hover-nav | `input` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-nav | `label` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-nav | `.panel`[0] | height | 662.5px | 110.5px |
-| page-deliveries__phone-l__hover-nav | `.panel`[0] | box.y | 497px | 408px |
-| page-deliveries__phone-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__phone-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-nav | `.row` | count | 1 | 0 |
-| page-deliveries__phone-l__hover-nav | `footer`[0] | box.y | 1179px | 539px |
-| page-deliveries__phone-l__focus-nav | `body`[0] | height | 1261.19px | 620.688px |
-| page-deliveries__phone-l__focus-nav | `h2`[0] | width | 235.688px | 584px |
-| page-deliveries__phone-l__focus-nav | `h2`[0] | box.y | 530px | 425px |
-| page-deliveries__phone-l__focus-nav | `button` | count | 18 | 12 |
-| page-deliveries__phone-l__focus-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__phone-l__focus-nav | `input` | count | 1 | 0 |
-| page-deliveries__phone-l__focus-nav | `label` | count | 1 | 0 |
-| page-deliveries__phone-l__focus-nav | `.panel`[0] | height | 662.5px | 110.5px |
-| page-deliveries__phone-l__focus-nav | `.panel`[0] | box.y | 497px | 408px |
-| page-deliveries__phone-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__phone-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__phone-l__focus-nav | `.row` | count | 1 | 0 |
-| page-deliveries__phone-l__focus-nav | `footer`[0] | box.y | 1179px | 539px |
-| page-received-and-due__phone-l__default | `body`[0] | height | 1599.19px | 643.188px |
-| page-received-and-due__phone-l__default | `h2` | count | 2 | 1 |
-| page-received-and-due__phone-l__default | `button` | count | 13 | 12 |
-| page-received-and-due__phone-l__default | `button.primary` | count | 2 | 1 |
-| page-received-and-due__phone-l__default | `input` | count | 4 | 0 |
-| page-received-and-due__phone-l__default | `select` | count | 2 | 0 |
-| page-received-and-due__phone-l__default | `label` | count | 6 | 0 |
-| page-received-and-due__phone-l__default | `.panel` | count | 2 | 1 |
-| page-received-and-due__phone-l__default | `.notice` | count | 2 | 1 |
-| page-received-and-due__phone-l__default | `footer`[0] | box.y | 1517px | 561px |
-| page-received-and-due__phone-l__hover-primary | `body`[0] | height | 1599.19px | 643.188px |
-| page-received-and-due__phone-l__hover-primary | `h2` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-primary | `button` | count | 13 | 12 |
-| page-received-and-due__phone-l__hover-primary | `button.primary` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-primary | `input` | count | 4 | 0 |
-| page-received-and-due__phone-l__hover-primary | `select` | count | 2 | 0 |
-| page-received-and-due__phone-l__hover-primary | `label` | count | 6 | 0 |
-| page-received-and-due__phone-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-primary | `footer`[0] | box.y | 1517px | 561px |
-| page-received-and-due__phone-l__hover-nav | `body`[0] | height | 1599.19px | 643.188px |
-| page-received-and-due__phone-l__hover-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-nav | `button` | count | 13 | 12 |
-| page-received-and-due__phone-l__hover-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-nav | `input` | count | 4 | 0 |
-| page-received-and-due__phone-l__hover-nav | `select` | count | 2 | 0 |
-| page-received-and-due__phone-l__hover-nav | `label` | count | 6 | 0 |
-| page-received-and-due__phone-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__phone-l__hover-nav | `footer`[0] | box.y | 1517px | 561px |
-| page-received-and-due__phone-l__focus-nav | `body`[0] | height | 1599.19px | 643.188px |
-| page-received-and-due__phone-l__focus-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__phone-l__focus-nav | `button` | count | 13 | 12 |
-| page-received-and-due__phone-l__focus-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__phone-l__focus-nav | `input` | count | 4 | 0 |
-| page-received-and-due__phone-l__focus-nav | `select` | count | 2 | 0 |
-| page-received-and-due__phone-l__focus-nav | `label` | count | 6 | 0 |
-| page-received-and-due__phone-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__phone-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__phone-l__focus-nav | `footer`[0] | box.y | 1517px | 561px |
-| page-stock__phone-l__default | `body`[0] | height | 1375.19px | 620.688px |
-| page-stock__phone-l__default | `h2` | count | 2 | 1 |
-| page-stock__phone-l__default | `button` | count | 15 | 12 |
-| page-stock__phone-l__default | `input` | count | 1 | 0 |
-| page-stock__phone-l__default | `select` | count | 1 | 0 |
-| page-stock__phone-l__default | `label` | count | 3 | 0 |
-| page-stock__phone-l__default | `.panel` | count | 2 | 1 |
-| page-stock__phone-l__default | `.badge` | count | 1 | 0 |
-| page-stock__phone-l__default | `.row` | count | 2 | 0 |
-| page-stock__phone-l__default | `footer`[0] | box.y | 1293px | 539px |
-| page-stock__phone-l__hover-primary | `body`[0] | height | 1375.19px | 620.688px |
-| page-stock__phone-l__hover-primary | `h2` | count | 2 | 1 |
-| page-stock__phone-l__hover-primary | `button` | count | 15 | 12 |
-| page-stock__phone-l__hover-primary | `input` | count | 1 | 0 |
-| page-stock__phone-l__hover-primary | `select` | count | 1 | 0 |
-| page-stock__phone-l__hover-primary | `label` | count | 3 | 0 |
-| page-stock__phone-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-stock__phone-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-stock__phone-l__hover-primary | `.row` | count | 2 | 0 |
-| page-stock__phone-l__hover-primary | `footer`[0] | box.y | 1293px | 539px |
-| page-stock__phone-l__hover-nav | `body`[0] | height | 1375.19px | 620.688px |
-| page-stock__phone-l__hover-nav | `h2` | count | 2 | 1 |
-| page-stock__phone-l__hover-nav | `button` | count | 15 | 12 |
-| page-stock__phone-l__hover-nav | `input` | count | 1 | 0 |
-| page-stock__phone-l__hover-nav | `select` | count | 1 | 0 |
-| page-stock__phone-l__hover-nav | `label` | count | 3 | 0 |
-| page-stock__phone-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-stock__phone-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-stock__phone-l__hover-nav | `.row` | count | 2 | 0 |
-| page-stock__phone-l__hover-nav | `footer`[0] | box.y | 1293px | 539px |
-| page-stock__phone-l__focus-nav | `body`[0] | height | 1375.19px | 620.688px |
-| page-stock__phone-l__focus-nav | `h2` | count | 2 | 1 |
-| page-stock__phone-l__focus-nav | `button` | count | 15 | 12 |
-| page-stock__phone-l__focus-nav | `input` | count | 1 | 0 |
-| page-stock__phone-l__focus-nav | `select` | count | 1 | 0 |
-| page-stock__phone-l__focus-nav | `label` | count | 3 | 0 |
-| page-stock__phone-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-stock__phone-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-stock__phone-l__focus-nav | `.row` | count | 2 | 0 |
-| page-stock__phone-l__focus-nav | `footer`[0] | box.y | 1293px | 539px |
-| page-contacts__phone-l__default | `body`[0] | height | 1003.19px | 620.688px |
-| page-contacts__phone-l__default | `h2` | count | 2 | 1 |
-| page-contacts__phone-l__default | `button` | count | 14 | 12 |
-| page-contacts__phone-l__default | `.panel` | count | 2 | 1 |
-| page-contacts__phone-l__default | `.badge` | count | 1 | 0 |
-| page-contacts__phone-l__default | `.row` | count | 2 | 0 |
-| page-contacts__phone-l__default | `footer`[0] | box.y | 921px | 539px |
-| page-contacts__phone-l__hover-primary | `body`[0] | height | 1003.19px | 620.688px |
-| page-contacts__phone-l__hover-primary | `h2` | count | 2 | 1 |
-| page-contacts__phone-l__hover-primary | `button` | count | 14 | 12 |
-| page-contacts__phone-l__hover-primary | `.panel` | count | 2 | 1 |
-| page-contacts__phone-l__hover-primary | `.badge` | count | 1 | 0 |
-| page-contacts__phone-l__hover-primary | `.row` | count | 2 | 0 |
-| page-contacts__phone-l__hover-primary | `footer`[0] | box.y | 921px | 539px |
-| page-contacts__phone-l__hover-nav | `body`[0] | height | 1003.19px | 620.688px |
-| page-contacts__phone-l__hover-nav | `h2` | count | 2 | 1 |
-| page-contacts__phone-l__hover-nav | `button` | count | 14 | 12 |
-| page-contacts__phone-l__hover-nav | `.panel` | count | 2 | 1 |
-| page-contacts__phone-l__hover-nav | `.badge` | count | 1 | 0 |
-| page-contacts__phone-l__hover-nav | `.row` | count | 2 | 0 |
-| page-contacts__phone-l__hover-nav | `footer`[0] | box.y | 921px | 539px |
-| page-contacts__phone-l__focus-nav | `body`[0] | height | 1003.19px | 620.688px |
-| page-contacts__phone-l__focus-nav | `h2` | count | 2 | 1 |
-| page-contacts__phone-l__focus-nav | `button` | count | 14 | 12 |
-| page-contacts__phone-l__focus-nav | `.panel` | count | 2 | 1 |
-| page-contacts__phone-l__focus-nav | `.badge` | count | 1 | 0 |
-| page-contacts__phone-l__focus-nav | `.row` | count | 2 | 0 |
-| page-contacts__phone-l__focus-nav | `footer`[0] | box.y | 921px | 539px |
-| page-activity-history__phone-l__default | `body`[0] | height | 971.188px | 620.688px |
-| page-activity-history__phone-l__default | `button` | count | 13 | 12 |
-| page-activity-history__phone-l__default | `.panel`[0] | height | 461px | 110.5px |
-| page-activity-history__phone-l__default | `footer`[0] | box.y | 889px | 539px |
-| page-activity-history__phone-l__hover-primary | `body`[0] | height | 971.188px | 620.688px |
-| page-activity-history__phone-l__hover-primary | `button` | count | 13 | 12 |
-| page-activity-history__phone-l__hover-primary | `.panel`[0] | height | 461px | 110.5px |
-| page-activity-history__phone-l__hover-primary | `footer`[0] | box.y | 889px | 539px |
-| page-activity-history__phone-l__hover-nav | `body`[0] | height | 971.188px | 620.688px |
-| page-activity-history__phone-l__hover-nav | `button` | count | 13 | 12 |
-| page-activity-history__phone-l__hover-nav | `.panel`[0] | height | 461px | 110.5px |
-| page-activity-history__phone-l__hover-nav | `footer`[0] | box.y | 889px | 539px |
-| page-activity-history__phone-l__focus-nav | `body`[0] | height | 971.188px | 620.688px |
-| page-activity-history__phone-l__focus-nav | `button` | count | 13 | 12 |
-| page-activity-history__phone-l__focus-nav | `.panel`[0] | height | 461px | 110.5px |
-| page-activity-history__phone-l__focus-nav | `footer`[0] | box.y | 889px | 539px |
-| page-settings__phone-l__default | `body`[0] | height | 1638.19px | 620.688px |
-| page-settings__phone-l__default | `h2` | count | 3 | 1 |
-| page-settings__phone-l__default | `button` | count | 17 | 12 |
-| page-settings__phone-l__default | `input` | count | 4 | 0 |
-| page-settings__phone-l__default | `label` | count | 4 | 0 |
-| page-settings__phone-l__default | `.panel` | count | 3 | 1 |
-| page-settings__phone-l__default | `.notice` | count | 2 | 1 |
-| page-settings__phone-l__default | `footer`[0] | box.y | 1556px | 539px |
-| page-settings__phone-l__hover-primary | `body`[0] | height | 1638.19px | 620.688px |
-| page-settings__phone-l__hover-primary | `h2` | count | 3 | 1 |
-| page-settings__phone-l__hover-primary | `button` | count | 17 | 12 |
-| page-settings__phone-l__hover-primary | `input` | count | 4 | 0 |
-| page-settings__phone-l__hover-primary | `label` | count | 4 | 0 |
-| page-settings__phone-l__hover-primary | `.panel` | count | 3 | 1 |
-| page-settings__phone-l__hover-primary | `.notice` | count | 2 | 1 |
-| page-settings__phone-l__hover-primary | `footer`[0] | box.y | 1556px | 539px |
-| page-settings__phone-l__hover-nav | `body`[0] | height | 1638.19px | 620.688px |
-| page-settings__phone-l__hover-nav | `h2` | count | 3 | 1 |
-| page-settings__phone-l__hover-nav | `button` | count | 17 | 12 |
-| page-settings__phone-l__hover-nav | `input` | count | 4 | 0 |
-| page-settings__phone-l__hover-nav | `label` | count | 4 | 0 |
-| page-settings__phone-l__hover-nav | `.panel` | count | 3 | 1 |
-| page-settings__phone-l__hover-nav | `.notice` | count | 2 | 1 |
-| page-settings__phone-l__hover-nav | `footer`[0] | box.y | 1556px | 539px |
-| page-settings__phone-l__focus-nav | `body`[0] | height | 1638.19px | 620.688px |
-| page-settings__phone-l__focus-nav | `h2` | count | 3 | 1 |
-| page-settings__phone-l__focus-nav | `button` | count | 17 | 12 |
-| page-settings__phone-l__focus-nav | `input` | count | 4 | 0 |
-| page-settings__phone-l__focus-nav | `label` | count | 4 | 0 |
-| page-settings__phone-l__focus-nav | `.panel` | count | 3 | 1 |
-| page-settings__phone-l__focus-nav | `.notice` | count | 2 | 1 |
-| page-settings__phone-l__focus-nav | `footer`[0] | box.y | 1556px | 539px |
-| dialogs__phone-l__new-booking | `h2` | count | 3 | 2 |
-| dialogs__phone-l__new-booking | `button` | count | 18 | 16 |
-| dialogs__phone-l__new-booking | `button.primary` | count | 2 | 1 |
-| dialogs__phone-l__new-booking | `input` | count | 4 | 0 |
-| dialogs__phone-l__new-booking | `select` | count | 6 | 0 |
-| dialogs__phone-l__new-booking | `label` | count | 11 | 0 |
-| dialogs__phone-l__new-booking | `.notice` | count | 2 | 1 |
-| dialogs__phone-l__new-booking | `dialog`[0] | margin-top | 45px | auto |
-| dialogs__phone-l__new-booking | `dialog`[0] | margin-right | 16px | auto |
-| dialogs__phone-l__new-booking | `dialog`[0] | margin-bottom | 45px | auto |
-| dialogs__phone-l__new-booking | `dialog`[0] | margin-left | 16px | auto |
-| dialogs__phone-l__new-booking | `dialog`[0] | width | 618px | calc(100% - 32px) |
-| dialogs__phone-l__new-booking | `dialog`[0] | height | 810px | fit-content |
-| dialogs__phone-l__new-booking | `dialog`[0] | box.x | 16px | 0px |
-| dialogs__phone-l__new-booking | `dialog`[0] | box.y | 45px | 0px |
-| page-today__mobile__default | `body`[0] | height | 1239.19px | 677.688px |
-| page-today__mobile__default | `h2`[0] | height | 60px | 30px |
-| page-today__mobile__default | `h2`[0] | box.y | 553px | 464px |
-| page-today__mobile__default | `button` | count | 13 | 12 |
-| page-today__mobile__default | `input` | count | 1 | 0 |
-| page-today__mobile__default | `label` | count | 1 | 0 |
-| page-today__mobile__default | `.panel`[0] | height | 539.5px | 110.5px |
-| page-today__mobile__default | `.panel`[0] | box.y | 536px | 447px |
-| page-today__mobile__default | `.badge` | count | 2 | 0 |
-| page-today__mobile__default | `.row` | count | 4 | 0 |
-| page-today__mobile__default | `footer`[0] | box.y | 1139px | 578px |
-| page-today__mobile__hover-primary | `body`[0] | height | 1239.19px | 677.688px |
-| page-today__mobile__hover-primary | `h2`[0] | height | 60px | 30px |
-| page-today__mobile__hover-primary | `h2`[0] | box.y | 553px | 464px |
-| page-today__mobile__hover-primary | `button` | count | 13 | 12 |
-| page-today__mobile__hover-primary | `input` | count | 1 | 0 |
-| page-today__mobile__hover-primary | `label` | count | 1 | 0 |
-| page-today__mobile__hover-primary | `.panel`[0] | height | 539.5px | 110.5px |
-| page-today__mobile__hover-primary | `.panel`[0] | box.y | 536px | 447px |
-| page-today__mobile__hover-primary | `.badge` | count | 2 | 0 |
-| page-today__mobile__hover-primary | `.row` | count | 4 | 0 |
-| page-today__mobile__hover-primary | `footer`[0] | box.y | 1139px | 578px |
-| page-today__mobile__hover-nav | `body`[0] | height | 1239.19px | 677.688px |
-| page-today__mobile__hover-nav | `h2`[0] | height | 60px | 30px |
-| page-today__mobile__hover-nav | `h2`[0] | box.y | 553px | 464px |
-| page-today__mobile__hover-nav | `button` | count | 13 | 12 |
-| page-today__mobile__hover-nav | `input` | count | 1 | 0 |
-| page-today__mobile__hover-nav | `label` | count | 1 | 0 |
-| page-today__mobile__hover-nav | `.panel`[0] | height | 539.5px | 110.5px |
-| page-today__mobile__hover-nav | `.panel`[0] | box.y | 536px | 447px |
-| page-today__mobile__hover-nav | `.badge` | count | 2 | 0 |
-| page-today__mobile__hover-nav | `.row` | count | 4 | 0 |
-| page-today__mobile__hover-nav | `footer`[0] | box.y | 1139px | 578px |
-| page-today__mobile__focus-nav | `body`[0] | height | 1239.19px | 677.688px |
-| page-today__mobile__focus-nav | `h2`[0] | height | 60px | 30px |
-| page-today__mobile__focus-nav | `h2`[0] | box.y | 553px | 464px |
-| page-today__mobile__focus-nav | `button` | count | 13 | 12 |
-| page-today__mobile__focus-nav | `input` | count | 1 | 0 |
-| page-today__mobile__focus-nav | `label` | count | 1 | 0 |
-| page-today__mobile__focus-nav | `.panel`[0] | height | 539.5px | 110.5px |
-| page-today__mobile__focus-nav | `.panel`[0] | box.y | 536px | 447px |
-| page-today__mobile__focus-nav | `.badge` | count | 2 | 0 |
-| page-today__mobile__focus-nav | `.row` | count | 4 | 0 |
-| page-today__mobile__focus-nav | `footer`[0] | box.y | 1139px | 578px |
-| page-gold-ledger__mobile__default | `body`[0] | height | 1435.69px | 700.188px |
-| page-gold-ledger__mobile__default | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile__default | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile__default | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile__default | `footer`[0] | box.y | 1336px | 600px |
-| page-gold-ledger__mobile__hover-primary | `body`[0] | height | 1435.69px | 700.188px |
-| page-gold-ledger__mobile__hover-primary | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile__hover-primary | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile__hover-primary | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile__hover-primary | `footer`[0] | box.y | 1336px | 600px |
-| page-gold-ledger__mobile__hover-nav | `body`[0] | height | 1435.69px | 700.188px |
-| page-gold-ledger__mobile__hover-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile__hover-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile__hover-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile__hover-nav | `footer`[0] | box.y | 1336px | 600px |
-| page-gold-ledger__mobile__focus-nav | `body`[0] | height | 1435.69px | 700.188px |
-| page-gold-ledger__mobile__focus-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile__focus-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile__focus-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile__focus-nav | `footer`[0] | box.y | 1336px | 600px |
-| page-silver-ledger__mobile__default | `body`[0] | height | 1773.19px | 722.688px |
-| page-silver-ledger__mobile__default | `h2`[0] | box.y | 722px | 509px |
-| page-silver-ledger__mobile__default | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile__default | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile__default | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile__default | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile__default | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile__default | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile__default | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile__default | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile__default | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile__default | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile__default | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile__default | `footer`[0] | box.y | 1673px | 623px |
-| page-silver-ledger__mobile__hover-primary | `body`[0] | height | 1773.19px | 722.688px |
-| page-silver-ledger__mobile__hover-primary | `h2`[0] | box.y | 722px | 509px |
-| page-silver-ledger__mobile__hover-primary | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-primary | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile__hover-primary | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile__hover-primary | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile__hover-primary | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-primary | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile__hover-primary | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile__hover-primary | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-primary | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile__hover-primary | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile__hover-primary | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-primary | `footer`[0] | box.y | 1673px | 623px |
-| page-silver-ledger__mobile__hover-nav | `body`[0] | height | 1773.19px | 722.688px |
-| page-silver-ledger__mobile__hover-nav | `h2`[0] | box.y | 722px | 509px |
-| page-silver-ledger__mobile__hover-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile__hover-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile__hover-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile__hover-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile__hover-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile__hover-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile__hover-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile__hover-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile__hover-nav | `footer`[0] | box.y | 1673px | 623px |
-| page-silver-ledger__mobile__focus-nav | `body`[0] | height | 1773.19px | 722.688px |
-| page-silver-ledger__mobile__focus-nav | `h2`[0] | box.y | 722px | 509px |
-| page-silver-ledger__mobile__focus-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile__focus-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile__focus-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile__focus-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile__focus-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile__focus-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile__focus-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile__focus-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile__focus-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile__focus-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile__focus-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile__focus-nav | `footer`[0] | box.y | 1673px | 623px |
-| page-reference-rate-pending__mobile__default | `body`[0] | height | 1146.38px | 731.375px |
-| page-reference-rate-pending__mobile__default | `h2`[0] | height | 60px | 30px |
-| page-reference-rate-pending__mobile__default | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile__default | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__default | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__default | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__default | `.panel`[0] | height | 525.5px | 110.5px |
-| page-reference-rate-pending__mobile__default | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__default | `footer`[0] | box.y | 1046px | 631px |
-| page-reference-rate-pending__mobile__hover-primary | `body`[0] | height | 1146.38px | 731.375px |
-| page-reference-rate-pending__mobile__hover-primary | `h2`[0] | height | 60px | 30px |
-| page-reference-rate-pending__mobile__hover-primary | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile__hover-primary | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__hover-primary | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__hover-primary | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__hover-primary | `.panel`[0] | height | 525.5px | 110.5px |
-| page-reference-rate-pending__mobile__hover-primary | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__hover-primary | `footer`[0] | box.y | 1046px | 631px |
-| page-reference-rate-pending__mobile__hover-nav | `body`[0] | height | 1146.38px | 731.375px |
-| page-reference-rate-pending__mobile__hover-nav | `h2`[0] | height | 60px | 30px |
-| page-reference-rate-pending__mobile__hover-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile__hover-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__hover-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__hover-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__hover-nav | `.panel`[0] | height | 525.5px | 110.5px |
-| page-reference-rate-pending__mobile__hover-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__hover-nav | `footer`[0] | box.y | 1046px | 631px |
-| page-reference-rate-pending__mobile__focus-nav | `body`[0] | height | 1146.38px | 731.375px |
-| page-reference-rate-pending__mobile__focus-nav | `h2`[0] | height | 60px | 30px |
-| page-reference-rate-pending__mobile__focus-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile__focus-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__focus-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__focus-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile__focus-nav | `.panel`[0] | height | 525.5px | 110.5px |
-| page-reference-rate-pending__mobile__focus-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile__focus-nav | `footer`[0] | box.y | 1046px | 631px |
-| page-deliveries__mobile__default | `body`[0] | height | 1588.19px | 700.188px |
-| page-deliveries__mobile__default | `h2`[0] | width | 235.688px | 324px |
-| page-deliveries__mobile__default | `h2`[0] | box.y | 591px | 487px |
-| page-deliveries__mobile__default | `button` | count | 18 | 12 |
-| page-deliveries__mobile__default | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile__default | `input` | count | 1 | 0 |
-| page-deliveries__mobile__default | `label` | count | 1 | 0 |
-| page-deliveries__mobile__default | `.panel`[0] | height | 910px | 110.5px |
-| page-deliveries__mobile__default | `.panel`[0] | box.y | 558px | 470px |
-| page-deliveries__mobile__default | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile__default | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile__default | `.row` | count | 1 | 0 |
-| page-deliveries__mobile__default | `footer`[0] | box.y | 1488px | 600px |
-| page-deliveries__mobile__hover-primary | `body`[0] | height | 1588.19px | 700.188px |
-| page-deliveries__mobile__hover-primary | `h2`[0] | width | 235.688px | 324px |
-| page-deliveries__mobile__hover-primary | `h2`[0] | box.y | 591px | 487px |
-| page-deliveries__mobile__hover-primary | `button` | count | 18 | 12 |
-| page-deliveries__mobile__hover-primary | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile__hover-primary | `input` | count | 1 | 0 |
-| page-deliveries__mobile__hover-primary | `label` | count | 1 | 0 |
-| page-deliveries__mobile__hover-primary | `.panel`[0] | height | 910px | 110.5px |
-| page-deliveries__mobile__hover-primary | `.panel`[0] | box.y | 558px | 470px |
-| page-deliveries__mobile__hover-primary | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile__hover-primary | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile__hover-primary | `.row` | count | 1 | 0 |
-| page-deliveries__mobile__hover-primary | `footer`[0] | box.y | 1488px | 600px |
-| page-deliveries__mobile__hover-nav | `body`[0] | height | 1588.19px | 700.188px |
-| page-deliveries__mobile__hover-nav | `h2`[0] | width | 235.688px | 324px |
-| page-deliveries__mobile__hover-nav | `h2`[0] | box.y | 591px | 487px |
-| page-deliveries__mobile__hover-nav | `button` | count | 18 | 12 |
-| page-deliveries__mobile__hover-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile__hover-nav | `input` | count | 1 | 0 |
-| page-deliveries__mobile__hover-nav | `label` | count | 1 | 0 |
-| page-deliveries__mobile__hover-nav | `.panel`[0] | height | 910px | 110.5px |
-| page-deliveries__mobile__hover-nav | `.panel`[0] | box.y | 558px | 470px |
-| page-deliveries__mobile__hover-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile__hover-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile__hover-nav | `.row` | count | 1 | 0 |
-| page-deliveries__mobile__hover-nav | `footer`[0] | box.y | 1488px | 600px |
-| page-deliveries__mobile__focus-nav | `body`[0] | height | 1588.19px | 700.188px |
-| page-deliveries__mobile__focus-nav | `h2`[0] | width | 235.688px | 324px |
-| page-deliveries__mobile__focus-nav | `h2`[0] | box.y | 591px | 487px |
-| page-deliveries__mobile__focus-nav | `button` | count | 18 | 12 |
-| page-deliveries__mobile__focus-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile__focus-nav | `input` | count | 1 | 0 |
-| page-deliveries__mobile__focus-nav | `label` | count | 1 | 0 |
-| page-deliveries__mobile__focus-nav | `.panel`[0] | height | 910px | 110.5px |
-| page-deliveries__mobile__focus-nav | `.panel`[0] | box.y | 558px | 470px |
-| page-deliveries__mobile__focus-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile__focus-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile__focus-nav | `.row` | count | 1 | 0 |
-| page-deliveries__mobile__focus-nav | `footer`[0] | box.y | 1488px | 600px |
-| page-received-and-due__mobile__default | `body`[0] | height | 1701.19px | 722.688px |
-| page-received-and-due__mobile__default | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile__default | `button` | count | 13 | 12 |
-| page-received-and-due__mobile__default | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile__default | `input` | count | 4 | 0 |
-| page-received-and-due__mobile__default | `select` | count | 2 | 0 |
-| page-received-and-due__mobile__default | `label` | count | 6 | 0 |
-| page-received-and-due__mobile__default | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile__default | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile__default | `footer`[0] | box.y | 1601px | 623px |
-| page-received-and-due__mobile__hover-primary | `body`[0] | height | 1701.19px | 722.688px |
-| page-received-and-due__mobile__hover-primary | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-primary | `button` | count | 13 | 12 |
-| page-received-and-due__mobile__hover-primary | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-primary | `input` | count | 4 | 0 |
-| page-received-and-due__mobile__hover-primary | `select` | count | 2 | 0 |
-| page-received-and-due__mobile__hover-primary | `label` | count | 6 | 0 |
-| page-received-and-due__mobile__hover-primary | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-primary | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-primary | `footer`[0] | box.y | 1601px | 623px |
-| page-received-and-due__mobile__hover-nav | `body`[0] | height | 1701.19px | 722.688px |
-| page-received-and-due__mobile__hover-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-nav | `button` | count | 13 | 12 |
-| page-received-and-due__mobile__hover-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-nav | `input` | count | 4 | 0 |
-| page-received-and-due__mobile__hover-nav | `select` | count | 2 | 0 |
-| page-received-and-due__mobile__hover-nav | `label` | count | 6 | 0 |
-| page-received-and-due__mobile__hover-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile__hover-nav | `footer`[0] | box.y | 1601px | 623px |
-| page-received-and-due__mobile__focus-nav | `body`[0] | height | 1701.19px | 722.688px |
-| page-received-and-due__mobile__focus-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile__focus-nav | `button` | count | 13 | 12 |
-| page-received-and-due__mobile__focus-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile__focus-nav | `input` | count | 4 | 0 |
-| page-received-and-due__mobile__focus-nav | `select` | count | 2 | 0 |
-| page-received-and-due__mobile__focus-nav | `label` | count | 6 | 0 |
-| page-received-and-due__mobile__focus-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile__focus-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile__focus-nav | `footer`[0] | box.y | 1601px | 623px |
-| page-stock__mobile__default | `body`[0] | height | 1709.69px | 700.188px |
-| page-stock__mobile__default | `h2` | count | 2 | 1 |
-| page-stock__mobile__default | `button` | count | 15 | 12 |
-| page-stock__mobile__default | `input` | count | 1 | 0 |
-| page-stock__mobile__default | `select` | count | 1 | 0 |
-| page-stock__mobile__default | `label` | count | 3 | 0 |
-| page-stock__mobile__default | `.panel` | count | 2 | 1 |
-| page-stock__mobile__default | `.badge` | count | 1 | 0 |
-| page-stock__mobile__default | `.row` | count | 2 | 0 |
-| page-stock__mobile__default | `footer`[0] | box.y | 1610px | 600px |
-| page-stock__mobile__hover-primary | `body`[0] | height | 1709.69px | 700.188px |
-| page-stock__mobile__hover-primary | `h2` | count | 2 | 1 |
-| page-stock__mobile__hover-primary | `button` | count | 15 | 12 |
-| page-stock__mobile__hover-primary | `input` | count | 1 | 0 |
-| page-stock__mobile__hover-primary | `select` | count | 1 | 0 |
-| page-stock__mobile__hover-primary | `label` | count | 3 | 0 |
-| page-stock__mobile__hover-primary | `.panel` | count | 2 | 1 |
-| page-stock__mobile__hover-primary | `.badge` | count | 1 | 0 |
-| page-stock__mobile__hover-primary | `.row` | count | 2 | 0 |
-| page-stock__mobile__hover-primary | `footer`[0] | box.y | 1610px | 600px |
-| page-stock__mobile__hover-nav | `body`[0] | height | 1709.69px | 700.188px |
-| page-stock__mobile__hover-nav | `h2` | count | 2 | 1 |
-| page-stock__mobile__hover-nav | `button` | count | 15 | 12 |
-| page-stock__mobile__hover-nav | `input` | count | 1 | 0 |
-| page-stock__mobile__hover-nav | `select` | count | 1 | 0 |
-| page-stock__mobile__hover-nav | `label` | count | 3 | 0 |
-| page-stock__mobile__hover-nav | `.panel` | count | 2 | 1 |
-| page-stock__mobile__hover-nav | `.badge` | count | 1 | 0 |
-| page-stock__mobile__hover-nav | `.row` | count | 2 | 0 |
-| page-stock__mobile__hover-nav | `footer`[0] | box.y | 1610px | 600px |
-| page-stock__mobile__focus-nav | `body`[0] | height | 1709.69px | 700.188px |
-| page-stock__mobile__focus-nav | `h2` | count | 2 | 1 |
-| page-stock__mobile__focus-nav | `button` | count | 15 | 12 |
-| page-stock__mobile__focus-nav | `input` | count | 1 | 0 |
-| page-stock__mobile__focus-nav | `select` | count | 1 | 0 |
-| page-stock__mobile__focus-nav | `label` | count | 3 | 0 |
-| page-stock__mobile__focus-nav | `.panel` | count | 2 | 1 |
-| page-stock__mobile__focus-nav | `.badge` | count | 1 | 0 |
-| page-stock__mobile__focus-nav | `.row` | count | 2 | 0 |
-| page-stock__mobile__focus-nav | `footer`[0] | box.y | 1610px | 600px |
-| page-contacts__mobile__default | `body`[0] | height | 1190.19px | 700.188px |
-| page-contacts__mobile__default | `h2` | count | 2 | 1 |
-| page-contacts__mobile__default | `button` | count | 14 | 12 |
-| page-contacts__mobile__default | `.panel` | count | 2 | 1 |
-| page-contacts__mobile__default | `.badge` | count | 1 | 0 |
-| page-contacts__mobile__default | `.row` | count | 2 | 0 |
-| page-contacts__mobile__default | `footer`[0] | box.y | 1090px | 600px |
-| page-contacts__mobile__hover-primary | `body`[0] | height | 1190.19px | 700.188px |
-| page-contacts__mobile__hover-primary | `h2` | count | 2 | 1 |
-| page-contacts__mobile__hover-primary | `button` | count | 14 | 12 |
-| page-contacts__mobile__hover-primary | `.panel` | count | 2 | 1 |
-| page-contacts__mobile__hover-primary | `.badge` | count | 1 | 0 |
-| page-contacts__mobile__hover-primary | `.row` | count | 2 | 0 |
-| page-contacts__mobile__hover-primary | `footer`[0] | box.y | 1090px | 600px |
-| page-contacts__mobile__hover-nav | `body`[0] | height | 1190.19px | 700.188px |
-| page-contacts__mobile__hover-nav | `h2` | count | 2 | 1 |
-| page-contacts__mobile__hover-nav | `button` | count | 14 | 12 |
-| page-contacts__mobile__hover-nav | `.panel` | count | 2 | 1 |
-| page-contacts__mobile__hover-nav | `.badge` | count | 1 | 0 |
-| page-contacts__mobile__hover-nav | `.row` | count | 2 | 0 |
-| page-contacts__mobile__hover-nav | `footer`[0] | box.y | 1090px | 600px |
-| page-contacts__mobile__focus-nav | `body`[0] | height | 1190.19px | 700.188px |
-| page-contacts__mobile__focus-nav | `h2` | count | 2 | 1 |
-| page-contacts__mobile__focus-nav | `button` | count | 14 | 12 |
-| page-contacts__mobile__focus-nav | `.panel` | count | 2 | 1 |
-| page-contacts__mobile__focus-nav | `.badge` | count | 1 | 0 |
-| page-contacts__mobile__focus-nav | `.row` | count | 2 | 0 |
-| page-contacts__mobile__focus-nav | `footer`[0] | box.y | 1090px | 600px |
-| page-activity-history__mobile__default | `body`[0] | height | 1137.69px | 700.188px |
-| page-activity-history__mobile__default | `button` | count | 13 | 12 |
-| page-activity-history__mobile__default | `.panel`[0] | height | 548px | 110.5px |
-| page-activity-history__mobile__default | `footer`[0] | box.y | 1038px | 600px |
-| page-activity-history__mobile__hover-primary | `body`[0] | height | 1137.69px | 700.188px |
-| page-activity-history__mobile__hover-primary | `button` | count | 13 | 12 |
-| page-activity-history__mobile__hover-primary | `.panel`[0] | height | 548px | 110.5px |
-| page-activity-history__mobile__hover-primary | `footer`[0] | box.y | 1038px | 600px |
-| page-activity-history__mobile__hover-nav | `body`[0] | height | 1137.69px | 700.188px |
-| page-activity-history__mobile__hover-nav | `button` | count | 13 | 12 |
-| page-activity-history__mobile__hover-nav | `.panel`[0] | height | 548px | 110.5px |
-| page-activity-history__mobile__hover-nav | `footer`[0] | box.y | 1038px | 600px |
-| page-activity-history__mobile__focus-nav | `body`[0] | height | 1137.69px | 700.188px |
-| page-activity-history__mobile__focus-nav | `button` | count | 13 | 12 |
-| page-activity-history__mobile__focus-nav | `.panel`[0] | height | 548px | 110.5px |
-| page-activity-history__mobile__focus-nav | `footer`[0] | box.y | 1038px | 600px |
-| page-settings__mobile__default | `body`[0] | height | 1945.69px | 700.188px |
-| page-settings__mobile__default | `h2` | count | 3 | 1 |
-| page-settings__mobile__default | `button` | count | 17 | 12 |
-| page-settings__mobile__default | `input` | count | 4 | 0 |
-| page-settings__mobile__default | `label` | count | 4 | 0 |
-| page-settings__mobile__default | `.panel` | count | 3 | 1 |
-| page-settings__mobile__default | `.notice` | count | 2 | 1 |
-| page-settings__mobile__default | `footer`[0] | box.y | 1846px | 600px |
-| page-settings__mobile__hover-primary | `body`[0] | height | 1945.69px | 700.188px |
-| page-settings__mobile__hover-primary | `h2` | count | 3 | 1 |
-| page-settings__mobile__hover-primary | `button` | count | 17 | 12 |
-| page-settings__mobile__hover-primary | `input` | count | 4 | 0 |
-| page-settings__mobile__hover-primary | `label` | count | 4 | 0 |
-| page-settings__mobile__hover-primary | `.panel` | count | 3 | 1 |
-| page-settings__mobile__hover-primary | `.notice` | count | 2 | 1 |
-| page-settings__mobile__hover-primary | `footer`[0] | box.y | 1846px | 600px |
-| page-settings__mobile__hover-nav | `body`[0] | height | 1945.69px | 700.188px |
-| page-settings__mobile__hover-nav | `h2` | count | 3 | 1 |
-| page-settings__mobile__hover-nav | `button` | count | 17 | 12 |
-| page-settings__mobile__hover-nav | `input` | count | 4 | 0 |
-| page-settings__mobile__hover-nav | `label` | count | 4 | 0 |
-| page-settings__mobile__hover-nav | `.panel` | count | 3 | 1 |
-| page-settings__mobile__hover-nav | `.notice` | count | 2 | 1 |
-| page-settings__mobile__hover-nav | `footer`[0] | box.y | 1846px | 600px |
-| page-settings__mobile__focus-nav | `body`[0] | height | 1945.69px | 700.188px |
-| page-settings__mobile__focus-nav | `h2` | count | 3 | 1 |
-| page-settings__mobile__focus-nav | `button` | count | 17 | 12 |
-| page-settings__mobile__focus-nav | `input` | count | 4 | 0 |
-| page-settings__mobile__focus-nav | `label` | count | 4 | 0 |
-| page-settings__mobile__focus-nav | `.panel` | count | 3 | 1 |
-| page-settings__mobile__focus-nav | `.notice` | count | 2 | 1 |
-| page-settings__mobile__focus-nav | `footer`[0] | box.y | 1846px | 600px |
-| dialogs__mobile__new-booking | `h2` | count | 3 | 2 |
-| dialogs__mobile__new-booking | `button` | count | 18 | 16 |
-| dialogs__mobile__new-booking | `button.primary` | count | 2 | 1 |
-| dialogs__mobile__new-booking | `input` | count | 4 | 0 |
-| dialogs__mobile__new-booking | `select` | count | 6 | 0 |
-| dialogs__mobile__new-booking | `label` | count | 11 | 0 |
-| dialogs__mobile__new-booking | `.notice` | count | 2 | 1 |
-| dialogs__mobile__new-booking | `dialog`[0] | margin-top | 45px | auto |
-| dialogs__mobile__new-booking | `dialog`[0] | margin-right | 16px | auto |
-| dialogs__mobile__new-booking | `dialog`[0] | margin-bottom | 45px | auto |
-| dialogs__mobile__new-booking | `dialog`[0] | margin-left | 16px | auto |
-| dialogs__mobile__new-booking | `dialog`[0] | width | 358px | calc(100% - 32px) |
-| dialogs__mobile__new-booking | `dialog`[0] | height | 810px | fit-content |
-| dialogs__mobile__new-booking | `dialog`[0] | box.x | 16px | 0px |
-| dialogs__mobile__new-booking | `dialog`[0] | box.y | 45px | 0px |
-| page-today__mobile-s__default | `body`[0] | height | 1355.69px | 733.188px |
-| page-today__mobile-s__default | `h2`[0] | height | 60px | 30px |
-| page-today__mobile-s__default | `h2`[0] | box.y | 608px | 520px |
-| page-today__mobile-s__default | `button` | count | 13 | 12 |
-| page-today__mobile-s__default | `input` | count | 1 | 0 |
-| page-today__mobile-s__default | `label` | count | 1 | 0 |
-| page-today__mobile-s__default | `.panel`[0] | height | 600.5px | 110.5px |
-| page-today__mobile-s__default | `.panel`[0] | box.y | 591px | 503px |
-| page-today__mobile-s__default | `.badge` | count | 2 | 0 |
-| page-today__mobile-s__default | `.row` | count | 4 | 0 |
-| page-today__mobile-s__default | `footer`[0] | box.y | 1256px | 633px |
-| page-today__mobile-s__hover-primary | `body`[0] | height | 1355.69px | 733.188px |
-| page-today__mobile-s__hover-primary | `h2`[0] | height | 60px | 30px |
-| page-today__mobile-s__hover-primary | `h2`[0] | box.y | 608px | 520px |
-| page-today__mobile-s__hover-primary | `button` | count | 13 | 12 |
-| page-today__mobile-s__hover-primary | `input` | count | 1 | 0 |
-| page-today__mobile-s__hover-primary | `label` | count | 1 | 0 |
-| page-today__mobile-s__hover-primary | `.panel`[0] | height | 600.5px | 110.5px |
-| page-today__mobile-s__hover-primary | `.panel`[0] | box.y | 591px | 503px |
-| page-today__mobile-s__hover-primary | `.badge` | count | 2 | 0 |
-| page-today__mobile-s__hover-primary | `.row` | count | 4 | 0 |
-| page-today__mobile-s__hover-primary | `footer`[0] | box.y | 1256px | 633px |
-| page-today__mobile-s__hover-nav | `body`[0] | height | 1355.69px | 733.188px |
-| page-today__mobile-s__hover-nav | `h2`[0] | height | 60px | 30px |
-| page-today__mobile-s__hover-nav | `h2`[0] | box.y | 608px | 520px |
-| page-today__mobile-s__hover-nav | `button` | count | 13 | 12 |
-| page-today__mobile-s__hover-nav | `input` | count | 1 | 0 |
-| page-today__mobile-s__hover-nav | `label` | count | 1 | 0 |
-| page-today__mobile-s__hover-nav | `.panel`[0] | height | 600.5px | 110.5px |
-| page-today__mobile-s__hover-nav | `.panel`[0] | box.y | 591px | 503px |
-| page-today__mobile-s__hover-nav | `.badge` | count | 2 | 0 |
-| page-today__mobile-s__hover-nav | `.row` | count | 4 | 0 |
-| page-today__mobile-s__hover-nav | `footer`[0] | box.y | 1256px | 633px |
-| page-today__mobile-s__focus-nav | `body`[0] | height | 1355.69px | 733.188px |
-| page-today__mobile-s__focus-nav | `h2`[0] | height | 60px | 30px |
-| page-today__mobile-s__focus-nav | `h2`[0] | box.y | 608px | 520px |
-| page-today__mobile-s__focus-nav | `button` | count | 13 | 12 |
-| page-today__mobile-s__focus-nav | `input` | count | 1 | 0 |
-| page-today__mobile-s__focus-nav | `label` | count | 1 | 0 |
-| page-today__mobile-s__focus-nav | `.panel`[0] | height | 600.5px | 110.5px |
-| page-today__mobile-s__focus-nav | `.panel`[0] | box.y | 591px | 503px |
-| page-today__mobile-s__focus-nav | `.badge` | count | 2 | 0 |
-| page-today__mobile-s__focus-nav | `.row` | count | 4 | 0 |
-| page-today__mobile-s__focus-nav | `footer`[0] | box.y | 1256px | 633px |
-| page-gold-ledger__mobile-s__default | `body`[0] | height | 1543.69px | 733.188px |
-| page-gold-ledger__mobile-s__default | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__default | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile-s__default | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__default | `footer`[0] | box.y | 1444px | 633px |
-| page-gold-ledger__mobile-s__hover-primary | `body`[0] | height | 1543.69px | 733.188px |
-| page-gold-ledger__mobile-s__hover-primary | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__hover-primary | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile-s__hover-primary | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__hover-primary | `footer`[0] | box.y | 1444px | 633px |
-| page-gold-ledger__mobile-s__hover-nav | `body`[0] | height | 1543.69px | 733.188px |
-| page-gold-ledger__mobile-s__hover-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__hover-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile-s__hover-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__hover-nav | `footer`[0] | box.y | 1444px | 633px |
-| page-gold-ledger__mobile-s__focus-nav | `body`[0] | height | 1543.69px | 733.188px |
-| page-gold-ledger__mobile-s__focus-nav | `h2` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__focus-nav | `button` | count | 15 | 12 |
-| page-gold-ledger__mobile-s__focus-nav | `.panel` | count | 2 | 1 |
-| page-gold-ledger__mobile-s__focus-nav | `footer`[0] | box.y | 1444px | 633px |
-| page-silver-ledger__mobile-s__default | `body`[0] | height | 1944.69px | 755.688px |
-| page-silver-ledger__mobile-s__default | `h2`[0] | box.y | 755px | 542px |
-| page-silver-ledger__mobile-s__default | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__default | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile-s__default | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__default | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile-s__default | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__default | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile-s__default | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__default | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__default | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile-s__default | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__default | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__default | `footer`[0] | box.y | 1845px | 656px |
-| page-silver-ledger__mobile-s__hover-primary | `body`[0] | height | 1944.69px | 755.688px |
-| page-silver-ledger__mobile-s__hover-primary | `h2`[0] | box.y | 755px | 542px |
-| page-silver-ledger__mobile-s__hover-primary | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-primary | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile-s__hover-primary | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__hover-primary | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile-s__hover-primary | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-primary | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile-s__hover-primary | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__hover-primary | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-primary | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile-s__hover-primary | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__hover-primary | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-primary | `footer`[0] | box.y | 1845px | 656px |
-| page-silver-ledger__mobile-s__hover-nav | `body`[0] | height | 1944.69px | 755.688px |
-| page-silver-ledger__mobile-s__hover-nav | `h2`[0] | box.y | 755px | 542px |
-| page-silver-ledger__mobile-s__hover-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile-s__hover-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__hover-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile-s__hover-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile-s__hover-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__hover-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile-s__hover-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__hover-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__hover-nav | `footer`[0] | box.y | 1845px | 656px |
-| page-silver-ledger__mobile-s__focus-nav | `body`[0] | height | 1944.69px | 755.688px |
-| page-silver-ledger__mobile-s__focus-nav | `h2`[0] | box.y | 755px | 542px |
-| page-silver-ledger__mobile-s__focus-nav | `h3` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__focus-nav | `button` | count | 17 | 12 |
-| page-silver-ledger__mobile-s__focus-nav | `button.primary` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__focus-nav | `input` | count | 4 | 0 |
-| page-silver-ledger__mobile-s__focus-nav | `select` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__focus-nav | `label` | count | 5 | 0 |
-| page-silver-ledger__mobile-s__focus-nav | `.panel` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__focus-nav | `.badge` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__focus-nav | `.stat` | count | 2 | 0 |
-| page-silver-ledger__mobile-s__focus-nav | `.eyebrow` | count | 3 | 1 |
-| page-silver-ledger__mobile-s__focus-nav | `.row` | count | 1 | 0 |
-| page-silver-ledger__mobile-s__focus-nav | `footer`[0] | box.y | 1845px | 656px |
-| page-reference-rate-pending__mobile-s__default | `body`[0] | height | 1201.88px | 794.375px |
-| page-reference-rate-pending__mobile-s__default | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile-s__default | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__default | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__default | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__default | `.panel`[0] | height | 548px | 140.5px |
-| page-reference-rate-pending__mobile-s__default | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__default | `footer`[0] | box.y | 1102px | 694px |
-| page-reference-rate-pending__mobile-s__hover-primary | `body`[0] | height | 1201.88px | 794.375px |
-| page-reference-rate-pending__mobile-s__hover-primary | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile-s__hover-primary | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__hover-primary | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__hover-primary | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__hover-primary | `.panel`[0] | height | 548px | 140.5px |
-| page-reference-rate-pending__mobile-s__hover-primary | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__hover-primary | `footer`[0] | box.y | 1102px | 694px |
-| page-reference-rate-pending__mobile-s__hover-nav | `body`[0] | height | 1201.88px | 794.375px |
-| page-reference-rate-pending__mobile-s__hover-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile-s__hover-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__hover-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__hover-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__hover-nav | `.panel`[0] | height | 548px | 140.5px |
-| page-reference-rate-pending__mobile-s__hover-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__hover-nav | `footer`[0] | box.y | 1102px | 694px |
-| page-reference-rate-pending__mobile-s__focus-nav | `body`[0] | height | 1201.88px | 794.375px |
-| page-reference-rate-pending__mobile-s__focus-nav | `button` | count | 13 | 12 |
-| page-reference-rate-pending__mobile-s__focus-nav | `button.primary` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__focus-nav | `input` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__focus-nav | `label` | count | 2 | 0 |
-| page-reference-rate-pending__mobile-s__focus-nav | `.panel`[0] | height | 548px | 140.5px |
-| page-reference-rate-pending__mobile-s__focus-nav | `.notice` | count | 2 | 1 |
-| page-reference-rate-pending__mobile-s__focus-nav | `footer`[0] | box.y | 1102px | 694px |
-| page-deliveries__mobile-s__default | `body`[0] | height | 1850.69px | 755.688px |
-| page-deliveries__mobile-s__default | `h2`[0] | width | 235.688px | 254px |
-| page-deliveries__mobile-s__default | `h2`[0] | box.y | 647px | 542px |
-| page-deliveries__mobile-s__default | `button` | count | 18 | 12 |
-| page-deliveries__mobile-s__default | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile-s__default | `input` | count | 1 | 0 |
-| page-deliveries__mobile-s__default | `label` | count | 1 | 0 |
-| page-deliveries__mobile-s__default | `.panel`[0] | height | 1117px | 110.5px |
-| page-deliveries__mobile-s__default | `.panel`[0] | box.y | 614px | 525px |
-| page-deliveries__mobile-s__default | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile-s__default | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile-s__default | `.row` | count | 1 | 0 |
-| page-deliveries__mobile-s__default | `footer`[0] | box.y | 1751px | 656px |
-| page-deliveries__mobile-s__hover-primary | `body`[0] | height | 1850.69px | 755.688px |
-| page-deliveries__mobile-s__hover-primary | `h2`[0] | width | 235.688px | 254px |
-| page-deliveries__mobile-s__hover-primary | `h2`[0] | box.y | 647px | 542px |
-| page-deliveries__mobile-s__hover-primary | `button` | count | 18 | 12 |
-| page-deliveries__mobile-s__hover-primary | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile-s__hover-primary | `input` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-primary | `label` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-primary | `.panel`[0] | height | 1117px | 110.5px |
-| page-deliveries__mobile-s__hover-primary | `.panel`[0] | box.y | 614px | 525px |
-| page-deliveries__mobile-s__hover-primary | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile-s__hover-primary | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-primary | `.row` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-primary | `footer`[0] | box.y | 1751px | 656px |
-| page-deliveries__mobile-s__hover-nav | `body`[0] | height | 1850.69px | 755.688px |
-| page-deliveries__mobile-s__hover-nav | `h2`[0] | width | 235.688px | 254px |
-| page-deliveries__mobile-s__hover-nav | `h2`[0] | box.y | 647px | 542px |
-| page-deliveries__mobile-s__hover-nav | `button` | count | 18 | 12 |
-| page-deliveries__mobile-s__hover-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile-s__hover-nav | `input` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-nav | `label` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-nav | `.panel`[0] | height | 1117px | 110.5px |
-| page-deliveries__mobile-s__hover-nav | `.panel`[0] | box.y | 614px | 525px |
-| page-deliveries__mobile-s__hover-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile-s__hover-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-nav | `.row` | count | 1 | 0 |
-| page-deliveries__mobile-s__hover-nav | `footer`[0] | box.y | 1751px | 656px |
-| page-deliveries__mobile-s__focus-nav | `body`[0] | height | 1850.69px | 755.688px |
-| page-deliveries__mobile-s__focus-nav | `h2`[0] | width | 235.688px | 254px |
-| page-deliveries__mobile-s__focus-nav | `h2`[0] | box.y | 647px | 542px |
-| page-deliveries__mobile-s__focus-nav | `button` | count | 18 | 12 |
-| page-deliveries__mobile-s__focus-nav | `button.primary` | count | 2 | 1 |
-| page-deliveries__mobile-s__focus-nav | `input` | count | 1 | 0 |
-| page-deliveries__mobile-s__focus-nav | `label` | count | 1 | 0 |
-| page-deliveries__mobile-s__focus-nav | `.panel`[0] | height | 1117px | 110.5px |
-| page-deliveries__mobile-s__focus-nav | `.panel`[0] | box.y | 614px | 525px |
-| page-deliveries__mobile-s__focus-nav | `.notice` | count | 2 | 1 |
-| page-deliveries__mobile-s__focus-nav | `.badge` | count | 1 | 0 |
-| page-deliveries__mobile-s__focus-nav | `.row` | count | 1 | 0 |
-| page-deliveries__mobile-s__focus-nav | `footer`[0] | box.y | 1751px | 656px |
-| page-received-and-due__mobile-s__default | `body`[0] | height | 1829.88px | 786.875px |
-| page-received-and-due__mobile-s__default | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile-s__default | `button` | count | 13 | 12 |
-| page-received-and-due__mobile-s__default | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile-s__default | `input` | count | 4 | 0 |
-| page-received-and-due__mobile-s__default | `select` | count | 2 | 0 |
-| page-received-and-due__mobile-s__default | `label` | count | 6 | 0 |
-| page-received-and-due__mobile-s__default | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile-s__default | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile-s__default | `footer`[0] | box.y | 1730px | 687px |
-| page-received-and-due__mobile-s__hover-primary | `body`[0] | height | 1829.88px | 786.875px |
-| page-received-and-due__mobile-s__hover-primary | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-primary | `button` | count | 13 | 12 |
-| page-received-and-due__mobile-s__hover-primary | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-primary | `input` | count | 4 | 0 |
-| page-received-and-due__mobile-s__hover-primary | `select` | count | 2 | 0 |
-| page-received-and-due__mobile-s__hover-primary | `label` | count | 6 | 0 |
-| page-received-and-due__mobile-s__hover-primary | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-primary | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-primary | `footer`[0] | box.y | 1730px | 687px |
-| page-received-and-due__mobile-s__hover-nav | `body`[0] | height | 1829.88px | 786.875px |
-| page-received-and-due__mobile-s__hover-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-nav | `button` | count | 13 | 12 |
-| page-received-and-due__mobile-s__hover-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-nav | `input` | count | 4 | 0 |
-| page-received-and-due__mobile-s__hover-nav | `select` | count | 2 | 0 |
-| page-received-and-due__mobile-s__hover-nav | `label` | count | 6 | 0 |
-| page-received-and-due__mobile-s__hover-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile-s__hover-nav | `footer`[0] | box.y | 1730px | 687px |
-| page-received-and-due__mobile-s__focus-nav | `body`[0] | height | 1829.88px | 786.875px |
-| page-received-and-due__mobile-s__focus-nav | `h2` | count | 2 | 1 |
-| page-received-and-due__mobile-s__focus-nav | `button` | count | 13 | 12 |
-| page-received-and-due__mobile-s__focus-nav | `button.primary` | count | 2 | 1 |
-| page-received-and-due__mobile-s__focus-nav | `input` | count | 4 | 0 |
-| page-received-and-due__mobile-s__focus-nav | `select` | count | 2 | 0 |
-| page-received-and-due__mobile-s__focus-nav | `label` | count | 6 | 0 |
-| page-received-and-due__mobile-s__focus-nav | `.panel` | count | 2 | 1 |
-| page-received-and-due__mobile-s__focus-nav | `.notice` | count | 2 | 1 |
-| page-received-and-due__mobile-s__focus-nav | `footer`[0] | box.y | 1730px | 687px |
-| page-stock__mobile-s__default | `body`[0] | height | 1834.19px | 755.688px |
-| page-stock__mobile-s__default | `h2` | count | 2 | 1 |
-| page-stock__mobile-s__default | `button` | count | 15 | 12 |
-| page-stock__mobile-s__default | `input` | count | 1 | 0 |
-| page-stock__mobile-s__default | `select` | count | 1 | 0 |
-| page-stock__mobile-s__default | `label` | count | 3 | 0 |
-| page-stock__mobile-s__default | `.panel` | count | 2 | 1 |
-| page-stock__mobile-s__default | `.badge` | count | 1 | 0 |
-| page-stock__mobile-s__default | `.row` | count | 2 | 0 |
-| page-stock__mobile-s__default | `footer`[0] | box.y | 1734px | 656px |
-| page-stock__mobile-s__hover-primary | `body`[0] | height | 1834.19px | 755.688px |
-| page-stock__mobile-s__hover-primary | `h2` | count | 2 | 1 |
-| page-stock__mobile-s__hover-primary | `button` | count | 15 | 12 |
-| page-stock__mobile-s__hover-primary | `input` | count | 1 | 0 |
-| page-stock__mobile-s__hover-primary | `select` | count | 1 | 0 |
-| page-stock__mobile-s__hover-primary | `label` | count | 3 | 0 |
-| page-stock__mobile-s__hover-primary | `.panel` | count | 2 | 1 |
-| page-stock__mobile-s__hover-primary | `.badge` | count | 1 | 0 |
-| page-stock__mobile-s__hover-primary | `.row` | count | 2 | 0 |
-| page-stock__mobile-s__hover-primary | `footer`[0] | box.y | 1734px | 656px |
-| page-stock__mobile-s__hover-nav | `body`[0] | height | 1834.19px | 755.688px |
-| page-stock__mobile-s__hover-nav | `h2` | count | 2 | 1 |
-| page-stock__mobile-s__hover-nav | `button` | count | 15 | 12 |
-| page-stock__mobile-s__hover-nav | `input` | count | 1 | 0 |
-| page-stock__mobile-s__hover-nav | `select` | count | 1 | 0 |
-| page-stock__mobile-s__hover-nav | `label` | count | 3 | 0 |
-| page-stock__mobile-s__hover-nav | `.panel` | count | 2 | 1 |
-| page-stock__mobile-s__hover-nav | `.badge` | count | 1 | 0 |
-| page-stock__mobile-s__hover-nav | `.row` | count | 2 | 0 |
-| page-stock__mobile-s__hover-nav | `footer`[0] | box.y | 1734px | 656px |
-| page-stock__mobile-s__focus-nav | `body`[0] | height | 1834.19px | 755.688px |
-| page-stock__mobile-s__focus-nav | `h2` | count | 2 | 1 |
-| page-stock__mobile-s__focus-nav | `button` | count | 15 | 12 |
-| page-stock__mobile-s__focus-nav | `input` | count | 1 | 0 |
-| page-stock__mobile-s__focus-nav | `select` | count | 1 | 0 |
-| page-stock__mobile-s__focus-nav | `label` | count | 3 | 0 |
-| page-stock__mobile-s__focus-nav | `.panel` | count | 2 | 1 |
-| page-stock__mobile-s__focus-nav | `.badge` | count | 1 | 0 |
-| page-stock__mobile-s__focus-nav | `.row` | count | 2 | 0 |
-| page-stock__mobile-s__focus-nav | `footer`[0] | box.y | 1734px | 656px |
-| page-contacts__mobile-s__default | `body`[0] | height | 1350.69px | 733.188px |
-| page-contacts__mobile-s__default | `h2` | count | 2 | 1 |
-| page-contacts__mobile-s__default | `button` | count | 14 | 12 |
-| page-contacts__mobile-s__default | `.panel` | count | 2 | 1 |
-| page-contacts__mobile-s__default | `.badge` | count | 1 | 0 |
-| page-contacts__mobile-s__default | `.row` | count | 2 | 0 |
-| page-contacts__mobile-s__default | `footer`[0] | box.y | 1251px | 633px |
-| page-contacts__mobile-s__hover-primary | `body`[0] | height | 1350.69px | 733.188px |
-| page-contacts__mobile-s__hover-primary | `h2` | count | 2 | 1 |
-| page-contacts__mobile-s__hover-primary | `button` | count | 14 | 12 |
-| page-contacts__mobile-s__hover-primary | `.panel` | count | 2 | 1 |
-| page-contacts__mobile-s__hover-primary | `.badge` | count | 1 | 0 |
-| page-contacts__mobile-s__hover-primary | `.row` | count | 2 | 0 |
-| page-contacts__mobile-s__hover-primary | `footer`[0] | box.y | 1251px | 633px |
-| page-contacts__mobile-s__hover-nav | `body`[0] | height | 1350.69px | 733.188px |
-| page-contacts__mobile-s__hover-nav | `h2` | count | 2 | 1 |
-| page-contacts__mobile-s__hover-nav | `button` | count | 14 | 12 |
-| page-contacts__mobile-s__hover-nav | `.panel` | count | 2 | 1 |
-| page-contacts__mobile-s__hover-nav | `.badge` | count | 1 | 0 |
-| page-contacts__mobile-s__hover-nav | `.row` | count | 2 | 0 |
-| page-contacts__mobile-s__hover-nav | `footer`[0] | box.y | 1251px | 633px |
-| page-contacts__mobile-s__focus-nav | `body`[0] | height | 1350.69px | 733.188px |
-| page-contacts__mobile-s__focus-nav | `h2` | count | 2 | 1 |
-| page-contacts__mobile-s__focus-nav | `button` | count | 14 | 12 |
-| page-contacts__mobile-s__focus-nav | `.panel` | count | 2 | 1 |
-| page-contacts__mobile-s__focus-nav | `.badge` | count | 1 | 0 |
-| page-contacts__mobile-s__focus-nav | `.row` | count | 2 | 0 |
-| page-contacts__mobile-s__focus-nav | `footer`[0] | box.y | 1251px | 633px |
-| page-activity-history__mobile-s__default | `body`[0] | height | 1318.88px | 764.375px |
-| page-activity-history__mobile-s__default | `h2`[0] | height | 60px | 30px |
-| page-activity-history__mobile-s__default | `button` | count | 13 | 12 |
-| page-activity-history__mobile-s__default | `.panel`[0] | height | 665px | 110.5px |
-| page-activity-history__mobile-s__default | `footer`[0] | box.y | 1219px | 664px |
-| page-activity-history__mobile-s__hover-primary | `body`[0] | height | 1318.88px | 764.375px |
-| page-activity-history__mobile-s__hover-primary | `h2`[0] | height | 60px | 30px |
-| page-activity-history__mobile-s__hover-primary | `button` | count | 13 | 12 |
-| page-activity-history__mobile-s__hover-primary | `.panel`[0] | height | 665px | 110.5px |
-| page-activity-history__mobile-s__hover-primary | `footer`[0] | box.y | 1219px | 664px |
-| page-activity-history__mobile-s__hover-nav | `body`[0] | height | 1318.88px | 764.375px |
-| page-activity-history__mobile-s__hover-nav | `h2`[0] | height | 60px | 30px |
-| page-activity-history__mobile-s__hover-nav | `button` | count | 13 | 12 |
-| page-activity-history__mobile-s__hover-nav | `.panel`[0] | height | 665px | 110.5px |
-| page-activity-history__mobile-s__hover-nav | `footer`[0] | box.y | 1219px | 664px |
-| page-activity-history__mobile-s__focus-nav | `body`[0] | height | 1318.88px | 764.375px |
-| page-activity-history__mobile-s__focus-nav | `h2`[0] | height | 60px | 30px |
-| page-activity-history__mobile-s__focus-nav | `button` | count | 13 | 12 |
-| page-activity-history__mobile-s__focus-nav | `.panel`[0] | height | 665px | 110.5px |
-| page-activity-history__mobile-s__focus-nav | `footer`[0] | box.y | 1219px | 664px |
-| page-settings__mobile-s__default | `body`[0] | height | 2115.19px | 733.188px |
-| page-settings__mobile-s__default | `h2` | count | 3 | 1 |
-| page-settings__mobile-s__default | `button` | count | 17 | 12 |
-| page-settings__mobile-s__default | `input` | count | 4 | 0 |
-| page-settings__mobile-s__default | `label` | count | 4 | 0 |
-| page-settings__mobile-s__default | `.panel` | count | 3 | 1 |
-| page-settings__mobile-s__default | `.notice` | count | 2 | 1 |
-| page-settings__mobile-s__default | `footer`[0] | box.y | 2015px | 633px |
-| page-settings__mobile-s__hover-primary | `body`[0] | height | 2115.19px | 733.188px |
-| page-settings__mobile-s__hover-primary | `h2` | count | 3 | 1 |
-| page-settings__mobile-s__hover-primary | `button` | count | 17 | 12 |
-| page-settings__mobile-s__hover-primary | `input` | count | 4 | 0 |
-| page-settings__mobile-s__hover-primary | `label` | count | 4 | 0 |
-| page-settings__mobile-s__hover-primary | `.panel` | count | 3 | 1 |
-| page-settings__mobile-s__hover-primary | `.notice` | count | 2 | 1 |
-| page-settings__mobile-s__hover-primary | `footer`[0] | box.y | 2015px | 633px |
-| page-settings__mobile-s__hover-nav | `body`[0] | height | 2115.19px | 733.188px |
-| page-settings__mobile-s__hover-nav | `h2` | count | 3 | 1 |
-| page-settings__mobile-s__hover-nav | `button` | count | 17 | 12 |
-| page-settings__mobile-s__hover-nav | `input` | count | 4 | 0 |
-| page-settings__mobile-s__hover-nav | `label` | count | 4 | 0 |
-| page-settings__mobile-s__hover-nav | `.panel` | count | 3 | 1 |
-| page-settings__mobile-s__hover-nav | `.notice` | count | 2 | 1 |
-| page-settings__mobile-s__hover-nav | `footer`[0] | box.y | 2015px | 633px |
-| page-settings__mobile-s__focus-nav | `body`[0] | height | 2115.19px | 733.188px |
-| page-settings__mobile-s__focus-nav | `h2` | count | 3 | 1 |
-| page-settings__mobile-s__focus-nav | `button` | count | 17 | 12 |
-| page-settings__mobile-s__focus-nav | `input` | count | 4 | 0 |
-| page-settings__mobile-s__focus-nav | `label` | count | 4 | 0 |
-| page-settings__mobile-s__focus-nav | `.panel` | count | 3 | 1 |
-| page-settings__mobile-s__focus-nav | `.notice` | count | 2 | 1 |
-| page-settings__mobile-s__focus-nav | `footer`[0] | box.y | 2015px | 633px |
-| dialogs__mobile-s__new-booking | `h2` | count | 3 | 2 |
-| dialogs__mobile-s__new-booking | `button` | count | 18 | 16 |
-| dialogs__mobile-s__new-booking | `button.primary` | count | 2 | 1 |
-| dialogs__mobile-s__new-booking | `input` | count | 4 | 0 |
-| dialogs__mobile-s__new-booking | `select` | count | 6 | 0 |
-| dialogs__mobile-s__new-booking | `label` | count | 11 | 0 |
-| dialogs__mobile-s__new-booking | `.notice` | count | 2 | 1 |
-| dialogs__mobile-s__new-booking | `dialog`[0] | margin-top | 45px | auto |
-| dialogs__mobile-s__new-booking | `dialog`[0] | margin-right | 16px | auto |
-| dialogs__mobile-s__new-booking | `dialog`[0] | margin-bottom | 45px | auto |
-| dialogs__mobile-s__new-booking | `dialog`[0] | margin-left | 16px | auto |
-| dialogs__mobile-s__new-booking | `dialog`[0] | width | 288px | calc(100% - 32px) |
-| dialogs__mobile-s__new-booking | `dialog`[0] | height | 810px | fit-content |
-| dialogs__mobile-s__new-booking | `dialog`[0] | box.x | 16px | 0px |
-| dialogs__mobile-s__new-booking | `dialog`[0] | box.y | 45px | 0px |
+| page-today / desktop / default | `body`[0] | height | 1130px | 717px |
+| page-today / desktop / default | `h2`[0] | box.y | 594px | 506px |
+| page-today / desktop / default | `button` | count | 13 | 12 |
+| page-today / desktop / default | `input` | count | 1 | 0 |
+| page-today / desktop / default | `label` | count | 1 | 0 |
+| page-today / desktop / default | `.panel`[0] | height | 407px | 126.5px |
+| page-today / desktop / default | `.panel`[0] | box.y | 569px | 481px |
+| page-today / desktop / default | `.badge` | count | 2 | 0 |
+| page-today / desktop / default | `.row` | count | 4 | 0 |
+| page-today / desktop / default | `footer`[0] | box.y | 1040px | 627px |
+| page-today / desktop / hover-primary | `body`[0] | height | 1130px | 717px |
+| page-today / desktop / hover-primary | `h2`[0] | box.y | 594px | 506px |
+| page-today / desktop / hover-primary | `button` | count | 13 | 12 |
+| page-today / desktop / hover-primary | `input` | count | 1 | 0 |
+| page-today / desktop / hover-primary | `label` | count | 1 | 0 |
+| page-today / desktop / hover-primary | `.panel`[0] | height | 407px | 126.5px |
+| page-today / desktop / hover-primary | `.panel`[0] | box.y | 569px | 481px |
+| page-today / desktop / hover-primary | `.badge` | count | 2 | 0 |
+| page-today / desktop / hover-primary | `.row` | count | 4 | 0 |
+| page-today / desktop / hover-primary | `footer`[0] | box.y | 1040px | 627px |
+| page-today / desktop / hover-nav | `body`[0] | height | 1130px | 717px |
+| page-today / desktop / hover-nav | `h2`[0] | box.y | 594px | 506px |
+| page-today / desktop / hover-nav | `button` | count | 13 | 12 |
+| page-today / desktop / hover-nav | `input` | count | 1 | 0 |
+| page-today / desktop / hover-nav | `label` | count | 1 | 0 |
+| page-today / desktop / hover-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / desktop / hover-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-today / desktop / hover-nav | `.badge` | count | 2 | 0 |
+| page-today / desktop / hover-nav | `.row` | count | 4 | 0 |
+| page-today / desktop / hover-nav | `footer`[0] | box.y | 1040px | 627px |
+| page-today / desktop / focus-nav | `body`[0] | height | 1130px | 717px |
+| page-today / desktop / focus-nav | `h2`[0] | box.y | 594px | 506px |
+| page-today / desktop / focus-nav | `button` | count | 13 | 12 |
+| page-today / desktop / focus-nav | `input` | count | 1 | 0 |
+| page-today / desktop / focus-nav | `label` | count | 1 | 0 |
+| page-today / desktop / focus-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / desktop / focus-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-today / desktop / focus-nav | `.badge` | count | 2 | 0 |
+| page-today / desktop / focus-nav | `.row` | count | 4 | 0 |
+| page-today / desktop / focus-nav | `footer`[0] | box.y | 1040px | 627px |
+| page-gold-ledger / desktop / default | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / desktop / default | `h2` | count | 2 | 1 |
+| page-gold-ledger / desktop / default | `button` | count | 15 | 12 |
+| page-gold-ledger / desktop / default | `.panel` | count | 2 | 1 |
+| page-gold-ledger / desktop / default | `footer`[0] | box.y | 1030px | 627px |
+| page-gold-ledger / desktop / hover-primary | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / desktop / hover-primary | `h2` | count | 2 | 1 |
+| page-gold-ledger / desktop / hover-primary | `button` | count | 15 | 12 |
+| page-gold-ledger / desktop / hover-primary | `.panel` | count | 2 | 1 |
+| page-gold-ledger / desktop / hover-primary | `footer`[0] | box.y | 1030px | 627px |
+| page-gold-ledger / desktop / hover-nav | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / desktop / hover-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / desktop / hover-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / desktop / hover-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / desktop / hover-nav | `footer`[0] | box.y | 1030px | 627px |
+| page-gold-ledger / desktop / focus-nav | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / desktop / focus-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / desktop / focus-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / desktop / focus-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / desktop / focus-nav | `footer`[0] | box.y | 1030px | 627px |
+| page-silver-ledger / desktop / default | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / desktop / default | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / desktop / default | `h3` | count | 1 | 0 |
+| page-silver-ledger / desktop / default | `button` | count | 17 | 12 |
+| page-silver-ledger / desktop / default | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / desktop / default | `input` | count | 4 | 0 |
+| page-silver-ledger / desktop / default | `select` | count | 1 | 0 |
+| page-silver-ledger / desktop / default | `label` | count | 5 | 0 |
+| page-silver-ledger / desktop / default | `.panel` | count | 3 | 1 |
+| page-silver-ledger / desktop / default | `.badge` | count | 1 | 0 |
+| page-silver-ledger / desktop / default | `.stat` | count | 2 | 0 |
+| page-silver-ledger / desktop / default | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / desktop / default | `.row` | count | 1 | 0 |
+| page-silver-ledger / desktop / default | `footer`[0] | box.y | 1160px | 627px |
+| page-silver-ledger / desktop / hover-primary | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / desktop / hover-primary | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / desktop / hover-primary | `h3` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-primary | `button` | count | 17 | 12 |
+| page-silver-ledger / desktop / hover-primary | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / desktop / hover-primary | `input` | count | 4 | 0 |
+| page-silver-ledger / desktop / hover-primary | `select` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-primary | `label` | count | 5 | 0 |
+| page-silver-ledger / desktop / hover-primary | `.panel` | count | 3 | 1 |
+| page-silver-ledger / desktop / hover-primary | `.badge` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-primary | `.stat` | count | 2 | 0 |
+| page-silver-ledger / desktop / hover-primary | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / desktop / hover-primary | `.row` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-primary | `footer`[0] | box.y | 1160px | 627px |
+| page-silver-ledger / desktop / hover-nav | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / desktop / hover-nav | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / desktop / hover-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / desktop / hover-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / desktop / hover-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / desktop / hover-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / desktop / hover-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / desktop / hover-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / desktop / hover-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / desktop / hover-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / desktop / hover-nav | `footer`[0] | box.y | 1160px | 627px |
+| page-silver-ledger / desktop / focus-nav | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / desktop / focus-nav | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / desktop / focus-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / desktop / focus-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / desktop / focus-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / desktop / focus-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / desktop / focus-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / desktop / focus-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / desktop / focus-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / desktop / focus-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / desktop / focus-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / desktop / focus-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / desktop / focus-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / desktop / focus-nav | `footer`[0] | box.y | 1160px | 627px |
+| page-reference-rate-pending / desktop / default | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / desktop / default | `button` | count | 13 | 12 |
+| page-reference-rate-pending / desktop / default | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / default | `input` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / default | `label` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / default | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / desktop / default | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / default | `footer`[0] | box.y | 852px | 627px |
+| page-reference-rate-pending / desktop / hover-primary | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / desktop / hover-primary | `button` | count | 13 | 12 |
+| page-reference-rate-pending / desktop / hover-primary | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / hover-primary | `input` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / hover-primary | `label` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / hover-primary | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / desktop / hover-primary | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / hover-primary | `footer`[0] | box.y | 852px | 627px |
+| page-reference-rate-pending / desktop / hover-nav | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / desktop / hover-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / desktop / hover-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / hover-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / hover-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / hover-nav | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / desktop / hover-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / hover-nav | `footer`[0] | box.y | 852px | 627px |
+| page-reference-rate-pending / desktop / focus-nav | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / desktop / focus-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / desktop / focus-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / focus-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / focus-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / desktop / focus-nav | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / desktop / focus-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / desktop / focus-nav | `footer`[0] | box.y | 852px | 627px |
+| page-deliveries / desktop / default | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / desktop / default | `h2`[0] | width | 235.688px | 1326px |
+| page-deliveries / desktop / default | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / desktop / default | `button` | count | 18 | 12 |
+| page-deliveries / desktop / default | `button.primary` | count | 2 | 1 |
+| page-deliveries / desktop / default | `input` | count | 1 | 0 |
+| page-deliveries / desktop / default | `label` | count | 1 | 0 |
+| page-deliveries / desktop / default | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / desktop / default | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / desktop / default | `.notice` | count | 2 | 1 |
+| page-deliveries / desktop / default | `.badge` | count | 1 | 0 |
+| page-deliveries / desktop / default | `.row` | count | 1 | 0 |
+| page-deliveries / desktop / default | `footer`[0] | box.y | 1020px | 627px |
+| page-deliveries / desktop / hover-primary | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / desktop / hover-primary | `h2`[0] | width | 235.688px | 1326px |
+| page-deliveries / desktop / hover-primary | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / desktop / hover-primary | `button` | count | 18 | 12 |
+| page-deliveries / desktop / hover-primary | `button.primary` | count | 2 | 1 |
+| page-deliveries / desktop / hover-primary | `input` | count | 1 | 0 |
+| page-deliveries / desktop / hover-primary | `label` | count | 1 | 0 |
+| page-deliveries / desktop / hover-primary | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / desktop / hover-primary | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / desktop / hover-primary | `.notice` | count | 2 | 1 |
+| page-deliveries / desktop / hover-primary | `.badge` | count | 1 | 0 |
+| page-deliveries / desktop / hover-primary | `.row` | count | 1 | 0 |
+| page-deliveries / desktop / hover-primary | `footer`[0] | box.y | 1020px | 627px |
+| page-deliveries / desktop / hover-nav | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / desktop / hover-nav | `h2`[0] | width | 235.688px | 1326px |
+| page-deliveries / desktop / hover-nav | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / desktop / hover-nav | `button` | count | 18 | 12 |
+| page-deliveries / desktop / hover-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / desktop / hover-nav | `input` | count | 1 | 0 |
+| page-deliveries / desktop / hover-nav | `label` | count | 1 | 0 |
+| page-deliveries / desktop / hover-nav | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / desktop / hover-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / desktop / hover-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / desktop / hover-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / desktop / hover-nav | `.row` | count | 1 | 0 |
+| page-deliveries / desktop / hover-nav | `footer`[0] | box.y | 1020px | 627px |
+| page-deliveries / desktop / focus-nav | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / desktop / focus-nav | `h2`[0] | width | 235.688px | 1326px |
+| page-deliveries / desktop / focus-nav | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / desktop / focus-nav | `button` | count | 18 | 12 |
+| page-deliveries / desktop / focus-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / desktop / focus-nav | `input` | count | 1 | 0 |
+| page-deliveries / desktop / focus-nav | `label` | count | 1 | 0 |
+| page-deliveries / desktop / focus-nav | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / desktop / focus-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / desktop / focus-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / desktop / focus-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / desktop / focus-nav | `.row` | count | 1 | 0 |
+| page-deliveries / desktop / focus-nav | `footer`[0] | box.y | 1020px | 627px |
+| page-received-and-due / desktop / default | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / desktop / default | `h2` | count | 2 | 1 |
+| page-received-and-due / desktop / default | `button` | count | 13 | 12 |
+| page-received-and-due / desktop / default | `button.primary` | count | 2 | 1 |
+| page-received-and-due / desktop / default | `input` | count | 4 | 0 |
+| page-received-and-due / desktop / default | `select` | count | 2 | 0 |
+| page-received-and-due / desktop / default | `label` | count | 6 | 0 |
+| page-received-and-due / desktop / default | `.panel` | count | 2 | 1 |
+| page-received-and-due / desktop / default | `.notice` | count | 2 | 1 |
+| page-received-and-due / desktop / default | `footer`[0] | box.y | 1019px | 627px |
+| page-received-and-due / desktop / hover-primary | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / desktop / hover-primary | `h2` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-primary | `button` | count | 13 | 12 |
+| page-received-and-due / desktop / hover-primary | `button.primary` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-primary | `input` | count | 4 | 0 |
+| page-received-and-due / desktop / hover-primary | `select` | count | 2 | 0 |
+| page-received-and-due / desktop / hover-primary | `label` | count | 6 | 0 |
+| page-received-and-due / desktop / hover-primary | `.panel` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-primary | `.notice` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-primary | `footer`[0] | box.y | 1019px | 627px |
+| page-received-and-due / desktop / hover-nav | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / desktop / hover-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-nav | `button` | count | 13 | 12 |
+| page-received-and-due / desktop / hover-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-nav | `input` | count | 4 | 0 |
+| page-received-and-due / desktop / hover-nav | `select` | count | 2 | 0 |
+| page-received-and-due / desktop / hover-nav | `label` | count | 6 | 0 |
+| page-received-and-due / desktop / hover-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / desktop / hover-nav | `footer`[0] | box.y | 1019px | 627px |
+| page-received-and-due / desktop / focus-nav | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / desktop / focus-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / desktop / focus-nav | `button` | count | 13 | 12 |
+| page-received-and-due / desktop / focus-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / desktop / focus-nav | `input` | count | 4 | 0 |
+| page-received-and-due / desktop / focus-nav | `select` | count | 2 | 0 |
+| page-received-and-due / desktop / focus-nav | `label` | count | 6 | 0 |
+| page-received-and-due / desktop / focus-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / desktop / focus-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / desktop / focus-nav | `footer`[0] | box.y | 1019px | 627px |
+| page-stock / desktop / default | `body`[0] | height | 1162.5px | 717px |
+| page-stock / desktop / default | `h2` | count | 2 | 1 |
+| page-stock / desktop / default | `button` | count | 15 | 12 |
+| page-stock / desktop / default | `input` | count | 1 | 0 |
+| page-stock / desktop / default | `select` | count | 1 | 0 |
+| page-stock / desktop / default | `label` | count | 3 | 0 |
+| page-stock / desktop / default | `.panel` | count | 2 | 1 |
+| page-stock / desktop / default | `.badge` | count | 1 | 0 |
+| page-stock / desktop / default | `.row` | count | 2 | 0 |
+| page-stock / desktop / default | `footer`[0] | box.y | 1073px | 627px |
+| page-stock / desktop / hover-primary | `body`[0] | height | 1162.5px | 717px |
+| page-stock / desktop / hover-primary | `h2` | count | 2 | 1 |
+| page-stock / desktop / hover-primary | `button` | count | 15 | 12 |
+| page-stock / desktop / hover-primary | `input` | count | 1 | 0 |
+| page-stock / desktop / hover-primary | `select` | count | 1 | 0 |
+| page-stock / desktop / hover-primary | `label` | count | 3 | 0 |
+| page-stock / desktop / hover-primary | `.panel` | count | 2 | 1 |
+| page-stock / desktop / hover-primary | `.badge` | count | 1 | 0 |
+| page-stock / desktop / hover-primary | `.row` | count | 2 | 0 |
+| page-stock / desktop / hover-primary | `footer`[0] | box.y | 1073px | 627px |
+| page-stock / desktop / hover-nav | `body`[0] | height | 1162.5px | 717px |
+| page-stock / desktop / hover-nav | `h2` | count | 2 | 1 |
+| page-stock / desktop / hover-nav | `button` | count | 15 | 12 |
+| page-stock / desktop / hover-nav | `input` | count | 1 | 0 |
+| page-stock / desktop / hover-nav | `select` | count | 1 | 0 |
+| page-stock / desktop / hover-nav | `label` | count | 3 | 0 |
+| page-stock / desktop / hover-nav | `.panel` | count | 2 | 1 |
+| page-stock / desktop / hover-nav | `.badge` | count | 1 | 0 |
+| page-stock / desktop / hover-nav | `.row` | count | 2 | 0 |
+| page-stock / desktop / hover-nav | `footer`[0] | box.y | 1073px | 627px |
+| page-stock / desktop / focus-nav | `body`[0] | height | 1162.5px | 717px |
+| page-stock / desktop / focus-nav | `h2` | count | 2 | 1 |
+| page-stock / desktop / focus-nav | `button` | count | 15 | 12 |
+| page-stock / desktop / focus-nav | `input` | count | 1 | 0 |
+| page-stock / desktop / focus-nav | `select` | count | 1 | 0 |
+| page-stock / desktop / focus-nav | `label` | count | 3 | 0 |
+| page-stock / desktop / focus-nav | `.panel` | count | 2 | 1 |
+| page-stock / desktop / focus-nav | `.badge` | count | 1 | 0 |
+| page-stock / desktop / focus-nav | `.row` | count | 2 | 0 |
+| page-stock / desktop / focus-nav | `footer`[0] | box.y | 1073px | 627px |
+| page-contacts / desktop / default | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / desktop / default | `h2` | count | 2 | 1 |
+| page-contacts / desktop / default | `button` | count | 14 | 12 |
+| page-contacts / desktop / default | `.panel` | count | 2 | 1 |
+| page-contacts / desktop / default | `.badge` | count | 1 | 0 |
+| page-contacts / desktop / default | `.row` | count | 2 | 0 |
+| page-contacts / desktop / default | `footer`[0] | box.y | 1026px | 627px |
+| page-contacts / desktop / hover-primary | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / desktop / hover-primary | `h2` | count | 2 | 1 |
+| page-contacts / desktop / hover-primary | `button` | count | 14 | 12 |
+| page-contacts / desktop / hover-primary | `.panel` | count | 2 | 1 |
+| page-contacts / desktop / hover-primary | `.badge` | count | 1 | 0 |
+| page-contacts / desktop / hover-primary | `.row` | count | 2 | 0 |
+| page-contacts / desktop / hover-primary | `footer`[0] | box.y | 1026px | 627px |
+| page-contacts / desktop / hover-nav | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / desktop / hover-nav | `h2` | count | 2 | 1 |
+| page-contacts / desktop / hover-nav | `button` | count | 14 | 12 |
+| page-contacts / desktop / hover-nav | `.panel` | count | 2 | 1 |
+| page-contacts / desktop / hover-nav | `.badge` | count | 1 | 0 |
+| page-contacts / desktop / hover-nav | `.row` | count | 2 | 0 |
+| page-contacts / desktop / hover-nav | `footer`[0] | box.y | 1026px | 627px |
+| page-contacts / desktop / focus-nav | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / desktop / focus-nav | `h2` | count | 2 | 1 |
+| page-contacts / desktop / focus-nav | `button` | count | 14 | 12 |
+| page-contacts / desktop / focus-nav | `.panel` | count | 2 | 1 |
+| page-contacts / desktop / focus-nav | `.badge` | count | 1 | 0 |
+| page-contacts / desktop / focus-nav | `.row` | count | 2 | 0 |
+| page-contacts / desktop / focus-nav | `footer`[0] | box.y | 1026px | 627px |
+| page-activity-history / desktop / default | `body`[0] | height | 1048px | 717px |
+| page-activity-history / desktop / default | `button` | count | 13 | 12 |
+| page-activity-history / desktop / default | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / desktop / default | `footer`[0] | box.y | 958px | 627px |
+| page-activity-history / desktop / hover-primary | `body`[0] | height | 1048px | 717px |
+| page-activity-history / desktop / hover-primary | `button` | count | 13 | 12 |
+| page-activity-history / desktop / hover-primary | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / desktop / hover-primary | `footer`[0] | box.y | 958px | 627px |
+| page-activity-history / desktop / hover-nav | `body`[0] | height | 1048px | 717px |
+| page-activity-history / desktop / hover-nav | `button` | count | 13 | 12 |
+| page-activity-history / desktop / hover-nav | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / desktop / hover-nav | `footer`[0] | box.y | 958px | 627px |
+| page-activity-history / desktop / focus-nav | `body`[0] | height | 1048px | 717px |
+| page-activity-history / desktop / focus-nav | `button` | count | 13 | 12 |
+| page-activity-history / desktop / focus-nav | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / desktop / focus-nav | `footer`[0] | box.y | 958px | 627px |
+| page-settings / desktop / default | `body`[0] | height | 1520px | 717px |
+| page-settings / desktop / default | `h2` | count | 3 | 1 |
+| page-settings / desktop / default | `button` | count | 17 | 12 |
+| page-settings / desktop / default | `input` | count | 4 | 0 |
+| page-settings / desktop / default | `label` | count | 4 | 0 |
+| page-settings / desktop / default | `.panel` | count | 3 | 1 |
+| page-settings / desktop / default | `.notice` | count | 2 | 1 |
+| page-settings / desktop / default | `footer`[0] | box.y | 1430px | 627px |
+| page-settings / desktop / hover-primary | `body`[0] | height | 1520px | 717px |
+| page-settings / desktop / hover-primary | `h2` | count | 3 | 1 |
+| page-settings / desktop / hover-primary | `button` | count | 17 | 12 |
+| page-settings / desktop / hover-primary | `input` | count | 4 | 0 |
+| page-settings / desktop / hover-primary | `label` | count | 4 | 0 |
+| page-settings / desktop / hover-primary | `.panel` | count | 3 | 1 |
+| page-settings / desktop / hover-primary | `.notice` | count | 2 | 1 |
+| page-settings / desktop / hover-primary | `footer`[0] | box.y | 1430px | 627px |
+| page-settings / desktop / hover-nav | `body`[0] | height | 1520px | 717px |
+| page-settings / desktop / hover-nav | `h2` | count | 3 | 1 |
+| page-settings / desktop / hover-nav | `button` | count | 17 | 12 |
+| page-settings / desktop / hover-nav | `input` | count | 4 | 0 |
+| page-settings / desktop / hover-nav | `label` | count | 4 | 0 |
+| page-settings / desktop / hover-nav | `.panel` | count | 3 | 1 |
+| page-settings / desktop / hover-nav | `.notice` | count | 2 | 1 |
+| page-settings / desktop / hover-nav | `footer`[0] | box.y | 1430px | 627px |
+| page-settings / desktop / focus-nav | `body`[0] | height | 1520px | 717px |
+| page-settings / desktop / focus-nav | `h2` | count | 3 | 1 |
+| page-settings / desktop / focus-nav | `button` | count | 17 | 12 |
+| page-settings / desktop / focus-nav | `input` | count | 4 | 0 |
+| page-settings / desktop / focus-nav | `label` | count | 4 | 0 |
+| page-settings / desktop / focus-nav | `.panel` | count | 3 | 1 |
+| page-settings / desktop / focus-nav | `.notice` | count | 2 | 1 |
+| page-settings / desktop / focus-nav | `footer`[0] | box.y | 1430px | 627px |
+| dialogs / desktop / new-booking | `h2` | count | 3 | 2 |
+| dialogs / desktop / new-booking | `button` | count | 18 | 16 |
+| dialogs / desktop / new-booking | `button.primary` | count | 2 | 1 |
+| dialogs / desktop / new-booking | `input` | count | 4 | 0 |
+| dialogs / desktop / new-booking | `select` | count | 6 | 0 |
+| dialogs / desktop / new-booking | `label` | count | 11 | 0 |
+| dialogs / desktop / new-booking | `.notice` | count | 2 | 1 |
+| dialogs / desktop / new-booking | `dialog`[0] | margin-top | 45px | auto |
+| dialogs / desktop / new-booking | `dialog`[0] | margin-right | 380px | auto |
+| dialogs / desktop / new-booking | `dialog`[0] | margin-bottom | 45px | auto |
+| dialogs / desktop / new-booking | `dialog`[0] | margin-left | 380px | auto |
+| dialogs / desktop / new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
+| dialogs / desktop / new-booking | `dialog`[0] | height | 810px | fit-content |
+| dialogs / desktop / new-booking | `dialog`[0] | box.x | 380px | 0px |
+| dialogs / desktop / new-booking | `dialog`[0] | box.y | 45px | 0px |
+| page-today / laptop / default | `body`[0] | height | 1130px | 717px |
+| page-today / laptop / default | `h2`[0] | box.y | 594px | 506px |
+| page-today / laptop / default | `button` | count | 13 | 12 |
+| page-today / laptop / default | `input` | count | 1 | 0 |
+| page-today / laptop / default | `label` | count | 1 | 0 |
+| page-today / laptop / default | `.panel`[0] | height | 407px | 126.5px |
+| page-today / laptop / default | `.panel`[0] | box.y | 569px | 481px |
+| page-today / laptop / default | `.badge` | count | 2 | 0 |
+| page-today / laptop / default | `.row` | count | 4 | 0 |
+| page-today / laptop / default | `footer`[0] | box.y | 1040px | 627px |
+| page-today / laptop / hover-primary | `body`[0] | height | 1130px | 717px |
+| page-today / laptop / hover-primary | `h2`[0] | box.y | 594px | 506px |
+| page-today / laptop / hover-primary | `button` | count | 13 | 12 |
+| page-today / laptop / hover-primary | `input` | count | 1 | 0 |
+| page-today / laptop / hover-primary | `label` | count | 1 | 0 |
+| page-today / laptop / hover-primary | `.panel`[0] | height | 407px | 126.5px |
+| page-today / laptop / hover-primary | `.panel`[0] | box.y | 569px | 481px |
+| page-today / laptop / hover-primary | `.badge` | count | 2 | 0 |
+| page-today / laptop / hover-primary | `.row` | count | 4 | 0 |
+| page-today / laptop / hover-primary | `footer`[0] | box.y | 1040px | 627px |
+| page-today / laptop / hover-nav | `body`[0] | height | 1130px | 717px |
+| page-today / laptop / hover-nav | `h2`[0] | box.y | 594px | 506px |
+| page-today / laptop / hover-nav | `button` | count | 13 | 12 |
+| page-today / laptop / hover-nav | `input` | count | 1 | 0 |
+| page-today / laptop / hover-nav | `label` | count | 1 | 0 |
+| page-today / laptop / hover-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / laptop / hover-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-today / laptop / hover-nav | `.badge` | count | 2 | 0 |
+| page-today / laptop / hover-nav | `.row` | count | 4 | 0 |
+| page-today / laptop / hover-nav | `footer`[0] | box.y | 1040px | 627px |
+| page-today / laptop / focus-nav | `body`[0] | height | 1130px | 717px |
+| page-today / laptop / focus-nav | `h2`[0] | box.y | 594px | 506px |
+| page-today / laptop / focus-nav | `button` | count | 13 | 12 |
+| page-today / laptop / focus-nav | `input` | count | 1 | 0 |
+| page-today / laptop / focus-nav | `label` | count | 1 | 0 |
+| page-today / laptop / focus-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / laptop / focus-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-today / laptop / focus-nav | `.badge` | count | 2 | 0 |
+| page-today / laptop / focus-nav | `.row` | count | 4 | 0 |
+| page-today / laptop / focus-nav | `footer`[0] | box.y | 1040px | 627px |
+| page-gold-ledger / laptop / default | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / laptop / default | `h2` | count | 2 | 1 |
+| page-gold-ledger / laptop / default | `button` | count | 15 | 12 |
+| page-gold-ledger / laptop / default | `.panel` | count | 2 | 1 |
+| page-gold-ledger / laptop / default | `footer`[0] | box.y | 1030px | 627px |
+| page-gold-ledger / laptop / hover-primary | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / laptop / hover-primary | `h2` | count | 2 | 1 |
+| page-gold-ledger / laptop / hover-primary | `button` | count | 15 | 12 |
+| page-gold-ledger / laptop / hover-primary | `.panel` | count | 2 | 1 |
+| page-gold-ledger / laptop / hover-primary | `footer`[0] | box.y | 1030px | 627px |
+| page-gold-ledger / laptop / hover-nav | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / laptop / hover-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / laptop / hover-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / laptop / hover-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / laptop / hover-nav | `footer`[0] | box.y | 1030px | 627px |
+| page-gold-ledger / laptop / focus-nav | `body`[0] | height | 1120px | 717px |
+| page-gold-ledger / laptop / focus-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / laptop / focus-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / laptop / focus-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / laptop / focus-nav | `footer`[0] | box.y | 1030px | 627px |
+| page-silver-ledger / laptop / default | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / laptop / default | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / laptop / default | `h3` | count | 1 | 0 |
+| page-silver-ledger / laptop / default | `button` | count | 17 | 12 |
+| page-silver-ledger / laptop / default | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / laptop / default | `input` | count | 4 | 0 |
+| page-silver-ledger / laptop / default | `select` | count | 1 | 0 |
+| page-silver-ledger / laptop / default | `label` | count | 5 | 0 |
+| page-silver-ledger / laptop / default | `.panel` | count | 3 | 1 |
+| page-silver-ledger / laptop / default | `.badge` | count | 1 | 0 |
+| page-silver-ledger / laptop / default | `.stat` | count | 2 | 0 |
+| page-silver-ledger / laptop / default | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / laptop / default | `.row` | count | 1 | 0 |
+| page-silver-ledger / laptop / default | `footer`[0] | box.y | 1160px | 627px |
+| page-silver-ledger / laptop / hover-primary | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / laptop / hover-primary | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / laptop / hover-primary | `h3` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-primary | `button` | count | 17 | 12 |
+| page-silver-ledger / laptop / hover-primary | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / laptop / hover-primary | `input` | count | 4 | 0 |
+| page-silver-ledger / laptop / hover-primary | `select` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-primary | `label` | count | 5 | 0 |
+| page-silver-ledger / laptop / hover-primary | `.panel` | count | 3 | 1 |
+| page-silver-ledger / laptop / hover-primary | `.badge` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-primary | `.stat` | count | 2 | 0 |
+| page-silver-ledger / laptop / hover-primary | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / laptop / hover-primary | `.row` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-primary | `footer`[0] | box.y | 1160px | 627px |
+| page-silver-ledger / laptop / hover-nav | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / laptop / hover-nav | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / laptop / hover-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / laptop / hover-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / laptop / hover-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / laptop / hover-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / laptop / hover-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / laptop / hover-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / laptop / hover-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / laptop / hover-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / laptop / hover-nav | `footer`[0] | box.y | 1160px | 627px |
+| page-silver-ledger / laptop / focus-nav | `body`[0] | height | 1249.5px | 717px |
+| page-silver-ledger / laptop / focus-nav | `h2`[0] | box.y | 618px | 506px |
+| page-silver-ledger / laptop / focus-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / laptop / focus-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / laptop / focus-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / laptop / focus-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / laptop / focus-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / laptop / focus-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / laptop / focus-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / laptop / focus-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / laptop / focus-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / laptop / focus-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / laptop / focus-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / laptop / focus-nav | `footer`[0] | box.y | 1160px | 627px |
+| page-reference-rate-pending / laptop / default | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / laptop / default | `button` | count | 13 | 12 |
+| page-reference-rate-pending / laptop / default | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / default | `input` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / default | `label` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / default | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / laptop / default | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / default | `footer`[0] | box.y | 852px | 627px |
+| page-reference-rate-pending / laptop / hover-primary | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / laptop / hover-primary | `button` | count | 13 | 12 |
+| page-reference-rate-pending / laptop / hover-primary | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / hover-primary | `input` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / hover-primary | `label` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / hover-primary | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / laptop / hover-primary | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / hover-primary | `footer`[0] | box.y | 852px | 627px |
+| page-reference-rate-pending / laptop / hover-nav | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / laptop / hover-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / laptop / hover-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / hover-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / hover-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / hover-nav | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / laptop / hover-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / hover-nav | `footer`[0] | box.y | 852px | 627px |
+| page-reference-rate-pending / laptop / focus-nav | `body`[0] | height | 942px | 717px |
+| page-reference-rate-pending / laptop / focus-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / laptop / focus-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / focus-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / focus-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / laptop / focus-nav | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / laptop / focus-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / laptop / focus-nav | `footer`[0] | box.y | 852px | 627px |
+| page-deliveries / laptop / default | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / laptop / default | `h2`[0] | width | 235.688px | 1166px |
+| page-deliveries / laptop / default | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / laptop / default | `button` | count | 18 | 12 |
+| page-deliveries / laptop / default | `button.primary` | count | 2 | 1 |
+| page-deliveries / laptop / default | `input` | count | 1 | 0 |
+| page-deliveries / laptop / default | `label` | count | 1 | 0 |
+| page-deliveries / laptop / default | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / laptop / default | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / laptop / default | `.notice` | count | 2 | 1 |
+| page-deliveries / laptop / default | `.badge` | count | 1 | 0 |
+| page-deliveries / laptop / default | `.row` | count | 1 | 0 |
+| page-deliveries / laptop / default | `footer`[0] | box.y | 1020px | 627px |
+| page-deliveries / laptop / hover-primary | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / laptop / hover-primary | `h2`[0] | width | 235.688px | 1166px |
+| page-deliveries / laptop / hover-primary | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / laptop / hover-primary | `button` | count | 18 | 12 |
+| page-deliveries / laptop / hover-primary | `button.primary` | count | 2 | 1 |
+| page-deliveries / laptop / hover-primary | `input` | count | 1 | 0 |
+| page-deliveries / laptop / hover-primary | `label` | count | 1 | 0 |
+| page-deliveries / laptop / hover-primary | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / laptop / hover-primary | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / laptop / hover-primary | `.notice` | count | 2 | 1 |
+| page-deliveries / laptop / hover-primary | `.badge` | count | 1 | 0 |
+| page-deliveries / laptop / hover-primary | `.row` | count | 1 | 0 |
+| page-deliveries / laptop / hover-primary | `footer`[0] | box.y | 1020px | 627px |
+| page-deliveries / laptop / hover-nav | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / laptop / hover-nav | `h2`[0] | width | 235.688px | 1166px |
+| page-deliveries / laptop / hover-nav | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / laptop / hover-nav | `button` | count | 18 | 12 |
+| page-deliveries / laptop / hover-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / laptop / hover-nav | `input` | count | 1 | 0 |
+| page-deliveries / laptop / hover-nav | `label` | count | 1 | 0 |
+| page-deliveries / laptop / hover-nav | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / laptop / hover-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / laptop / hover-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / laptop / hover-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / laptop / hover-nav | `.row` | count | 1 | 0 |
+| page-deliveries / laptop / hover-nav | `footer`[0] | box.y | 1020px | 627px |
+| page-deliveries / laptop / focus-nav | `body`[0] | height | 1109.5px | 717px |
+| page-deliveries / laptop / focus-nav | `h2`[0] | width | 235.688px | 1166px |
+| page-deliveries / laptop / focus-nav | `h2`[0] | box.y | 610px | 506px |
+| page-deliveries / laptop / focus-nav | `button` | count | 18 | 12 |
+| page-deliveries / laptop / focus-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / laptop / focus-nav | `input` | count | 1 | 0 |
+| page-deliveries / laptop / focus-nav | `label` | count | 1 | 0 |
+| page-deliveries / laptop / focus-nav | `.panel`[0] | height | 430.5px | 126.5px |
+| page-deliveries / laptop / focus-nav | `.panel`[0] | box.y | 569px | 481px |
+| page-deliveries / laptop / focus-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / laptop / focus-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / laptop / focus-nav | `.row` | count | 1 | 0 |
+| page-deliveries / laptop / focus-nav | `footer`[0] | box.y | 1020px | 627px |
+| page-received-and-due / laptop / default | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / laptop / default | `h2` | count | 2 | 1 |
+| page-received-and-due / laptop / default | `button` | count | 13 | 12 |
+| page-received-and-due / laptop / default | `button.primary` | count | 2 | 1 |
+| page-received-and-due / laptop / default | `input` | count | 4 | 0 |
+| page-received-and-due / laptop / default | `select` | count | 2 | 0 |
+| page-received-and-due / laptop / default | `label` | count | 6 | 0 |
+| page-received-and-due / laptop / default | `.panel` | count | 2 | 1 |
+| page-received-and-due / laptop / default | `.notice` | count | 2 | 1 |
+| page-received-and-due / laptop / default | `footer`[0] | box.y | 1019px | 627px |
+| page-received-and-due / laptop / hover-primary | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / laptop / hover-primary | `h2` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-primary | `button` | count | 13 | 12 |
+| page-received-and-due / laptop / hover-primary | `button.primary` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-primary | `input` | count | 4 | 0 |
+| page-received-and-due / laptop / hover-primary | `select` | count | 2 | 0 |
+| page-received-and-due / laptop / hover-primary | `label` | count | 6 | 0 |
+| page-received-and-due / laptop / hover-primary | `.panel` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-primary | `.notice` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-primary | `footer`[0] | box.y | 1019px | 627px |
+| page-received-and-due / laptop / hover-nav | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / laptop / hover-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-nav | `button` | count | 13 | 12 |
+| page-received-and-due / laptop / hover-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-nav | `input` | count | 4 | 0 |
+| page-received-and-due / laptop / hover-nav | `select` | count | 2 | 0 |
+| page-received-and-due / laptop / hover-nav | `label` | count | 6 | 0 |
+| page-received-and-due / laptop / hover-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / laptop / hover-nav | `footer`[0] | box.y | 1019px | 627px |
+| page-received-and-due / laptop / focus-nav | `body`[0] | height | 1108.5px | 717px |
+| page-received-and-due / laptop / focus-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / laptop / focus-nav | `button` | count | 13 | 12 |
+| page-received-and-due / laptop / focus-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / laptop / focus-nav | `input` | count | 4 | 0 |
+| page-received-and-due / laptop / focus-nav | `select` | count | 2 | 0 |
+| page-received-and-due / laptop / focus-nav | `label` | count | 6 | 0 |
+| page-received-and-due / laptop / focus-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / laptop / focus-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / laptop / focus-nav | `footer`[0] | box.y | 1019px | 627px |
+| page-stock / laptop / default | `body`[0] | height | 1182px | 717px |
+| page-stock / laptop / default | `h2` | count | 2 | 1 |
+| page-stock / laptop / default | `button` | count | 15 | 12 |
+| page-stock / laptop / default | `input` | count | 1 | 0 |
+| page-stock / laptop / default | `select` | count | 1 | 0 |
+| page-stock / laptop / default | `label` | count | 3 | 0 |
+| page-stock / laptop / default | `.panel` | count | 2 | 1 |
+| page-stock / laptop / default | `.badge` | count | 1 | 0 |
+| page-stock / laptop / default | `.row` | count | 2 | 0 |
+| page-stock / laptop / default | `footer`[0] | box.y | 1092px | 627px |
+| page-stock / laptop / hover-primary | `body`[0] | height | 1182px | 717px |
+| page-stock / laptop / hover-primary | `h2` | count | 2 | 1 |
+| page-stock / laptop / hover-primary | `button` | count | 15 | 12 |
+| page-stock / laptop / hover-primary | `input` | count | 1 | 0 |
+| page-stock / laptop / hover-primary | `select` | count | 1 | 0 |
+| page-stock / laptop / hover-primary | `label` | count | 3 | 0 |
+| page-stock / laptop / hover-primary | `.panel` | count | 2 | 1 |
+| page-stock / laptop / hover-primary | `.badge` | count | 1 | 0 |
+| page-stock / laptop / hover-primary | `.row` | count | 2 | 0 |
+| page-stock / laptop / hover-primary | `footer`[0] | box.y | 1092px | 627px |
+| page-stock / laptop / hover-nav | `body`[0] | height | 1182px | 717px |
+| page-stock / laptop / hover-nav | `h2` | count | 2 | 1 |
+| page-stock / laptop / hover-nav | `button` | count | 15 | 12 |
+| page-stock / laptop / hover-nav | `input` | count | 1 | 0 |
+| page-stock / laptop / hover-nav | `select` | count | 1 | 0 |
+| page-stock / laptop / hover-nav | `label` | count | 3 | 0 |
+| page-stock / laptop / hover-nav | `.panel` | count | 2 | 1 |
+| page-stock / laptop / hover-nav | `.badge` | count | 1 | 0 |
+| page-stock / laptop / hover-nav | `.row` | count | 2 | 0 |
+| page-stock / laptop / hover-nav | `footer`[0] | box.y | 1092px | 627px |
+| page-stock / laptop / focus-nav | `body`[0] | height | 1182px | 717px |
+| page-stock / laptop / focus-nav | `h2` | count | 2 | 1 |
+| page-stock / laptop / focus-nav | `button` | count | 15 | 12 |
+| page-stock / laptop / focus-nav | `input` | count | 1 | 0 |
+| page-stock / laptop / focus-nav | `select` | count | 1 | 0 |
+| page-stock / laptop / focus-nav | `label` | count | 3 | 0 |
+| page-stock / laptop / focus-nav | `.panel` | count | 2 | 1 |
+| page-stock / laptop / focus-nav | `.badge` | count | 1 | 0 |
+| page-stock / laptop / focus-nav | `.row` | count | 2 | 0 |
+| page-stock / laptop / focus-nav | `footer`[0] | box.y | 1092px | 627px |
+| page-contacts / laptop / default | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / laptop / default | `h2` | count | 2 | 1 |
+| page-contacts / laptop / default | `button` | count | 14 | 12 |
+| page-contacts / laptop / default | `.panel` | count | 2 | 1 |
+| page-contacts / laptop / default | `.badge` | count | 1 | 0 |
+| page-contacts / laptop / default | `.row` | count | 2 | 0 |
+| page-contacts / laptop / default | `footer`[0] | box.y | 1026px | 627px |
+| page-contacts / laptop / hover-primary | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / laptop / hover-primary | `h2` | count | 2 | 1 |
+| page-contacts / laptop / hover-primary | `button` | count | 14 | 12 |
+| page-contacts / laptop / hover-primary | `.panel` | count | 2 | 1 |
+| page-contacts / laptop / hover-primary | `.badge` | count | 1 | 0 |
+| page-contacts / laptop / hover-primary | `.row` | count | 2 | 0 |
+| page-contacts / laptop / hover-primary | `footer`[0] | box.y | 1026px | 627px |
+| page-contacts / laptop / hover-nav | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / laptop / hover-nav | `h2` | count | 2 | 1 |
+| page-contacts / laptop / hover-nav | `button` | count | 14 | 12 |
+| page-contacts / laptop / hover-nav | `.panel` | count | 2 | 1 |
+| page-contacts / laptop / hover-nav | `.badge` | count | 1 | 0 |
+| page-contacts / laptop / hover-nav | `.row` | count | 2 | 0 |
+| page-contacts / laptop / hover-nav | `footer`[0] | box.y | 1026px | 627px |
+| page-contacts / laptop / focus-nav | `body`[0] | height | 1115.5px | 717px |
+| page-contacts / laptop / focus-nav | `h2` | count | 2 | 1 |
+| page-contacts / laptop / focus-nav | `button` | count | 14 | 12 |
+| page-contacts / laptop / focus-nav | `.panel` | count | 2 | 1 |
+| page-contacts / laptop / focus-nav | `.badge` | count | 1 | 0 |
+| page-contacts / laptop / focus-nav | `.row` | count | 2 | 0 |
+| page-contacts / laptop / focus-nav | `footer`[0] | box.y | 1026px | 627px |
+| page-activity-history / laptop / default | `body`[0] | height | 1048px | 717px |
+| page-activity-history / laptop / default | `button` | count | 13 | 12 |
+| page-activity-history / laptop / default | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / laptop / default | `footer`[0] | box.y | 958px | 627px |
+| page-activity-history / laptop / hover-primary | `body`[0] | height | 1048px | 717px |
+| page-activity-history / laptop / hover-primary | `button` | count | 13 | 12 |
+| page-activity-history / laptop / hover-primary | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / laptop / hover-primary | `footer`[0] | box.y | 958px | 627px |
+| page-activity-history / laptop / hover-nav | `body`[0] | height | 1048px | 717px |
+| page-activity-history / laptop / hover-nav | `button` | count | 13 | 12 |
+| page-activity-history / laptop / hover-nav | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / laptop / hover-nav | `footer`[0] | box.y | 958px | 627px |
+| page-activity-history / laptop / focus-nav | `body`[0] | height | 1048px | 717px |
+| page-activity-history / laptop / focus-nav | `button` | count | 13 | 12 |
+| page-activity-history / laptop / focus-nav | `.panel`[0] | height | 457.5px | 126.5px |
+| page-activity-history / laptop / focus-nav | `footer`[0] | box.y | 958px | 627px |
+| page-settings / laptop / default | `body`[0] | height | 1539.5px | 717px |
+| page-settings / laptop / default | `h2` | count | 3 | 1 |
+| page-settings / laptop / default | `button` | count | 17 | 12 |
+| page-settings / laptop / default | `input` | count | 4 | 0 |
+| page-settings / laptop / default | `label` | count | 4 | 0 |
+| page-settings / laptop / default | `.panel` | count | 3 | 1 |
+| page-settings / laptop / default | `.notice` | count | 2 | 1 |
+| page-settings / laptop / default | `footer`[0] | box.y | 1450px | 627px |
+| page-settings / laptop / hover-primary | `body`[0] | height | 1539.5px | 717px |
+| page-settings / laptop / hover-primary | `h2` | count | 3 | 1 |
+| page-settings / laptop / hover-primary | `button` | count | 17 | 12 |
+| page-settings / laptop / hover-primary | `input` | count | 4 | 0 |
+| page-settings / laptop / hover-primary | `label` | count | 4 | 0 |
+| page-settings / laptop / hover-primary | `.panel` | count | 3 | 1 |
+| page-settings / laptop / hover-primary | `.notice` | count | 2 | 1 |
+| page-settings / laptop / hover-primary | `footer`[0] | box.y | 1450px | 627px |
+| page-settings / laptop / hover-nav | `body`[0] | height | 1539.5px | 717px |
+| page-settings / laptop / hover-nav | `h2` | count | 3 | 1 |
+| page-settings / laptop / hover-nav | `button` | count | 17 | 12 |
+| page-settings / laptop / hover-nav | `input` | count | 4 | 0 |
+| page-settings / laptop / hover-nav | `label` | count | 4 | 0 |
+| page-settings / laptop / hover-nav | `.panel` | count | 3 | 1 |
+| page-settings / laptop / hover-nav | `.notice` | count | 2 | 1 |
+| page-settings / laptop / hover-nav | `footer`[0] | box.y | 1450px | 627px |
+| page-settings / laptop / focus-nav | `body`[0] | height | 1539.5px | 717px |
+| page-settings / laptop / focus-nav | `h2` | count | 3 | 1 |
+| page-settings / laptop / focus-nav | `button` | count | 17 | 12 |
+| page-settings / laptop / focus-nav | `input` | count | 4 | 0 |
+| page-settings / laptop / focus-nav | `label` | count | 4 | 0 |
+| page-settings / laptop / focus-nav | `.panel` | count | 3 | 1 |
+| page-settings / laptop / focus-nav | `.notice` | count | 2 | 1 |
+| page-settings / laptop / focus-nav | `footer`[0] | box.y | 1450px | 627px |
+| dialogs / laptop / new-booking | `h2` | count | 3 | 2 |
+| dialogs / laptop / new-booking | `button` | count | 18 | 16 |
+| dialogs / laptop / new-booking | `button.primary` | count | 2 | 1 |
+| dialogs / laptop / new-booking | `input` | count | 4 | 0 |
+| dialogs / laptop / new-booking | `select` | count | 6 | 0 |
+| dialogs / laptop / new-booking | `label` | count | 11 | 0 |
+| dialogs / laptop / new-booking | `.notice` | count | 2 | 1 |
+| dialogs / laptop / new-booking | `dialog`[0] | margin-top | 45px | auto |
+| dialogs / laptop / new-booking | `dialog`[0] | margin-right | 300px | auto |
+| dialogs / laptop / new-booking | `dialog`[0] | margin-bottom | 45px | auto |
+| dialogs / laptop / new-booking | `dialog`[0] | margin-left | 300px | auto |
+| dialogs / laptop / new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
+| dialogs / laptop / new-booking | `dialog`[0] | height | 810px | fit-content |
+| dialogs / laptop / new-booking | `dialog`[0] | box.x | 300px | 0px |
+| dialogs / laptop / new-booking | `dialog`[0] | box.y | 45px | 0px |
+| page-today / tablet-l / default | `body`[0] | height | 1122px | 709px |
+| page-today / tablet-l / default | `h2`[0] | box.y | 590px | 502px |
+| page-today / tablet-l / default | `button` | count | 13 | 12 |
+| page-today / tablet-l / default | `input` | count | 1 | 0 |
+| page-today / tablet-l / default | `label` | count | 1 | 0 |
+| page-today / tablet-l / default | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet-l / default | `.panel`[0] | box.y | 565px | 477px |
+| page-today / tablet-l / default | `.badge` | count | 2 | 0 |
+| page-today / tablet-l / default | `.row` | count | 4 | 0 |
+| page-today / tablet-l / default | `footer`[0] | box.y | 1036px | 623px |
+| page-today / tablet-l / hover-primary | `body`[0] | height | 1122px | 709px |
+| page-today / tablet-l / hover-primary | `h2`[0] | box.y | 590px | 502px |
+| page-today / tablet-l / hover-primary | `button` | count | 13 | 12 |
+| page-today / tablet-l / hover-primary | `input` | count | 1 | 0 |
+| page-today / tablet-l / hover-primary | `label` | count | 1 | 0 |
+| page-today / tablet-l / hover-primary | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet-l / hover-primary | `.panel`[0] | box.y | 565px | 477px |
+| page-today / tablet-l / hover-primary | `.badge` | count | 2 | 0 |
+| page-today / tablet-l / hover-primary | `.row` | count | 4 | 0 |
+| page-today / tablet-l / hover-primary | `footer`[0] | box.y | 1036px | 623px |
+| page-today / tablet-l / hover-nav | `body`[0] | height | 1122px | 709px |
+| page-today / tablet-l / hover-nav | `h2`[0] | box.y | 590px | 502px |
+| page-today / tablet-l / hover-nav | `button` | count | 13 | 12 |
+| page-today / tablet-l / hover-nav | `input` | count | 1 | 0 |
+| page-today / tablet-l / hover-nav | `label` | count | 1 | 0 |
+| page-today / tablet-l / hover-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet-l / hover-nav | `.panel`[0] | box.y | 565px | 477px |
+| page-today / tablet-l / hover-nav | `.badge` | count | 2 | 0 |
+| page-today / tablet-l / hover-nav | `.row` | count | 4 | 0 |
+| page-today / tablet-l / hover-nav | `footer`[0] | box.y | 1036px | 623px |
+| page-today / tablet-l / focus-nav | `body`[0] | height | 1122px | 709px |
+| page-today / tablet-l / focus-nav | `h2`[0] | box.y | 590px | 502px |
+| page-today / tablet-l / focus-nav | `button` | count | 13 | 12 |
+| page-today / tablet-l / focus-nav | `input` | count | 1 | 0 |
+| page-today / tablet-l / focus-nav | `label` | count | 1 | 0 |
+| page-today / tablet-l / focus-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet-l / focus-nav | `.panel`[0] | box.y | 565px | 477px |
+| page-today / tablet-l / focus-nav | `.badge` | count | 2 | 0 |
+| page-today / tablet-l / focus-nav | `.row` | count | 4 | 0 |
+| page-today / tablet-l / focus-nav | `footer`[0] | box.y | 1036px | 623px |
+| page-gold-ledger / tablet-l / default | `body`[0] | height | 1189px | 709px |
+| page-gold-ledger / tablet-l / default | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / default | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet-l / default | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / default | `footer`[0] | box.y | 1103px | 623px |
+| page-gold-ledger / tablet-l / hover-primary | `body`[0] | height | 1189px | 709px |
+| page-gold-ledger / tablet-l / hover-primary | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / hover-primary | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / hover-primary | `footer`[0] | box.y | 1103px | 623px |
+| page-gold-ledger / tablet-l / hover-nav | `body`[0] | height | 1189px | 709px |
+| page-gold-ledger / tablet-l / hover-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / hover-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / hover-nav | `footer`[0] | box.y | 1103px | 623px |
+| page-gold-ledger / tablet-l / focus-nav | `body`[0] | height | 1189px | 709px |
+| page-gold-ledger / tablet-l / focus-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / focus-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet-l / focus-nav | `footer`[0] | box.y | 1103px | 623px |
+| page-silver-ledger / tablet-l / default | `body`[0] | height | 1318.5px | 709px |
+| page-silver-ledger / tablet-l / default | `h2`[0] | box.y | 614px | 502px |
+| page-silver-ledger / tablet-l / default | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / default | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet-l / default | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / default | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet-l / default | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / default | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet-l / default | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / default | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / default | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet-l / default | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / default | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / default | `footer`[0] | box.y | 1233px | 623px |
+| page-silver-ledger / tablet-l / hover-primary | `body`[0] | height | 1318.5px | 709px |
+| page-silver-ledger / tablet-l / hover-primary | `h2`[0] | box.y | 614px | 502px |
+| page-silver-ledger / tablet-l / hover-primary | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-primary | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet-l / hover-primary | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / hover-primary | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet-l / hover-primary | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-primary | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet-l / hover-primary | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-primary | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet-l / hover-primary | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / hover-primary | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-primary | `footer`[0] | box.y | 1233px | 623px |
+| page-silver-ledger / tablet-l / hover-nav | `body`[0] | height | 1318.5px | 709px |
+| page-silver-ledger / tablet-l / hover-nav | `h2`[0] | box.y | 614px | 502px |
+| page-silver-ledger / tablet-l / hover-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet-l / hover-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / hover-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet-l / hover-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet-l / hover-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet-l / hover-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / hover-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / hover-nav | `footer`[0] | box.y | 1233px | 623px |
+| page-silver-ledger / tablet-l / focus-nav | `body`[0] | height | 1318.5px | 709px |
+| page-silver-ledger / tablet-l / focus-nav | `h2`[0] | box.y | 614px | 502px |
+| page-silver-ledger / tablet-l / focus-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / focus-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet-l / focus-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / focus-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet-l / focus-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / focus-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet-l / focus-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / focus-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet-l / focus-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet-l / focus-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet-l / focus-nav | `footer`[0] | box.y | 1233px | 623px |
+| page-reference-rate-pending / tablet-l / default | `body`[0] | height | 934px | 709px |
+| page-reference-rate-pending / tablet-l / default | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet-l / default | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / default | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / default | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / default | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / tablet-l / default | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / default | `footer`[0] | box.y | 848px | 623px |
+| page-reference-rate-pending / tablet-l / hover-primary | `body`[0] | height | 934px | 709px |
+| page-reference-rate-pending / tablet-l / hover-primary | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet-l / hover-primary | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / hover-primary | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / hover-primary | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / hover-primary | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / tablet-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / hover-primary | `footer`[0] | box.y | 848px | 623px |
+| page-reference-rate-pending / tablet-l / hover-nav | `body`[0] | height | 934px | 709px |
+| page-reference-rate-pending / tablet-l / hover-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet-l / hover-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / hover-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / hover-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / hover-nav | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / tablet-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / hover-nav | `footer`[0] | box.y | 848px | 623px |
+| page-reference-rate-pending / tablet-l / focus-nav | `body`[0] | height | 934px | 709px |
+| page-reference-rate-pending / tablet-l / focus-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet-l / focus-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / focus-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / focus-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet-l / focus-nav | `.panel`[0] | height | 351.5px | 126.5px |
+| page-reference-rate-pending / tablet-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet-l / focus-nav | `footer`[0] | box.y | 848px | 623px |
+| page-deliveries / tablet-l / default | `body`[0] | height | 1272.5px | 709px |
+| page-deliveries / tablet-l / default | `h2`[0] | width | 235.688px | 810px |
+| page-deliveries / tablet-l / default | `h2`[0] | box.y | 606px | 502px |
+| page-deliveries / tablet-l / default | `button` | count | 18 | 12 |
+| page-deliveries / tablet-l / default | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet-l / default | `input` | count | 1 | 0 |
+| page-deliveries / tablet-l / default | `label` | count | 1 | 0 |
+| page-deliveries / tablet-l / default | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet-l / default | `.panel`[0] | box.y | 565px | 477px |
+| page-deliveries / tablet-l / default | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet-l / default | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet-l / default | `.row` | count | 1 | 0 |
+| page-deliveries / tablet-l / default | `footer`[0] | box.y | 1187px | 623px |
+| page-deliveries / tablet-l / hover-primary | `body`[0] | height | 1272.5px | 709px |
+| page-deliveries / tablet-l / hover-primary | `h2`[0] | width | 235.688px | 810px |
+| page-deliveries / tablet-l / hover-primary | `h2`[0] | box.y | 606px | 502px |
+| page-deliveries / tablet-l / hover-primary | `button` | count | 18 | 12 |
+| page-deliveries / tablet-l / hover-primary | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet-l / hover-primary | `input` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-primary | `label` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-primary | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet-l / hover-primary | `.panel`[0] | box.y | 565px | 477px |
+| page-deliveries / tablet-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-primary | `.row` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-primary | `footer`[0] | box.y | 1187px | 623px |
+| page-deliveries / tablet-l / hover-nav | `body`[0] | height | 1272.5px | 709px |
+| page-deliveries / tablet-l / hover-nav | `h2`[0] | width | 235.688px | 810px |
+| page-deliveries / tablet-l / hover-nav | `h2`[0] | box.y | 606px | 502px |
+| page-deliveries / tablet-l / hover-nav | `button` | count | 18 | 12 |
+| page-deliveries / tablet-l / hover-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet-l / hover-nav | `input` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-nav | `label` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-nav | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet-l / hover-nav | `.panel`[0] | box.y | 565px | 477px |
+| page-deliveries / tablet-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-nav | `.row` | count | 1 | 0 |
+| page-deliveries / tablet-l / hover-nav | `footer`[0] | box.y | 1187px | 623px |
+| page-deliveries / tablet-l / focus-nav | `body`[0] | height | 1272.5px | 709px |
+| page-deliveries / tablet-l / focus-nav | `h2`[0] | width | 235.688px | 810px |
+| page-deliveries / tablet-l / focus-nav | `h2`[0] | box.y | 606px | 502px |
+| page-deliveries / tablet-l / focus-nav | `button` | count | 18 | 12 |
+| page-deliveries / tablet-l / focus-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet-l / focus-nav | `input` | count | 1 | 0 |
+| page-deliveries / tablet-l / focus-nav | `label` | count | 1 | 0 |
+| page-deliveries / tablet-l / focus-nav | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet-l / focus-nav | `.panel`[0] | box.y | 565px | 477px |
+| page-deliveries / tablet-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet-l / focus-nav | `.row` | count | 1 | 0 |
+| page-deliveries / tablet-l / focus-nav | `footer`[0] | box.y | 1187px | 623px |
+| page-received-and-due / tablet-l / default | `body`[0] | height | 1473.5px | 709px |
+| page-received-and-due / tablet-l / default | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet-l / default | `button` | count | 13 | 12 |
+| page-received-and-due / tablet-l / default | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet-l / default | `input` | count | 4 | 0 |
+| page-received-and-due / tablet-l / default | `select` | count | 2 | 0 |
+| page-received-and-due / tablet-l / default | `label` | count | 6 | 0 |
+| page-received-and-due / tablet-l / default | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet-l / default | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet-l / default | `footer`[0] | box.y | 1388px | 623px |
+| page-received-and-due / tablet-l / hover-primary | `body`[0] | height | 1473.5px | 709px |
+| page-received-and-due / tablet-l / hover-primary | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-primary | `button` | count | 13 | 12 |
+| page-received-and-due / tablet-l / hover-primary | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-primary | `input` | count | 4 | 0 |
+| page-received-and-due / tablet-l / hover-primary | `select` | count | 2 | 0 |
+| page-received-and-due / tablet-l / hover-primary | `label` | count | 6 | 0 |
+| page-received-and-due / tablet-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-primary | `footer`[0] | box.y | 1388px | 623px |
+| page-received-and-due / tablet-l / hover-nav | `body`[0] | height | 1473.5px | 709px |
+| page-received-and-due / tablet-l / hover-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-nav | `button` | count | 13 | 12 |
+| page-received-and-due / tablet-l / hover-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-nav | `input` | count | 4 | 0 |
+| page-received-and-due / tablet-l / hover-nav | `select` | count | 2 | 0 |
+| page-received-and-due / tablet-l / hover-nav | `label` | count | 6 | 0 |
+| page-received-and-due / tablet-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet-l / hover-nav | `footer`[0] | box.y | 1388px | 623px |
+| page-received-and-due / tablet-l / focus-nav | `body`[0] | height | 1473.5px | 709px |
+| page-received-and-due / tablet-l / focus-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet-l / focus-nav | `button` | count | 13 | 12 |
+| page-received-and-due / tablet-l / focus-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet-l / focus-nav | `input` | count | 4 | 0 |
+| page-received-and-due / tablet-l / focus-nav | `select` | count | 2 | 0 |
+| page-received-and-due / tablet-l / focus-nav | `label` | count | 6 | 0 |
+| page-received-and-due / tablet-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet-l / focus-nav | `footer`[0] | box.y | 1388px | 623px |
+| page-stock / tablet-l / default | `body`[0] | height | 1460px | 709px |
+| page-stock / tablet-l / default | `h2` | count | 2 | 1 |
+| page-stock / tablet-l / default | `button` | count | 15 | 12 |
+| page-stock / tablet-l / default | `input` | count | 1 | 0 |
+| page-stock / tablet-l / default | `select` | count | 1 | 0 |
+| page-stock / tablet-l / default | `label` | count | 3 | 0 |
+| page-stock / tablet-l / default | `.panel` | count | 2 | 1 |
+| page-stock / tablet-l / default | `.badge` | count | 1 | 0 |
+| page-stock / tablet-l / default | `.row` | count | 2 | 0 |
+| page-stock / tablet-l / default | `footer`[0] | box.y | 1374px | 623px |
+| page-stock / tablet-l / hover-primary | `body`[0] | height | 1460px | 709px |
+| page-stock / tablet-l / hover-primary | `h2` | count | 2 | 1 |
+| page-stock / tablet-l / hover-primary | `button` | count | 15 | 12 |
+| page-stock / tablet-l / hover-primary | `input` | count | 1 | 0 |
+| page-stock / tablet-l / hover-primary | `select` | count | 1 | 0 |
+| page-stock / tablet-l / hover-primary | `label` | count | 3 | 0 |
+| page-stock / tablet-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-stock / tablet-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-stock / tablet-l / hover-primary | `.row` | count | 2 | 0 |
+| page-stock / tablet-l / hover-primary | `footer`[0] | box.y | 1374px | 623px |
+| page-stock / tablet-l / hover-nav | `body`[0] | height | 1460px | 709px |
+| page-stock / tablet-l / hover-nav | `h2` | count | 2 | 1 |
+| page-stock / tablet-l / hover-nav | `button` | count | 15 | 12 |
+| page-stock / tablet-l / hover-nav | `input` | count | 1 | 0 |
+| page-stock / tablet-l / hover-nav | `select` | count | 1 | 0 |
+| page-stock / tablet-l / hover-nav | `label` | count | 3 | 0 |
+| page-stock / tablet-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-stock / tablet-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-stock / tablet-l / hover-nav | `.row` | count | 2 | 0 |
+| page-stock / tablet-l / hover-nav | `footer`[0] | box.y | 1374px | 623px |
+| page-stock / tablet-l / focus-nav | `body`[0] | height | 1460px | 709px |
+| page-stock / tablet-l / focus-nav | `h2` | count | 2 | 1 |
+| page-stock / tablet-l / focus-nav | `button` | count | 15 | 12 |
+| page-stock / tablet-l / focus-nav | `input` | count | 1 | 0 |
+| page-stock / tablet-l / focus-nav | `select` | count | 1 | 0 |
+| page-stock / tablet-l / focus-nav | `label` | count | 3 | 0 |
+| page-stock / tablet-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-stock / tablet-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-stock / tablet-l / focus-nav | `.row` | count | 2 | 0 |
+| page-stock / tablet-l / focus-nav | `footer`[0] | box.y | 1374px | 623px |
+| page-contacts / tablet-l / default | `body`[0] | height | 1107.5px | 709px |
+| page-contacts / tablet-l / default | `h2` | count | 2 | 1 |
+| page-contacts / tablet-l / default | `button` | count | 14 | 12 |
+| page-contacts / tablet-l / default | `.panel` | count | 2 | 1 |
+| page-contacts / tablet-l / default | `.badge` | count | 1 | 0 |
+| page-contacts / tablet-l / default | `.row` | count | 2 | 0 |
+| page-contacts / tablet-l / default | `footer`[0] | box.y | 1022px | 623px |
+| page-contacts / tablet-l / hover-primary | `body`[0] | height | 1107.5px | 709px |
+| page-contacts / tablet-l / hover-primary | `h2` | count | 2 | 1 |
+| page-contacts / tablet-l / hover-primary | `button` | count | 14 | 12 |
+| page-contacts / tablet-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-contacts / tablet-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-contacts / tablet-l / hover-primary | `.row` | count | 2 | 0 |
+| page-contacts / tablet-l / hover-primary | `footer`[0] | box.y | 1022px | 623px |
+| page-contacts / tablet-l / hover-nav | `body`[0] | height | 1107.5px | 709px |
+| page-contacts / tablet-l / hover-nav | `h2` | count | 2 | 1 |
+| page-contacts / tablet-l / hover-nav | `button` | count | 14 | 12 |
+| page-contacts / tablet-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-contacts / tablet-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-contacts / tablet-l / hover-nav | `.row` | count | 2 | 0 |
+| page-contacts / tablet-l / hover-nav | `footer`[0] | box.y | 1022px | 623px |
+| page-contacts / tablet-l / focus-nav | `body`[0] | height | 1107.5px | 709px |
+| page-contacts / tablet-l / focus-nav | `h2` | count | 2 | 1 |
+| page-contacts / tablet-l / focus-nav | `button` | count | 14 | 12 |
+| page-contacts / tablet-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-contacts / tablet-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-contacts / tablet-l / focus-nav | `.row` | count | 2 | 0 |
+| page-contacts / tablet-l / focus-nav | `footer`[0] | box.y | 1022px | 623px |
+| page-activity-history / tablet-l / default | `body`[0] | height | 1059.5px | 709px |
+| page-activity-history / tablet-l / default | `button` | count | 13 | 12 |
+| page-activity-history / tablet-l / default | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet-l / default | `footer`[0] | box.y | 974px | 623px |
+| page-activity-history / tablet-l / hover-primary | `body`[0] | height | 1059.5px | 709px |
+| page-activity-history / tablet-l / hover-primary | `button` | count | 13 | 12 |
+| page-activity-history / tablet-l / hover-primary | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet-l / hover-primary | `footer`[0] | box.y | 974px | 623px |
+| page-activity-history / tablet-l / hover-nav | `body`[0] | height | 1059.5px | 709px |
+| page-activity-history / tablet-l / hover-nav | `button` | count | 13 | 12 |
+| page-activity-history / tablet-l / hover-nav | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet-l / hover-nav | `footer`[0] | box.y | 974px | 623px |
+| page-activity-history / tablet-l / focus-nav | `body`[0] | height | 1059.5px | 709px |
+| page-activity-history / tablet-l / focus-nav | `button` | count | 13 | 12 |
+| page-activity-history / tablet-l / focus-nav | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet-l / focus-nav | `footer`[0] | box.y | 974px | 623px |
+| page-settings / tablet-l / default | `body`[0] | height | 1554px | 709px |
+| page-settings / tablet-l / default | `h2` | count | 3 | 1 |
+| page-settings / tablet-l / default | `button` | count | 17 | 12 |
+| page-settings / tablet-l / default | `input` | count | 4 | 0 |
+| page-settings / tablet-l / default | `label` | count | 4 | 0 |
+| page-settings / tablet-l / default | `.panel` | count | 3 | 1 |
+| page-settings / tablet-l / default | `.notice` | count | 2 | 1 |
+| page-settings / tablet-l / default | `footer`[0] | box.y | 1468px | 623px |
+| page-settings / tablet-l / hover-primary | `body`[0] | height | 1554px | 709px |
+| page-settings / tablet-l / hover-primary | `h2` | count | 3 | 1 |
+| page-settings / tablet-l / hover-primary | `button` | count | 17 | 12 |
+| page-settings / tablet-l / hover-primary | `input` | count | 4 | 0 |
+| page-settings / tablet-l / hover-primary | `label` | count | 4 | 0 |
+| page-settings / tablet-l / hover-primary | `.panel` | count | 3 | 1 |
+| page-settings / tablet-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-settings / tablet-l / hover-primary | `footer`[0] | box.y | 1468px | 623px |
+| page-settings / tablet-l / hover-nav | `body`[0] | height | 1554px | 709px |
+| page-settings / tablet-l / hover-nav | `h2` | count | 3 | 1 |
+| page-settings / tablet-l / hover-nav | `button` | count | 17 | 12 |
+| page-settings / tablet-l / hover-nav | `input` | count | 4 | 0 |
+| page-settings / tablet-l / hover-nav | `label` | count | 4 | 0 |
+| page-settings / tablet-l / hover-nav | `.panel` | count | 3 | 1 |
+| page-settings / tablet-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-settings / tablet-l / hover-nav | `footer`[0] | box.y | 1468px | 623px |
+| page-settings / tablet-l / focus-nav | `body`[0] | height | 1554px | 709px |
+| page-settings / tablet-l / focus-nav | `h2` | count | 3 | 1 |
+| page-settings / tablet-l / focus-nav | `button` | count | 17 | 12 |
+| page-settings / tablet-l / focus-nav | `input` | count | 4 | 0 |
+| page-settings / tablet-l / focus-nav | `label` | count | 4 | 0 |
+| page-settings / tablet-l / focus-nav | `.panel` | count | 3 | 1 |
+| page-settings / tablet-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-settings / tablet-l / focus-nav | `footer`[0] | box.y | 1468px | 623px |
+| dialogs / tablet-l / new-booking | `h2` | count | 3 | 2 |
+| dialogs / tablet-l / new-booking | `button` | count | 18 | 16 |
+| dialogs / tablet-l / new-booking | `button.primary` | count | 2 | 1 |
+| dialogs / tablet-l / new-booking | `input` | count | 4 | 0 |
+| dialogs / tablet-l / new-booking | `select` | count | 6 | 0 |
+| dialogs / tablet-l / new-booking | `label` | count | 11 | 0 |
+| dialogs / tablet-l / new-booking | `.notice` | count | 2 | 1 |
+| dialogs / tablet-l / new-booking | `dialog`[0] | margin-top | 45px | auto |
+| dialogs / tablet-l / new-booking | `dialog`[0] | margin-right | 110px | auto |
+| dialogs / tablet-l / new-booking | `dialog`[0] | margin-bottom | 45px | auto |
+| dialogs / tablet-l / new-booking | `dialog`[0] | margin-left | 110px | auto |
+| dialogs / tablet-l / new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
+| dialogs / tablet-l / new-booking | `dialog`[0] | height | 810px | fit-content |
+| dialogs / tablet-l / new-booking | `dialog`[0] | box.x | 110px | 0px |
+| dialogs / tablet-l / new-booking | `dialog`[0] | box.y | 45px | 0px |
+| page-today / tablet / default | `body`[0] | height | 1170px | 757px |
+| page-today / tablet / default | `h2`[0] | box.y | 638px | 550px |
+| page-today / tablet / default | `button` | count | 13 | 12 |
+| page-today / tablet / default | `input` | count | 1 | 0 |
+| page-today / tablet / default | `label` | count | 1 | 0 |
+| page-today / tablet / default | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet / default | `.panel`[0] | box.y | 613px | 525px |
+| page-today / tablet / default | `.badge` | count | 2 | 0 |
+| page-today / tablet / default | `.row` | count | 4 | 0 |
+| page-today / tablet / default | `footer`[0] | box.y | 1084px | 671px |
+| page-today / tablet / hover-primary | `body`[0] | height | 1170px | 757px |
+| page-today / tablet / hover-primary | `h2`[0] | box.y | 638px | 550px |
+| page-today / tablet / hover-primary | `button` | count | 13 | 12 |
+| page-today / tablet / hover-primary | `input` | count | 1 | 0 |
+| page-today / tablet / hover-primary | `label` | count | 1 | 0 |
+| page-today / tablet / hover-primary | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet / hover-primary | `.panel`[0] | box.y | 613px | 525px |
+| page-today / tablet / hover-primary | `.badge` | count | 2 | 0 |
+| page-today / tablet / hover-primary | `.row` | count | 4 | 0 |
+| page-today / tablet / hover-primary | `footer`[0] | box.y | 1084px | 671px |
+| page-today / tablet / hover-nav | `body`[0] | height | 1170px | 757px |
+| page-today / tablet / hover-nav | `h2`[0] | box.y | 638px | 550px |
+| page-today / tablet / hover-nav | `button` | count | 13 | 12 |
+| page-today / tablet / hover-nav | `input` | count | 1 | 0 |
+| page-today / tablet / hover-nav | `label` | count | 1 | 0 |
+| page-today / tablet / hover-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet / hover-nav | `.panel`[0] | box.y | 613px | 525px |
+| page-today / tablet / hover-nav | `.badge` | count | 2 | 0 |
+| page-today / tablet / hover-nav | `.row` | count | 4 | 0 |
+| page-today / tablet / hover-nav | `footer`[0] | box.y | 1084px | 671px |
+| page-today / tablet / focus-nav | `body`[0] | height | 1170px | 757px |
+| page-today / tablet / focus-nav | `h2`[0] | box.y | 638px | 550px |
+| page-today / tablet / focus-nav | `button` | count | 13 | 12 |
+| page-today / tablet / focus-nav | `input` | count | 1 | 0 |
+| page-today / tablet / focus-nav | `label` | count | 1 | 0 |
+| page-today / tablet / focus-nav | `.panel`[0] | height | 407px | 126.5px |
+| page-today / tablet / focus-nav | `.panel`[0] | box.y | 613px | 525px |
+| page-today / tablet / focus-nav | `.badge` | count | 2 | 0 |
+| page-today / tablet / focus-nav | `.row` | count | 4 | 0 |
+| page-today / tablet / focus-nav | `footer`[0] | box.y | 1084px | 671px |
+| page-gold-ledger / tablet / default | `body`[0] | height | 1259.5px | 757px |
+| page-gold-ledger / tablet / default | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet / default | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet / default | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet / default | `footer`[0] | box.y | 1174px | 671px |
+| page-gold-ledger / tablet / hover-primary | `body`[0] | height | 1259.5px | 757px |
+| page-gold-ledger / tablet / hover-primary | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet / hover-primary | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet / hover-primary | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet / hover-primary | `footer`[0] | box.y | 1174px | 671px |
+| page-gold-ledger / tablet / hover-nav | `body`[0] | height | 1259.5px | 757px |
+| page-gold-ledger / tablet / hover-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet / hover-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet / hover-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet / hover-nav | `footer`[0] | box.y | 1174px | 671px |
+| page-gold-ledger / tablet / focus-nav | `body`[0] | height | 1259.5px | 757px |
+| page-gold-ledger / tablet / focus-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / tablet / focus-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / tablet / focus-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / tablet / focus-nav | `footer`[0] | box.y | 1174px | 671px |
+| page-silver-ledger / tablet / default | `body`[0] | height | 1366.5px | 757px |
+| page-silver-ledger / tablet / default | `h2`[0] | box.y | 662px | 550px |
+| page-silver-ledger / tablet / default | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet / default | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet / default | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet / default | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet / default | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet / default | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet / default | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet / default | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet / default | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet / default | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet / default | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet / default | `footer`[0] | box.y | 1281px | 671px |
+| page-silver-ledger / tablet / hover-primary | `body`[0] | height | 1366.5px | 757px |
+| page-silver-ledger / tablet / hover-primary | `h2`[0] | box.y | 662px | 550px |
+| page-silver-ledger / tablet / hover-primary | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-primary | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet / hover-primary | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet / hover-primary | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet / hover-primary | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-primary | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet / hover-primary | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet / hover-primary | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-primary | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet / hover-primary | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet / hover-primary | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-primary | `footer`[0] | box.y | 1281px | 671px |
+| page-silver-ledger / tablet / hover-nav | `body`[0] | height | 1366.5px | 757px |
+| page-silver-ledger / tablet / hover-nav | `h2`[0] | box.y | 662px | 550px |
+| page-silver-ledger / tablet / hover-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet / hover-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet / hover-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet / hover-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet / hover-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet / hover-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet / hover-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet / hover-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet / hover-nav | `footer`[0] | box.y | 1281px | 671px |
+| page-silver-ledger / tablet / focus-nav | `body`[0] | height | 1366.5px | 757px |
+| page-silver-ledger / tablet / focus-nav | `h2`[0] | box.y | 662px | 550px |
+| page-silver-ledger / tablet / focus-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / tablet / focus-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / tablet / focus-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / tablet / focus-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / tablet / focus-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / tablet / focus-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / tablet / focus-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / tablet / focus-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / tablet / focus-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / tablet / focus-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / tablet / focus-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / tablet / focus-nav | `footer`[0] | box.y | 1281px | 671px |
+| page-reference-rate-pending / tablet / default | `body`[0] | height | 1004.5px | 757px |
+| page-reference-rate-pending / tablet / default | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet / default | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / default | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / default | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / default | `.panel`[0] | height | 374px | 126.5px |
+| page-reference-rate-pending / tablet / default | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / default | `footer`[0] | box.y | 919px | 671px |
+| page-reference-rate-pending / tablet / hover-primary | `body`[0] | height | 1004.5px | 757px |
+| page-reference-rate-pending / tablet / hover-primary | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet / hover-primary | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / hover-primary | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / hover-primary | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / hover-primary | `.panel`[0] | height | 374px | 126.5px |
+| page-reference-rate-pending / tablet / hover-primary | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / hover-primary | `footer`[0] | box.y | 919px | 671px |
+| page-reference-rate-pending / tablet / hover-nav | `body`[0] | height | 1004.5px | 757px |
+| page-reference-rate-pending / tablet / hover-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet / hover-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / hover-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / hover-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / hover-nav | `.panel`[0] | height | 374px | 126.5px |
+| page-reference-rate-pending / tablet / hover-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / hover-nav | `footer`[0] | box.y | 919px | 671px |
+| page-reference-rate-pending / tablet / focus-nav | `body`[0] | height | 1004.5px | 757px |
+| page-reference-rate-pending / tablet / focus-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / tablet / focus-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / focus-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / focus-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / tablet / focus-nav | `.panel`[0] | height | 374px | 126.5px |
+| page-reference-rate-pending / tablet / focus-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / tablet / focus-nav | `footer`[0] | box.y | 919px | 671px |
+| page-deliveries / tablet / default | `body`[0] | height | 1320.5px | 757px |
+| page-deliveries / tablet / default | `h2`[0] | width | 235.688px | 678px |
+| page-deliveries / tablet / default | `h2`[0] | box.y | 654px | 550px |
+| page-deliveries / tablet / default | `button` | count | 18 | 12 |
+| page-deliveries / tablet / default | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet / default | `input` | count | 1 | 0 |
+| page-deliveries / tablet / default | `label` | count | 1 | 0 |
+| page-deliveries / tablet / default | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet / default | `.panel`[0] | box.y | 613px | 525px |
+| page-deliveries / tablet / default | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet / default | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet / default | `.row` | count | 1 | 0 |
+| page-deliveries / tablet / default | `footer`[0] | box.y | 1235px | 671px |
+| page-deliveries / tablet / hover-primary | `body`[0] | height | 1320.5px | 757px |
+| page-deliveries / tablet / hover-primary | `h2`[0] | width | 235.688px | 678px |
+| page-deliveries / tablet / hover-primary | `h2`[0] | box.y | 654px | 550px |
+| page-deliveries / tablet / hover-primary | `button` | count | 18 | 12 |
+| page-deliveries / tablet / hover-primary | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet / hover-primary | `input` | count | 1 | 0 |
+| page-deliveries / tablet / hover-primary | `label` | count | 1 | 0 |
+| page-deliveries / tablet / hover-primary | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet / hover-primary | `.panel`[0] | box.y | 613px | 525px |
+| page-deliveries / tablet / hover-primary | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet / hover-primary | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet / hover-primary | `.row` | count | 1 | 0 |
+| page-deliveries / tablet / hover-primary | `footer`[0] | box.y | 1235px | 671px |
+| page-deliveries / tablet / hover-nav | `body`[0] | height | 1320.5px | 757px |
+| page-deliveries / tablet / hover-nav | `h2`[0] | width | 235.688px | 678px |
+| page-deliveries / tablet / hover-nav | `h2`[0] | box.y | 654px | 550px |
+| page-deliveries / tablet / hover-nav | `button` | count | 18 | 12 |
+| page-deliveries / tablet / hover-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet / hover-nav | `input` | count | 1 | 0 |
+| page-deliveries / tablet / hover-nav | `label` | count | 1 | 0 |
+| page-deliveries / tablet / hover-nav | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet / hover-nav | `.panel`[0] | box.y | 613px | 525px |
+| page-deliveries / tablet / hover-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet / hover-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet / hover-nav | `.row` | count | 1 | 0 |
+| page-deliveries / tablet / hover-nav | `footer`[0] | box.y | 1235px | 671px |
+| page-deliveries / tablet / focus-nav | `body`[0] | height | 1320.5px | 757px |
+| page-deliveries / tablet / focus-nav | `h2`[0] | width | 235.688px | 678px |
+| page-deliveries / tablet / focus-nav | `h2`[0] | box.y | 654px | 550px |
+| page-deliveries / tablet / focus-nav | `button` | count | 18 | 12 |
+| page-deliveries / tablet / focus-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / tablet / focus-nav | `input` | count | 1 | 0 |
+| page-deliveries / tablet / focus-nav | `label` | count | 1 | 0 |
+| page-deliveries / tablet / focus-nav | `.panel`[0] | height | 601.5px | 126.5px |
+| page-deliveries / tablet / focus-nav | `.panel`[0] | box.y | 613px | 525px |
+| page-deliveries / tablet / focus-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / tablet / focus-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / tablet / focus-nav | `.row` | count | 1 | 0 |
+| page-deliveries / tablet / focus-nav | `footer`[0] | box.y | 1235px | 671px |
+| page-received-and-due / tablet / default | `body`[0] | height | 1544px | 757px |
+| page-received-and-due / tablet / default | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet / default | `button` | count | 13 | 12 |
+| page-received-and-due / tablet / default | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet / default | `input` | count | 4 | 0 |
+| page-received-and-due / tablet / default | `select` | count | 2 | 0 |
+| page-received-and-due / tablet / default | `label` | count | 6 | 0 |
+| page-received-and-due / tablet / default | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet / default | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet / default | `footer`[0] | box.y | 1458px | 671px |
+| page-received-and-due / tablet / hover-primary | `body`[0] | height | 1544px | 757px |
+| page-received-and-due / tablet / hover-primary | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-primary | `button` | count | 13 | 12 |
+| page-received-and-due / tablet / hover-primary | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-primary | `input` | count | 4 | 0 |
+| page-received-and-due / tablet / hover-primary | `select` | count | 2 | 0 |
+| page-received-and-due / tablet / hover-primary | `label` | count | 6 | 0 |
+| page-received-and-due / tablet / hover-primary | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-primary | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-primary | `footer`[0] | box.y | 1458px | 671px |
+| page-received-and-due / tablet / hover-nav | `body`[0] | height | 1544px | 757px |
+| page-received-and-due / tablet / hover-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-nav | `button` | count | 13 | 12 |
+| page-received-and-due / tablet / hover-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-nav | `input` | count | 4 | 0 |
+| page-received-and-due / tablet / hover-nav | `select` | count | 2 | 0 |
+| page-received-and-due / tablet / hover-nav | `label` | count | 6 | 0 |
+| page-received-and-due / tablet / hover-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet / hover-nav | `footer`[0] | box.y | 1458px | 671px |
+| page-received-and-due / tablet / focus-nav | `body`[0] | height | 1544px | 757px |
+| page-received-and-due / tablet / focus-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / tablet / focus-nav | `button` | count | 13 | 12 |
+| page-received-and-due / tablet / focus-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / tablet / focus-nav | `input` | count | 4 | 0 |
+| page-received-and-due / tablet / focus-nav | `select` | count | 2 | 0 |
+| page-received-and-due / tablet / focus-nav | `label` | count | 6 | 0 |
+| page-received-and-due / tablet / focus-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / tablet / focus-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / tablet / focus-nav | `footer`[0] | box.y | 1458px | 671px |
+| page-stock / tablet / default | `body`[0] | height | 1527.5px | 757px |
+| page-stock / tablet / default | `h2` | count | 2 | 1 |
+| page-stock / tablet / default | `button` | count | 15 | 12 |
+| page-stock / tablet / default | `input` | count | 1 | 0 |
+| page-stock / tablet / default | `select` | count | 1 | 0 |
+| page-stock / tablet / default | `label` | count | 3 | 0 |
+| page-stock / tablet / default | `.panel` | count | 2 | 1 |
+| page-stock / tablet / default | `.badge` | count | 1 | 0 |
+| page-stock / tablet / default | `.row` | count | 2 | 0 |
+| page-stock / tablet / default | `footer`[0] | box.y | 1442px | 671px |
+| page-stock / tablet / hover-primary | `body`[0] | height | 1527.5px | 757px |
+| page-stock / tablet / hover-primary | `h2` | count | 2 | 1 |
+| page-stock / tablet / hover-primary | `button` | count | 15 | 12 |
+| page-stock / tablet / hover-primary | `input` | count | 1 | 0 |
+| page-stock / tablet / hover-primary | `select` | count | 1 | 0 |
+| page-stock / tablet / hover-primary | `label` | count | 3 | 0 |
+| page-stock / tablet / hover-primary | `.panel` | count | 2 | 1 |
+| page-stock / tablet / hover-primary | `.badge` | count | 1 | 0 |
+| page-stock / tablet / hover-primary | `.row` | count | 2 | 0 |
+| page-stock / tablet / hover-primary | `footer`[0] | box.y | 1442px | 671px |
+| page-stock / tablet / hover-nav | `body`[0] | height | 1527.5px | 757px |
+| page-stock / tablet / hover-nav | `h2` | count | 2 | 1 |
+| page-stock / tablet / hover-nav | `button` | count | 15 | 12 |
+| page-stock / tablet / hover-nav | `input` | count | 1 | 0 |
+| page-stock / tablet / hover-nav | `select` | count | 1 | 0 |
+| page-stock / tablet / hover-nav | `label` | count | 3 | 0 |
+| page-stock / tablet / hover-nav | `.panel` | count | 2 | 1 |
+| page-stock / tablet / hover-nav | `.badge` | count | 1 | 0 |
+| page-stock / tablet / hover-nav | `.row` | count | 2 | 0 |
+| page-stock / tablet / hover-nav | `footer`[0] | box.y | 1442px | 671px |
+| page-stock / tablet / focus-nav | `body`[0] | height | 1527.5px | 757px |
+| page-stock / tablet / focus-nav | `h2` | count | 2 | 1 |
+| page-stock / tablet / focus-nav | `button` | count | 15 | 12 |
+| page-stock / tablet / focus-nav | `input` | count | 1 | 0 |
+| page-stock / tablet / focus-nav | `select` | count | 1 | 0 |
+| page-stock / tablet / focus-nav | `label` | count | 3 | 0 |
+| page-stock / tablet / focus-nav | `.panel` | count | 2 | 1 |
+| page-stock / tablet / focus-nav | `.badge` | count | 1 | 0 |
+| page-stock / tablet / focus-nav | `.row` | count | 2 | 0 |
+| page-stock / tablet / focus-nav | `footer`[0] | box.y | 1442px | 671px |
+| page-contacts / tablet / default | `body`[0] | height | 1155.5px | 757px |
+| page-contacts / tablet / default | `h2` | count | 2 | 1 |
+| page-contacts / tablet / default | `button` | count | 14 | 12 |
+| page-contacts / tablet / default | `.panel` | count | 2 | 1 |
+| page-contacts / tablet / default | `.badge` | count | 1 | 0 |
+| page-contacts / tablet / default | `.row` | count | 2 | 0 |
+| page-contacts / tablet / default | `footer`[0] | box.y | 1070px | 671px |
+| page-contacts / tablet / hover-primary | `body`[0] | height | 1155.5px | 757px |
+| page-contacts / tablet / hover-primary | `h2` | count | 2 | 1 |
+| page-contacts / tablet / hover-primary | `button` | count | 14 | 12 |
+| page-contacts / tablet / hover-primary | `.panel` | count | 2 | 1 |
+| page-contacts / tablet / hover-primary | `.badge` | count | 1 | 0 |
+| page-contacts / tablet / hover-primary | `.row` | count | 2 | 0 |
+| page-contacts / tablet / hover-primary | `footer`[0] | box.y | 1070px | 671px |
+| page-contacts / tablet / hover-nav | `body`[0] | height | 1155.5px | 757px |
+| page-contacts / tablet / hover-nav | `h2` | count | 2 | 1 |
+| page-contacts / tablet / hover-nav | `button` | count | 14 | 12 |
+| page-contacts / tablet / hover-nav | `.panel` | count | 2 | 1 |
+| page-contacts / tablet / hover-nav | `.badge` | count | 1 | 0 |
+| page-contacts / tablet / hover-nav | `.row` | count | 2 | 0 |
+| page-contacts / tablet / hover-nav | `footer`[0] | box.y | 1070px | 671px |
+| page-contacts / tablet / focus-nav | `body`[0] | height | 1155.5px | 757px |
+| page-contacts / tablet / focus-nav | `h2` | count | 2 | 1 |
+| page-contacts / tablet / focus-nav | `button` | count | 14 | 12 |
+| page-contacts / tablet / focus-nav | `.panel` | count | 2 | 1 |
+| page-contacts / tablet / focus-nav | `.badge` | count | 1 | 0 |
+| page-contacts / tablet / focus-nav | `.row` | count | 2 | 0 |
+| page-contacts / tablet / focus-nav | `footer`[0] | box.y | 1070px | 671px |
+| page-activity-history / tablet / default | `body`[0] | height | 1107.5px | 757px |
+| page-activity-history / tablet / default | `button` | count | 13 | 12 |
+| page-activity-history / tablet / default | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet / default | `footer`[0] | box.y | 1022px | 671px |
+| page-activity-history / tablet / hover-primary | `body`[0] | height | 1107.5px | 757px |
+| page-activity-history / tablet / hover-primary | `button` | count | 13 | 12 |
+| page-activity-history / tablet / hover-primary | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet / hover-primary | `footer`[0] | box.y | 1022px | 671px |
+| page-activity-history / tablet / hover-nav | `body`[0] | height | 1107.5px | 757px |
+| page-activity-history / tablet / hover-nav | `button` | count | 13 | 12 |
+| page-activity-history / tablet / hover-nav | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet / hover-nav | `footer`[0] | box.y | 1022px | 671px |
+| page-activity-history / tablet / focus-nav | `body`[0] | height | 1107.5px | 757px |
+| page-activity-history / tablet / focus-nav | `button` | count | 13 | 12 |
+| page-activity-history / tablet / focus-nav | `.panel`[0] | height | 477px | 126.5px |
+| page-activity-history / tablet / focus-nav | `footer`[0] | box.y | 1022px | 671px |
+| page-settings / tablet / default | `body`[0] | height | 1602px | 757px |
+| page-settings / tablet / default | `h2` | count | 3 | 1 |
+| page-settings / tablet / default | `button` | count | 17 | 12 |
+| page-settings / tablet / default | `input` | count | 4 | 0 |
+| page-settings / tablet / default | `label` | count | 4 | 0 |
+| page-settings / tablet / default | `.panel` | count | 3 | 1 |
+| page-settings / tablet / default | `.notice` | count | 2 | 1 |
+| page-settings / tablet / default | `footer`[0] | box.y | 1516px | 671px |
+| page-settings / tablet / hover-primary | `body`[0] | height | 1602px | 757px |
+| page-settings / tablet / hover-primary | `h2` | count | 3 | 1 |
+| page-settings / tablet / hover-primary | `button` | count | 17 | 12 |
+| page-settings / tablet / hover-primary | `input` | count | 4 | 0 |
+| page-settings / tablet / hover-primary | `label` | count | 4 | 0 |
+| page-settings / tablet / hover-primary | `.panel` | count | 3 | 1 |
+| page-settings / tablet / hover-primary | `.notice` | count | 2 | 1 |
+| page-settings / tablet / hover-primary | `footer`[0] | box.y | 1516px | 671px |
+| page-settings / tablet / hover-nav | `body`[0] | height | 1602px | 757px |
+| page-settings / tablet / hover-nav | `h2` | count | 3 | 1 |
+| page-settings / tablet / hover-nav | `button` | count | 17 | 12 |
+| page-settings / tablet / hover-nav | `input` | count | 4 | 0 |
+| page-settings / tablet / hover-nav | `label` | count | 4 | 0 |
+| page-settings / tablet / hover-nav | `.panel` | count | 3 | 1 |
+| page-settings / tablet / hover-nav | `.notice` | count | 2 | 1 |
+| page-settings / tablet / hover-nav | `footer`[0] | box.y | 1516px | 671px |
+| page-settings / tablet / focus-nav | `body`[0] | height | 1602px | 757px |
+| page-settings / tablet / focus-nav | `h2` | count | 3 | 1 |
+| page-settings / tablet / focus-nav | `button` | count | 17 | 12 |
+| page-settings / tablet / focus-nav | `input` | count | 4 | 0 |
+| page-settings / tablet / focus-nav | `label` | count | 4 | 0 |
+| page-settings / tablet / focus-nav | `.panel` | count | 3 | 1 |
+| page-settings / tablet / focus-nav | `.notice` | count | 2 | 1 |
+| page-settings / tablet / focus-nav | `footer`[0] | box.y | 1516px | 671px |
+| dialogs / tablet / new-booking | `h2` | count | 3 | 2 |
+| dialogs / tablet / new-booking | `button` | count | 18 | 16 |
+| dialogs / tablet / new-booking | `button.primary` | count | 2 | 1 |
+| dialogs / tablet / new-booking | `input` | count | 4 | 0 |
+| dialogs / tablet / new-booking | `select` | count | 6 | 0 |
+| dialogs / tablet / new-booking | `label` | count | 11 | 0 |
+| dialogs / tablet / new-booking | `.notice` | count | 2 | 1 |
+| dialogs / tablet / new-booking | `dialog`[0] | margin-top | 45px | auto |
+| dialogs / tablet / new-booking | `dialog`[0] | margin-right | 44px | auto |
+| dialogs / tablet / new-booking | `dialog`[0] | margin-bottom | 45px | auto |
+| dialogs / tablet / new-booking | `dialog`[0] | margin-left | 44px | auto |
+| dialogs / tablet / new-booking | `dialog`[0] | width | 680px | calc(100% - 32px) |
+| dialogs / tablet / new-booking | `dialog`[0] | height | 810px | fit-content |
+| dialogs / tablet / new-booking | `dialog`[0] | box.x | 44px | 0px |
+| dialogs / tablet / new-booking | `dialog`[0] | box.y | 45px | 0px |
+| page-today / phone-l / default | `body`[0] | height | 1033.69px | 620.688px |
+| page-today / phone-l / default | `h2`[0] | box.y | 514px | 425px |
+| page-today / phone-l / default | `button` | count | 13 | 12 |
+| page-today / phone-l / default | `input` | count | 1 | 0 |
+| page-today / phone-l / default | `label` | count | 1 | 0 |
+| page-today / phone-l / default | `.panel`[0] | height | 391px | 110.5px |
+| page-today / phone-l / default | `.panel`[0] | box.y | 497px | 408px |
+| page-today / phone-l / default | `.badge` | count | 2 | 0 |
+| page-today / phone-l / default | `.row` | count | 4 | 0 |
+| page-today / phone-l / default | `footer`[0] | box.y | 952px | 539px |
+| page-today / phone-l / hover-primary | `body`[0] | height | 1033.69px | 620.688px |
+| page-today / phone-l / hover-primary | `h2`[0] | box.y | 514px | 425px |
+| page-today / phone-l / hover-primary | `button` | count | 13 | 12 |
+| page-today / phone-l / hover-primary | `input` | count | 1 | 0 |
+| page-today / phone-l / hover-primary | `label` | count | 1 | 0 |
+| page-today / phone-l / hover-primary | `.panel`[0] | height | 391px | 110.5px |
+| page-today / phone-l / hover-primary | `.panel`[0] | box.y | 497px | 408px |
+| page-today / phone-l / hover-primary | `.badge` | count | 2 | 0 |
+| page-today / phone-l / hover-primary | `.row` | count | 4 | 0 |
+| page-today / phone-l / hover-primary | `footer`[0] | box.y | 952px | 539px |
+| page-today / phone-l / hover-nav | `body`[0] | height | 1033.69px | 620.688px |
+| page-today / phone-l / hover-nav | `h2`[0] | box.y | 514px | 425px |
+| page-today / phone-l / hover-nav | `button` | count | 13 | 12 |
+| page-today / phone-l / hover-nav | `input` | count | 1 | 0 |
+| page-today / phone-l / hover-nav | `label` | count | 1 | 0 |
+| page-today / phone-l / hover-nav | `.panel`[0] | height | 391px | 110.5px |
+| page-today / phone-l / hover-nav | `.panel`[0] | box.y | 497px | 408px |
+| page-today / phone-l / hover-nav | `.badge` | count | 2 | 0 |
+| page-today / phone-l / hover-nav | `.row` | count | 4 | 0 |
+| page-today / phone-l / hover-nav | `footer`[0] | box.y | 952px | 539px |
+| page-today / phone-l / focus-nav | `body`[0] | height | 1033.69px | 620.688px |
+| page-today / phone-l / focus-nav | `h2`[0] | box.y | 514px | 425px |
+| page-today / phone-l / focus-nav | `button` | count | 13 | 12 |
+| page-today / phone-l / focus-nav | `input` | count | 1 | 0 |
+| page-today / phone-l / focus-nav | `label` | count | 1 | 0 |
+| page-today / phone-l / focus-nav | `.panel`[0] | height | 391px | 110.5px |
+| page-today / phone-l / focus-nav | `.panel`[0] | box.y | 497px | 408px |
+| page-today / phone-l / focus-nav | `.badge` | count | 2 | 0 |
+| page-today / phone-l / focus-nav | `.row` | count | 4 | 0 |
+| page-today / phone-l / focus-nav | `footer`[0] | box.y | 952px | 539px |
+| page-gold-ledger / phone-l / default | `body`[0] | height | 1206.69px | 620.688px |
+| page-gold-ledger / phone-l / default | `h2` | count | 2 | 1 |
+| page-gold-ledger / phone-l / default | `button` | count | 15 | 12 |
+| page-gold-ledger / phone-l / default | `.panel` | count | 2 | 1 |
+| page-gold-ledger / phone-l / default | `footer`[0] | box.y | 1125px | 539px |
+| page-gold-ledger / phone-l / hover-primary | `body`[0] | height | 1206.69px | 620.688px |
+| page-gold-ledger / phone-l / hover-primary | `h2` | count | 2 | 1 |
+| page-gold-ledger / phone-l / hover-primary | `button` | count | 15 | 12 |
+| page-gold-ledger / phone-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-gold-ledger / phone-l / hover-primary | `footer`[0] | box.y | 1125px | 539px |
+| page-gold-ledger / phone-l / hover-nav | `body`[0] | height | 1206.69px | 620.688px |
+| page-gold-ledger / phone-l / hover-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / phone-l / hover-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / phone-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / phone-l / hover-nav | `footer`[0] | box.y | 1125px | 539px |
+| page-gold-ledger / phone-l / focus-nav | `body`[0] | height | 1206.69px | 620.688px |
+| page-gold-ledger / phone-l / focus-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / phone-l / focus-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / phone-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / phone-l / focus-nav | `footer`[0] | box.y | 1125px | 539px |
+| page-silver-ledger / phone-l / default | `body`[0] | height | 1478.69px | 643.188px |
+| page-silver-ledger / phone-l / default | `h2`[0] | box.y | 560px | 448px |
+| page-silver-ledger / phone-l / default | `h3` | count | 1 | 0 |
+| page-silver-ledger / phone-l / default | `button` | count | 17 | 12 |
+| page-silver-ledger / phone-l / default | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / phone-l / default | `input` | count | 4 | 0 |
+| page-silver-ledger / phone-l / default | `select` | count | 1 | 0 |
+| page-silver-ledger / phone-l / default | `label` | count | 5 | 0 |
+| page-silver-ledger / phone-l / default | `.panel` | count | 3 | 1 |
+| page-silver-ledger / phone-l / default | `.badge` | count | 1 | 0 |
+| page-silver-ledger / phone-l / default | `.stat` | count | 2 | 0 |
+| page-silver-ledger / phone-l / default | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / phone-l / default | `.row` | count | 1 | 0 |
+| page-silver-ledger / phone-l / default | `footer`[0] | box.y | 1397px | 561px |
+| page-silver-ledger / phone-l / hover-primary | `body`[0] | height | 1478.69px | 643.188px |
+| page-silver-ledger / phone-l / hover-primary | `h2`[0] | box.y | 560px | 448px |
+| page-silver-ledger / phone-l / hover-primary | `h3` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-primary | `button` | count | 17 | 12 |
+| page-silver-ledger / phone-l / hover-primary | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / phone-l / hover-primary | `input` | count | 4 | 0 |
+| page-silver-ledger / phone-l / hover-primary | `select` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-primary | `label` | count | 5 | 0 |
+| page-silver-ledger / phone-l / hover-primary | `.panel` | count | 3 | 1 |
+| page-silver-ledger / phone-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-primary | `.stat` | count | 2 | 0 |
+| page-silver-ledger / phone-l / hover-primary | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / phone-l / hover-primary | `.row` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-primary | `footer`[0] | box.y | 1397px | 561px |
+| page-silver-ledger / phone-l / hover-nav | `body`[0] | height | 1478.69px | 643.188px |
+| page-silver-ledger / phone-l / hover-nav | `h2`[0] | box.y | 560px | 448px |
+| page-silver-ledger / phone-l / hover-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / phone-l / hover-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / phone-l / hover-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / phone-l / hover-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / phone-l / hover-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / phone-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / phone-l / hover-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / phone-l / hover-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / phone-l / hover-nav | `footer`[0] | box.y | 1397px | 561px |
+| page-silver-ledger / phone-l / focus-nav | `body`[0] | height | 1478.69px | 643.188px |
+| page-silver-ledger / phone-l / focus-nav | `h2`[0] | box.y | 560px | 448px |
+| page-silver-ledger / phone-l / focus-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / phone-l / focus-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / phone-l / focus-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / phone-l / focus-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / phone-l / focus-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / phone-l / focus-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / phone-l / focus-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / phone-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / phone-l / focus-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / phone-l / focus-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / phone-l / focus-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / phone-l / focus-nav | `footer`[0] | box.y | 1397px | 561px |
+| page-reference-rate-pending / phone-l / default | `body`[0] | height | 960.688px | 620.688px |
+| page-reference-rate-pending / phone-l / default | `button` | count | 13 | 12 |
+| page-reference-rate-pending / phone-l / default | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / default | `input` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / default | `label` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / default | `.panel`[0] | height | 450.5px | 110.5px |
+| page-reference-rate-pending / phone-l / default | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / default | `footer`[0] | box.y | 879px | 539px |
+| page-reference-rate-pending / phone-l / hover-primary | `body`[0] | height | 960.688px | 620.688px |
+| page-reference-rate-pending / phone-l / hover-primary | `button` | count | 13 | 12 |
+| page-reference-rate-pending / phone-l / hover-primary | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / hover-primary | `input` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / hover-primary | `label` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / hover-primary | `.panel`[0] | height | 450.5px | 110.5px |
+| page-reference-rate-pending / phone-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / hover-primary | `footer`[0] | box.y | 879px | 539px |
+| page-reference-rate-pending / phone-l / hover-nav | `body`[0] | height | 960.688px | 620.688px |
+| page-reference-rate-pending / phone-l / hover-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / phone-l / hover-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / hover-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / hover-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / hover-nav | `.panel`[0] | height | 450.5px | 110.5px |
+| page-reference-rate-pending / phone-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / hover-nav | `footer`[0] | box.y | 879px | 539px |
+| page-reference-rate-pending / phone-l / focus-nav | `body`[0] | height | 960.688px | 620.688px |
+| page-reference-rate-pending / phone-l / focus-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / phone-l / focus-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / focus-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / focus-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / phone-l / focus-nav | `.panel`[0] | height | 450.5px | 110.5px |
+| page-reference-rate-pending / phone-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / phone-l / focus-nav | `footer`[0] | box.y | 879px | 539px |
+| page-deliveries / phone-l / default | `body`[0] | height | 1261.19px | 620.688px |
+| page-deliveries / phone-l / default | `h2`[0] | width | 235.688px | 584px |
+| page-deliveries / phone-l / default | `h2`[0] | box.y | 530px | 425px |
+| page-deliveries / phone-l / default | `button` | count | 18 | 12 |
+| page-deliveries / phone-l / default | `button.primary` | count | 2 | 1 |
+| page-deliveries / phone-l / default | `input` | count | 1 | 0 |
+| page-deliveries / phone-l / default | `label` | count | 1 | 0 |
+| page-deliveries / phone-l / default | `.panel`[0] | height | 662.5px | 110.5px |
+| page-deliveries / phone-l / default | `.panel`[0] | box.y | 497px | 408px |
+| page-deliveries / phone-l / default | `.notice` | count | 2 | 1 |
+| page-deliveries / phone-l / default | `.badge` | count | 1 | 0 |
+| page-deliveries / phone-l / default | `.row` | count | 1 | 0 |
+| page-deliveries / phone-l / default | `footer`[0] | box.y | 1179px | 539px |
+| page-deliveries / phone-l / hover-primary | `body`[0] | height | 1261.19px | 620.688px |
+| page-deliveries / phone-l / hover-primary | `h2`[0] | width | 235.688px | 584px |
+| page-deliveries / phone-l / hover-primary | `h2`[0] | box.y | 530px | 425px |
+| page-deliveries / phone-l / hover-primary | `button` | count | 18 | 12 |
+| page-deliveries / phone-l / hover-primary | `button.primary` | count | 2 | 1 |
+| page-deliveries / phone-l / hover-primary | `input` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-primary | `label` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-primary | `.panel`[0] | height | 662.5px | 110.5px |
+| page-deliveries / phone-l / hover-primary | `.panel`[0] | box.y | 497px | 408px |
+| page-deliveries / phone-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-deliveries / phone-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-primary | `.row` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-primary | `footer`[0] | box.y | 1179px | 539px |
+| page-deliveries / phone-l / hover-nav | `body`[0] | height | 1261.19px | 620.688px |
+| page-deliveries / phone-l / hover-nav | `h2`[0] | width | 235.688px | 584px |
+| page-deliveries / phone-l / hover-nav | `h2`[0] | box.y | 530px | 425px |
+| page-deliveries / phone-l / hover-nav | `button` | count | 18 | 12 |
+| page-deliveries / phone-l / hover-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / phone-l / hover-nav | `input` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-nav | `label` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-nav | `.panel`[0] | height | 662.5px | 110.5px |
+| page-deliveries / phone-l / hover-nav | `.panel`[0] | box.y | 497px | 408px |
+| page-deliveries / phone-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / phone-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-nav | `.row` | count | 1 | 0 |
+| page-deliveries / phone-l / hover-nav | `footer`[0] | box.y | 1179px | 539px |
+| page-deliveries / phone-l / focus-nav | `body`[0] | height | 1261.19px | 620.688px |
+| page-deliveries / phone-l / focus-nav | `h2`[0] | width | 235.688px | 584px |
+| page-deliveries / phone-l / focus-nav | `h2`[0] | box.y | 530px | 425px |
+| page-deliveries / phone-l / focus-nav | `button` | count | 18 | 12 |
+| page-deliveries / phone-l / focus-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / phone-l / focus-nav | `input` | count | 1 | 0 |
+| page-deliveries / phone-l / focus-nav | `label` | count | 1 | 0 |
+| page-deliveries / phone-l / focus-nav | `.panel`[0] | height | 662.5px | 110.5px |
+| page-deliveries / phone-l / focus-nav | `.panel`[0] | box.y | 497px | 408px |
+| page-deliveries / phone-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / phone-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / phone-l / focus-nav | `.row` | count | 1 | 0 |
+| page-deliveries / phone-l / focus-nav | `footer`[0] | box.y | 1179px | 539px |
+| page-received-and-due / phone-l / default | `body`[0] | height | 1599.19px | 643.188px |
+| page-received-and-due / phone-l / default | `h2` | count | 2 | 1 |
+| page-received-and-due / phone-l / default | `button` | count | 13 | 12 |
+| page-received-and-due / phone-l / default | `button.primary` | count | 2 | 1 |
+| page-received-and-due / phone-l / default | `input` | count | 4 | 0 |
+| page-received-and-due / phone-l / default | `select` | count | 2 | 0 |
+| page-received-and-due / phone-l / default | `label` | count | 6 | 0 |
+| page-received-and-due / phone-l / default | `.panel` | count | 2 | 1 |
+| page-received-and-due / phone-l / default | `.notice` | count | 2 | 1 |
+| page-received-and-due / phone-l / default | `footer`[0] | box.y | 1517px | 561px |
+| page-received-and-due / phone-l / hover-primary | `body`[0] | height | 1599.19px | 643.188px |
+| page-received-and-due / phone-l / hover-primary | `h2` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-primary | `button` | count | 13 | 12 |
+| page-received-and-due / phone-l / hover-primary | `button.primary` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-primary | `input` | count | 4 | 0 |
+| page-received-and-due / phone-l / hover-primary | `select` | count | 2 | 0 |
+| page-received-and-due / phone-l / hover-primary | `label` | count | 6 | 0 |
+| page-received-and-due / phone-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-primary | `footer`[0] | box.y | 1517px | 561px |
+| page-received-and-due / phone-l / hover-nav | `body`[0] | height | 1599.19px | 643.188px |
+| page-received-and-due / phone-l / hover-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-nav | `button` | count | 13 | 12 |
+| page-received-and-due / phone-l / hover-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-nav | `input` | count | 4 | 0 |
+| page-received-and-due / phone-l / hover-nav | `select` | count | 2 | 0 |
+| page-received-and-due / phone-l / hover-nav | `label` | count | 6 | 0 |
+| page-received-and-due / phone-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / phone-l / hover-nav | `footer`[0] | box.y | 1517px | 561px |
+| page-received-and-due / phone-l / focus-nav | `body`[0] | height | 1599.19px | 643.188px |
+| page-received-and-due / phone-l / focus-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / phone-l / focus-nav | `button` | count | 13 | 12 |
+| page-received-and-due / phone-l / focus-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / phone-l / focus-nav | `input` | count | 4 | 0 |
+| page-received-and-due / phone-l / focus-nav | `select` | count | 2 | 0 |
+| page-received-and-due / phone-l / focus-nav | `label` | count | 6 | 0 |
+| page-received-and-due / phone-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / phone-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / phone-l / focus-nav | `footer`[0] | box.y | 1517px | 561px |
+| page-stock / phone-l / default | `body`[0] | height | 1375.19px | 620.688px |
+| page-stock / phone-l / default | `h2` | count | 2 | 1 |
+| page-stock / phone-l / default | `button` | count | 15 | 12 |
+| page-stock / phone-l / default | `input` | count | 1 | 0 |
+| page-stock / phone-l / default | `select` | count | 1 | 0 |
+| page-stock / phone-l / default | `label` | count | 3 | 0 |
+| page-stock / phone-l / default | `.panel` | count | 2 | 1 |
+| page-stock / phone-l / default | `.badge` | count | 1 | 0 |
+| page-stock / phone-l / default | `.row` | count | 2 | 0 |
+| page-stock / phone-l / default | `footer`[0] | box.y | 1293px | 539px |
+| page-stock / phone-l / hover-primary | `body`[0] | height | 1375.19px | 620.688px |
+| page-stock / phone-l / hover-primary | `h2` | count | 2 | 1 |
+| page-stock / phone-l / hover-primary | `button` | count | 15 | 12 |
+| page-stock / phone-l / hover-primary | `input` | count | 1 | 0 |
+| page-stock / phone-l / hover-primary | `select` | count | 1 | 0 |
+| page-stock / phone-l / hover-primary | `label` | count | 3 | 0 |
+| page-stock / phone-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-stock / phone-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-stock / phone-l / hover-primary | `.row` | count | 2 | 0 |
+| page-stock / phone-l / hover-primary | `footer`[0] | box.y | 1293px | 539px |
+| page-stock / phone-l / hover-nav | `body`[0] | height | 1375.19px | 620.688px |
+| page-stock / phone-l / hover-nav | `h2` | count | 2 | 1 |
+| page-stock / phone-l / hover-nav | `button` | count | 15 | 12 |
+| page-stock / phone-l / hover-nav | `input` | count | 1 | 0 |
+| page-stock / phone-l / hover-nav | `select` | count | 1 | 0 |
+| page-stock / phone-l / hover-nav | `label` | count | 3 | 0 |
+| page-stock / phone-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-stock / phone-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-stock / phone-l / hover-nav | `.row` | count | 2 | 0 |
+| page-stock / phone-l / hover-nav | `footer`[0] | box.y | 1293px | 539px |
+| page-stock / phone-l / focus-nav | `body`[0] | height | 1375.19px | 620.688px |
+| page-stock / phone-l / focus-nav | `h2` | count | 2 | 1 |
+| page-stock / phone-l / focus-nav | `button` | count | 15 | 12 |
+| page-stock / phone-l / focus-nav | `input` | count | 1 | 0 |
+| page-stock / phone-l / focus-nav | `select` | count | 1 | 0 |
+| page-stock / phone-l / focus-nav | `label` | count | 3 | 0 |
+| page-stock / phone-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-stock / phone-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-stock / phone-l / focus-nav | `.row` | count | 2 | 0 |
+| page-stock / phone-l / focus-nav | `footer`[0] | box.y | 1293px | 539px |
+| page-contacts / phone-l / default | `body`[0] | height | 1003.19px | 620.688px |
+| page-contacts / phone-l / default | `h2` | count | 2 | 1 |
+| page-contacts / phone-l / default | `button` | count | 14 | 12 |
+| page-contacts / phone-l / default | `.panel` | count | 2 | 1 |
+| page-contacts / phone-l / default | `.badge` | count | 1 | 0 |
+| page-contacts / phone-l / default | `.row` | count | 2 | 0 |
+| page-contacts / phone-l / default | `footer`[0] | box.y | 921px | 539px |
+| page-contacts / phone-l / hover-primary | `body`[0] | height | 1003.19px | 620.688px |
+| page-contacts / phone-l / hover-primary | `h2` | count | 2 | 1 |
+| page-contacts / phone-l / hover-primary | `button` | count | 14 | 12 |
+| page-contacts / phone-l / hover-primary | `.panel` | count | 2 | 1 |
+| page-contacts / phone-l / hover-primary | `.badge` | count | 1 | 0 |
+| page-contacts / phone-l / hover-primary | `.row` | count | 2 | 0 |
+| page-contacts / phone-l / hover-primary | `footer`[0] | box.y | 921px | 539px |
+| page-contacts / phone-l / hover-nav | `body`[0] | height | 1003.19px | 620.688px |
+| page-contacts / phone-l / hover-nav | `h2` | count | 2 | 1 |
+| page-contacts / phone-l / hover-nav | `button` | count | 14 | 12 |
+| page-contacts / phone-l / hover-nav | `.panel` | count | 2 | 1 |
+| page-contacts / phone-l / hover-nav | `.badge` | count | 1 | 0 |
+| page-contacts / phone-l / hover-nav | `.row` | count | 2 | 0 |
+| page-contacts / phone-l / hover-nav | `footer`[0] | box.y | 921px | 539px |
+| page-contacts / phone-l / focus-nav | `body`[0] | height | 1003.19px | 620.688px |
+| page-contacts / phone-l / focus-nav | `h2` | count | 2 | 1 |
+| page-contacts / phone-l / focus-nav | `button` | count | 14 | 12 |
+| page-contacts / phone-l / focus-nav | `.panel` | count | 2 | 1 |
+| page-contacts / phone-l / focus-nav | `.badge` | count | 1 | 0 |
+| page-contacts / phone-l / focus-nav | `.row` | count | 2 | 0 |
+| page-contacts / phone-l / focus-nav | `footer`[0] | box.y | 921px | 539px |
+| page-activity-history / phone-l / default | `body`[0] | height | 971.188px | 620.688px |
+| page-activity-history / phone-l / default | `button` | count | 13 | 12 |
+| page-activity-history / phone-l / default | `.panel`[0] | height | 461px | 110.5px |
+| page-activity-history / phone-l / default | `footer`[0] | box.y | 889px | 539px |
+| page-activity-history / phone-l / hover-primary | `body`[0] | height | 971.188px | 620.688px |
+| page-activity-history / phone-l / hover-primary | `button` | count | 13 | 12 |
+| page-activity-history / phone-l / hover-primary | `.panel`[0] | height | 461px | 110.5px |
+| page-activity-history / phone-l / hover-primary | `footer`[0] | box.y | 889px | 539px |
+| page-activity-history / phone-l / hover-nav | `body`[0] | height | 971.188px | 620.688px |
+| page-activity-history / phone-l / hover-nav | `button` | count | 13 | 12 |
+| page-activity-history / phone-l / hover-nav | `.panel`[0] | height | 461px | 110.5px |
+| page-activity-history / phone-l / hover-nav | `footer`[0] | box.y | 889px | 539px |
+| page-activity-history / phone-l / focus-nav | `body`[0] | height | 971.188px | 620.688px |
+| page-activity-history / phone-l / focus-nav | `button` | count | 13 | 12 |
+| page-activity-history / phone-l / focus-nav | `.panel`[0] | height | 461px | 110.5px |
+| page-activity-history / phone-l / focus-nav | `footer`[0] | box.y | 889px | 539px |
+| page-settings / phone-l / default | `body`[0] | height | 1638.19px | 620.688px |
+| page-settings / phone-l / default | `h2` | count | 3 | 1 |
+| page-settings / phone-l / default | `button` | count | 17 | 12 |
+| page-settings / phone-l / default | `input` | count | 4 | 0 |
+| page-settings / phone-l / default | `label` | count | 4 | 0 |
+| page-settings / phone-l / default | `.panel` | count | 3 | 1 |
+| page-settings / phone-l / default | `.notice` | count | 2 | 1 |
+| page-settings / phone-l / default | `footer`[0] | box.y | 1556px | 539px |
+| page-settings / phone-l / hover-primary | `body`[0] | height | 1638.19px | 620.688px |
+| page-settings / phone-l / hover-primary | `h2` | count | 3 | 1 |
+| page-settings / phone-l / hover-primary | `button` | count | 17 | 12 |
+| page-settings / phone-l / hover-primary | `input` | count | 4 | 0 |
+| page-settings / phone-l / hover-primary | `label` | count | 4 | 0 |
+| page-settings / phone-l / hover-primary | `.panel` | count | 3 | 1 |
+| page-settings / phone-l / hover-primary | `.notice` | count | 2 | 1 |
+| page-settings / phone-l / hover-primary | `footer`[0] | box.y | 1556px | 539px |
+| page-settings / phone-l / hover-nav | `body`[0] | height | 1638.19px | 620.688px |
+| page-settings / phone-l / hover-nav | `h2` | count | 3 | 1 |
+| page-settings / phone-l / hover-nav | `button` | count | 17 | 12 |
+| page-settings / phone-l / hover-nav | `input` | count | 4 | 0 |
+| page-settings / phone-l / hover-nav | `label` | count | 4 | 0 |
+| page-settings / phone-l / hover-nav | `.panel` | count | 3 | 1 |
+| page-settings / phone-l / hover-nav | `.notice` | count | 2 | 1 |
+| page-settings / phone-l / hover-nav | `footer`[0] | box.y | 1556px | 539px |
+| page-settings / phone-l / focus-nav | `body`[0] | height | 1638.19px | 620.688px |
+| page-settings / phone-l / focus-nav | `h2` | count | 3 | 1 |
+| page-settings / phone-l / focus-nav | `button` | count | 17 | 12 |
+| page-settings / phone-l / focus-nav | `input` | count | 4 | 0 |
+| page-settings / phone-l / focus-nav | `label` | count | 4 | 0 |
+| page-settings / phone-l / focus-nav | `.panel` | count | 3 | 1 |
+| page-settings / phone-l / focus-nav | `.notice` | count | 2 | 1 |
+| page-settings / phone-l / focus-nav | `footer`[0] | box.y | 1556px | 539px |
+| dialogs / phone-l / new-booking | `h2` | count | 3 | 2 |
+| dialogs / phone-l / new-booking | `button` | count | 18 | 16 |
+| dialogs / phone-l / new-booking | `button.primary` | count | 2 | 1 |
+| dialogs / phone-l / new-booking | `input` | count | 4 | 0 |
+| dialogs / phone-l / new-booking | `select` | count | 6 | 0 |
+| dialogs / phone-l / new-booking | `label` | count | 11 | 0 |
+| dialogs / phone-l / new-booking | `.notice` | count | 2 | 1 |
+| dialogs / phone-l / new-booking | `dialog`[0] | margin-top | 45px | auto |
+| dialogs / phone-l / new-booking | `dialog`[0] | margin-right | 16px | auto |
+| dialogs / phone-l / new-booking | `dialog`[0] | margin-bottom | 45px | auto |
+| dialogs / phone-l / new-booking | `dialog`[0] | margin-left | 16px | auto |
+| dialogs / phone-l / new-booking | `dialog`[0] | width | 618px | calc(100% - 32px) |
+| dialogs / phone-l / new-booking | `dialog`[0] | height | 810px | fit-content |
+| dialogs / phone-l / new-booking | `dialog`[0] | box.x | 16px | 0px |
+| dialogs / phone-l / new-booking | `dialog`[0] | box.y | 45px | 0px |
+| page-today / mobile / default | `body`[0] | height | 1239.19px | 677.688px |
+| page-today / mobile / default | `h2`[0] | height | 60px | 30px |
+| page-today / mobile / default | `h2`[0] | box.y | 553px | 464px |
+| page-today / mobile / default | `button` | count | 13 | 12 |
+| page-today / mobile / default | `input` | count | 1 | 0 |
+| page-today / mobile / default | `label` | count | 1 | 0 |
+| page-today / mobile / default | `.panel`[0] | height | 539.5px | 110.5px |
+| page-today / mobile / default | `.panel`[0] | box.y | 536px | 447px |
+| page-today / mobile / default | `.badge` | count | 2 | 0 |
+| page-today / mobile / default | `.row` | count | 4 | 0 |
+| page-today / mobile / default | `footer`[0] | box.y | 1139px | 578px |
+| page-today / mobile / hover-primary | `body`[0] | height | 1239.19px | 677.688px |
+| page-today / mobile / hover-primary | `h2`[0] | height | 60px | 30px |
+| page-today / mobile / hover-primary | `h2`[0] | box.y | 553px | 464px |
+| page-today / mobile / hover-primary | `button` | count | 13 | 12 |
+| page-today / mobile / hover-primary | `input` | count | 1 | 0 |
+| page-today / mobile / hover-primary | `label` | count | 1 | 0 |
+| page-today / mobile / hover-primary | `.panel`[0] | height | 539.5px | 110.5px |
+| page-today / mobile / hover-primary | `.panel`[0] | box.y | 536px | 447px |
+| page-today / mobile / hover-primary | `.badge` | count | 2 | 0 |
+| page-today / mobile / hover-primary | `.row` | count | 4 | 0 |
+| page-today / mobile / hover-primary | `footer`[0] | box.y | 1139px | 578px |
+| page-today / mobile / hover-nav | `body`[0] | height | 1239.19px | 677.688px |
+| page-today / mobile / hover-nav | `h2`[0] | height | 60px | 30px |
+| page-today / mobile / hover-nav | `h2`[0] | box.y | 553px | 464px |
+| page-today / mobile / hover-nav | `button` | count | 13 | 12 |
+| page-today / mobile / hover-nav | `input` | count | 1 | 0 |
+| page-today / mobile / hover-nav | `label` | count | 1 | 0 |
+| page-today / mobile / hover-nav | `.panel`[0] | height | 539.5px | 110.5px |
+| page-today / mobile / hover-nav | `.panel`[0] | box.y | 536px | 447px |
+| page-today / mobile / hover-nav | `.badge` | count | 2 | 0 |
+| page-today / mobile / hover-nav | `.row` | count | 4 | 0 |
+| page-today / mobile / hover-nav | `footer`[0] | box.y | 1139px | 578px |
+| page-today / mobile / focus-nav | `body`[0] | height | 1239.19px | 677.688px |
+| page-today / mobile / focus-nav | `h2`[0] | height | 60px | 30px |
+| page-today / mobile / focus-nav | `h2`[0] | box.y | 553px | 464px |
+| page-today / mobile / focus-nav | `button` | count | 13 | 12 |
+| page-today / mobile / focus-nav | `input` | count | 1 | 0 |
+| page-today / mobile / focus-nav | `label` | count | 1 | 0 |
+| page-today / mobile / focus-nav | `.panel`[0] | height | 539.5px | 110.5px |
+| page-today / mobile / focus-nav | `.panel`[0] | box.y | 536px | 447px |
+| page-today / mobile / focus-nav | `.badge` | count | 2 | 0 |
+| page-today / mobile / focus-nav | `.row` | count | 4 | 0 |
+| page-today / mobile / focus-nav | `footer`[0] | box.y | 1139px | 578px |
+| page-gold-ledger / mobile / default | `body`[0] | height | 1435.69px | 700.188px |
+| page-gold-ledger / mobile / default | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile / default | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile / default | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile / default | `footer`[0] | box.y | 1336px | 600px |
+| page-gold-ledger / mobile / hover-primary | `body`[0] | height | 1435.69px | 700.188px |
+| page-gold-ledger / mobile / hover-primary | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile / hover-primary | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile / hover-primary | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile / hover-primary | `footer`[0] | box.y | 1336px | 600px |
+| page-gold-ledger / mobile / hover-nav | `body`[0] | height | 1435.69px | 700.188px |
+| page-gold-ledger / mobile / hover-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile / hover-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile / hover-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile / hover-nav | `footer`[0] | box.y | 1336px | 600px |
+| page-gold-ledger / mobile / focus-nav | `body`[0] | height | 1435.69px | 700.188px |
+| page-gold-ledger / mobile / focus-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile / focus-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile / focus-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile / focus-nav | `footer`[0] | box.y | 1336px | 600px |
+| page-silver-ledger / mobile / default | `body`[0] | height | 1773.19px | 722.688px |
+| page-silver-ledger / mobile / default | `h2`[0] | box.y | 722px | 509px |
+| page-silver-ledger / mobile / default | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile / default | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile / default | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile / default | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile / default | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile / default | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile / default | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile / default | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile / default | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile / default | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile / default | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile / default | `footer`[0] | box.y | 1673px | 623px |
+| page-silver-ledger / mobile / hover-primary | `body`[0] | height | 1773.19px | 722.688px |
+| page-silver-ledger / mobile / hover-primary | `h2`[0] | box.y | 722px | 509px |
+| page-silver-ledger / mobile / hover-primary | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-primary | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile / hover-primary | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile / hover-primary | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile / hover-primary | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-primary | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile / hover-primary | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile / hover-primary | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-primary | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile / hover-primary | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile / hover-primary | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-primary | `footer`[0] | box.y | 1673px | 623px |
+| page-silver-ledger / mobile / hover-nav | `body`[0] | height | 1773.19px | 722.688px |
+| page-silver-ledger / mobile / hover-nav | `h2`[0] | box.y | 722px | 509px |
+| page-silver-ledger / mobile / hover-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile / hover-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile / hover-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile / hover-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile / hover-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile / hover-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile / hover-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile / hover-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile / hover-nav | `footer`[0] | box.y | 1673px | 623px |
+| page-silver-ledger / mobile / focus-nav | `body`[0] | height | 1773.19px | 722.688px |
+| page-silver-ledger / mobile / focus-nav | `h2`[0] | box.y | 722px | 509px |
+| page-silver-ledger / mobile / focus-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile / focus-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile / focus-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile / focus-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile / focus-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile / focus-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile / focus-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile / focus-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile / focus-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile / focus-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile / focus-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile / focus-nav | `footer`[0] | box.y | 1673px | 623px |
+| page-reference-rate-pending / mobile / default | `body`[0] | height | 1146.38px | 731.375px |
+| page-reference-rate-pending / mobile / default | `h2`[0] | height | 60px | 30px |
+| page-reference-rate-pending / mobile / default | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile / default | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / default | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / default | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / default | `.panel`[0] | height | 525.5px | 110.5px |
+| page-reference-rate-pending / mobile / default | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / default | `footer`[0] | box.y | 1046px | 631px |
+| page-reference-rate-pending / mobile / hover-primary | `body`[0] | height | 1146.38px | 731.375px |
+| page-reference-rate-pending / mobile / hover-primary | `h2`[0] | height | 60px | 30px |
+| page-reference-rate-pending / mobile / hover-primary | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile / hover-primary | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / hover-primary | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / hover-primary | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / hover-primary | `.panel`[0] | height | 525.5px | 110.5px |
+| page-reference-rate-pending / mobile / hover-primary | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / hover-primary | `footer`[0] | box.y | 1046px | 631px |
+| page-reference-rate-pending / mobile / hover-nav | `body`[0] | height | 1146.38px | 731.375px |
+| page-reference-rate-pending / mobile / hover-nav | `h2`[0] | height | 60px | 30px |
+| page-reference-rate-pending / mobile / hover-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile / hover-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / hover-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / hover-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / hover-nav | `.panel`[0] | height | 525.5px | 110.5px |
+| page-reference-rate-pending / mobile / hover-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / hover-nav | `footer`[0] | box.y | 1046px | 631px |
+| page-reference-rate-pending / mobile / focus-nav | `body`[0] | height | 1146.38px | 731.375px |
+| page-reference-rate-pending / mobile / focus-nav | `h2`[0] | height | 60px | 30px |
+| page-reference-rate-pending / mobile / focus-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile / focus-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / focus-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / focus-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile / focus-nav | `.panel`[0] | height | 525.5px | 110.5px |
+| page-reference-rate-pending / mobile / focus-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile / focus-nav | `footer`[0] | box.y | 1046px | 631px |
+| page-deliveries / mobile / default | `body`[0] | height | 1588.19px | 700.188px |
+| page-deliveries / mobile / default | `h2`[0] | width | 235.688px | 324px |
+| page-deliveries / mobile / default | `h2`[0] | box.y | 591px | 487px |
+| page-deliveries / mobile / default | `button` | count | 18 | 12 |
+| page-deliveries / mobile / default | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile / default | `input` | count | 1 | 0 |
+| page-deliveries / mobile / default | `label` | count | 1 | 0 |
+| page-deliveries / mobile / default | `.panel`[0] | height | 910px | 110.5px |
+| page-deliveries / mobile / default | `.panel`[0] | box.y | 558px | 470px |
+| page-deliveries / mobile / default | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile / default | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile / default | `.row` | count | 1 | 0 |
+| page-deliveries / mobile / default | `footer`[0] | box.y | 1488px | 600px |
+| page-deliveries / mobile / hover-primary | `body`[0] | height | 1588.19px | 700.188px |
+| page-deliveries / mobile / hover-primary | `h2`[0] | width | 235.688px | 324px |
+| page-deliveries / mobile / hover-primary | `h2`[0] | box.y | 591px | 487px |
+| page-deliveries / mobile / hover-primary | `button` | count | 18 | 12 |
+| page-deliveries / mobile / hover-primary | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile / hover-primary | `input` | count | 1 | 0 |
+| page-deliveries / mobile / hover-primary | `label` | count | 1 | 0 |
+| page-deliveries / mobile / hover-primary | `.panel`[0] | height | 910px | 110.5px |
+| page-deliveries / mobile / hover-primary | `.panel`[0] | box.y | 558px | 470px |
+| page-deliveries / mobile / hover-primary | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile / hover-primary | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile / hover-primary | `.row` | count | 1 | 0 |
+| page-deliveries / mobile / hover-primary | `footer`[0] | box.y | 1488px | 600px |
+| page-deliveries / mobile / hover-nav | `body`[0] | height | 1588.19px | 700.188px |
+| page-deliveries / mobile / hover-nav | `h2`[0] | width | 235.688px | 324px |
+| page-deliveries / mobile / hover-nav | `h2`[0] | box.y | 591px | 487px |
+| page-deliveries / mobile / hover-nav | `button` | count | 18 | 12 |
+| page-deliveries / mobile / hover-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile / hover-nav | `input` | count | 1 | 0 |
+| page-deliveries / mobile / hover-nav | `label` | count | 1 | 0 |
+| page-deliveries / mobile / hover-nav | `.panel`[0] | height | 910px | 110.5px |
+| page-deliveries / mobile / hover-nav | `.panel`[0] | box.y | 558px | 470px |
+| page-deliveries / mobile / hover-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile / hover-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile / hover-nav | `.row` | count | 1 | 0 |
+| page-deliveries / mobile / hover-nav | `footer`[0] | box.y | 1488px | 600px |
+| page-deliveries / mobile / focus-nav | `body`[0] | height | 1588.19px | 700.188px |
+| page-deliveries / mobile / focus-nav | `h2`[0] | width | 235.688px | 324px |
+| page-deliveries / mobile / focus-nav | `h2`[0] | box.y | 591px | 487px |
+| page-deliveries / mobile / focus-nav | `button` | count | 18 | 12 |
+| page-deliveries / mobile / focus-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile / focus-nav | `input` | count | 1 | 0 |
+| page-deliveries / mobile / focus-nav | `label` | count | 1 | 0 |
+| page-deliveries / mobile / focus-nav | `.panel`[0] | height | 910px | 110.5px |
+| page-deliveries / mobile / focus-nav | `.panel`[0] | box.y | 558px | 470px |
+| page-deliveries / mobile / focus-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile / focus-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile / focus-nav | `.row` | count | 1 | 0 |
+| page-deliveries / mobile / focus-nav | `footer`[0] | box.y | 1488px | 600px |
+| page-received-and-due / mobile / default | `body`[0] | height | 1701.19px | 722.688px |
+| page-received-and-due / mobile / default | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile / default | `button` | count | 13 | 12 |
+| page-received-and-due / mobile / default | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile / default | `input` | count | 4 | 0 |
+| page-received-and-due / mobile / default | `select` | count | 2 | 0 |
+| page-received-and-due / mobile / default | `label` | count | 6 | 0 |
+| page-received-and-due / mobile / default | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile / default | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile / default | `footer`[0] | box.y | 1601px | 623px |
+| page-received-and-due / mobile / hover-primary | `body`[0] | height | 1701.19px | 722.688px |
+| page-received-and-due / mobile / hover-primary | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-primary | `button` | count | 13 | 12 |
+| page-received-and-due / mobile / hover-primary | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-primary | `input` | count | 4 | 0 |
+| page-received-and-due / mobile / hover-primary | `select` | count | 2 | 0 |
+| page-received-and-due / mobile / hover-primary | `label` | count | 6 | 0 |
+| page-received-and-due / mobile / hover-primary | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-primary | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-primary | `footer`[0] | box.y | 1601px | 623px |
+| page-received-and-due / mobile / hover-nav | `body`[0] | height | 1701.19px | 722.688px |
+| page-received-and-due / mobile / hover-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-nav | `button` | count | 13 | 12 |
+| page-received-and-due / mobile / hover-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-nav | `input` | count | 4 | 0 |
+| page-received-and-due / mobile / hover-nav | `select` | count | 2 | 0 |
+| page-received-and-due / mobile / hover-nav | `label` | count | 6 | 0 |
+| page-received-and-due / mobile / hover-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile / hover-nav | `footer`[0] | box.y | 1601px | 623px |
+| page-received-and-due / mobile / focus-nav | `body`[0] | height | 1701.19px | 722.688px |
+| page-received-and-due / mobile / focus-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile / focus-nav | `button` | count | 13 | 12 |
+| page-received-and-due / mobile / focus-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile / focus-nav | `input` | count | 4 | 0 |
+| page-received-and-due / mobile / focus-nav | `select` | count | 2 | 0 |
+| page-received-and-due / mobile / focus-nav | `label` | count | 6 | 0 |
+| page-received-and-due / mobile / focus-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile / focus-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile / focus-nav | `footer`[0] | box.y | 1601px | 623px |
+| page-stock / mobile / default | `body`[0] | height | 1709.69px | 700.188px |
+| page-stock / mobile / default | `h2` | count | 2 | 1 |
+| page-stock / mobile / default | `button` | count | 15 | 12 |
+| page-stock / mobile / default | `input` | count | 1 | 0 |
+| page-stock / mobile / default | `select` | count | 1 | 0 |
+| page-stock / mobile / default | `label` | count | 3 | 0 |
+| page-stock / mobile / default | `.panel` | count | 2 | 1 |
+| page-stock / mobile / default | `.badge` | count | 1 | 0 |
+| page-stock / mobile / default | `.row` | count | 2 | 0 |
+| page-stock / mobile / default | `footer`[0] | box.y | 1610px | 600px |
+| page-stock / mobile / hover-primary | `body`[0] | height | 1709.69px | 700.188px |
+| page-stock / mobile / hover-primary | `h2` | count | 2 | 1 |
+| page-stock / mobile / hover-primary | `button` | count | 15 | 12 |
+| page-stock / mobile / hover-primary | `input` | count | 1 | 0 |
+| page-stock / mobile / hover-primary | `select` | count | 1 | 0 |
+| page-stock / mobile / hover-primary | `label` | count | 3 | 0 |
+| page-stock / mobile / hover-primary | `.panel` | count | 2 | 1 |
+| page-stock / mobile / hover-primary | `.badge` | count | 1 | 0 |
+| page-stock / mobile / hover-primary | `.row` | count | 2 | 0 |
+| page-stock / mobile / hover-primary | `footer`[0] | box.y | 1610px | 600px |
+| page-stock / mobile / hover-nav | `body`[0] | height | 1709.69px | 700.188px |
+| page-stock / mobile / hover-nav | `h2` | count | 2 | 1 |
+| page-stock / mobile / hover-nav | `button` | count | 15 | 12 |
+| page-stock / mobile / hover-nav | `input` | count | 1 | 0 |
+| page-stock / mobile / hover-nav | `select` | count | 1 | 0 |
+| page-stock / mobile / hover-nav | `label` | count | 3 | 0 |
+| page-stock / mobile / hover-nav | `.panel` | count | 2 | 1 |
+| page-stock / mobile / hover-nav | `.badge` | count | 1 | 0 |
+| page-stock / mobile / hover-nav | `.row` | count | 2 | 0 |
+| page-stock / mobile / hover-nav | `footer`[0] | box.y | 1610px | 600px |
+| page-stock / mobile / focus-nav | `body`[0] | height | 1709.69px | 700.188px |
+| page-stock / mobile / focus-nav | `h2` | count | 2 | 1 |
+| page-stock / mobile / focus-nav | `button` | count | 15 | 12 |
+| page-stock / mobile / focus-nav | `input` | count | 1 | 0 |
+| page-stock / mobile / focus-nav | `select` | count | 1 | 0 |
+| page-stock / mobile / focus-nav | `label` | count | 3 | 0 |
+| page-stock / mobile / focus-nav | `.panel` | count | 2 | 1 |
+| page-stock / mobile / focus-nav | `.badge` | count | 1 | 0 |
+| page-stock / mobile / focus-nav | `.row` | count | 2 | 0 |
+| page-stock / mobile / focus-nav | `footer`[0] | box.y | 1610px | 600px |
+| page-contacts / mobile / default | `body`[0] | height | 1190.19px | 700.188px |
+| page-contacts / mobile / default | `h2` | count | 2 | 1 |
+| page-contacts / mobile / default | `button` | count | 14 | 12 |
+| page-contacts / mobile / default | `.panel` | count | 2 | 1 |
+| page-contacts / mobile / default | `.badge` | count | 1 | 0 |
+| page-contacts / mobile / default | `.row` | count | 2 | 0 |
+| page-contacts / mobile / default | `footer`[0] | box.y | 1090px | 600px |
+| page-contacts / mobile / hover-primary | `body`[0] | height | 1190.19px | 700.188px |
+| page-contacts / mobile / hover-primary | `h2` | count | 2 | 1 |
+| page-contacts / mobile / hover-primary | `button` | count | 14 | 12 |
+| page-contacts / mobile / hover-primary | `.panel` | count | 2 | 1 |
+| page-contacts / mobile / hover-primary | `.badge` | count | 1 | 0 |
+| page-contacts / mobile / hover-primary | `.row` | count | 2 | 0 |
+| page-contacts / mobile / hover-primary | `footer`[0] | box.y | 1090px | 600px |
+| page-contacts / mobile / hover-nav | `body`[0] | height | 1190.19px | 700.188px |
+| page-contacts / mobile / hover-nav | `h2` | count | 2 | 1 |
+| page-contacts / mobile / hover-nav | `button` | count | 14 | 12 |
+| page-contacts / mobile / hover-nav | `.panel` | count | 2 | 1 |
+| page-contacts / mobile / hover-nav | `.badge` | count | 1 | 0 |
+| page-contacts / mobile / hover-nav | `.row` | count | 2 | 0 |
+| page-contacts / mobile / hover-nav | `footer`[0] | box.y | 1090px | 600px |
+| page-contacts / mobile / focus-nav | `body`[0] | height | 1190.19px | 700.188px |
+| page-contacts / mobile / focus-nav | `h2` | count | 2 | 1 |
+| page-contacts / mobile / focus-nav | `button` | count | 14 | 12 |
+| page-contacts / mobile / focus-nav | `.panel` | count | 2 | 1 |
+| page-contacts / mobile / focus-nav | `.badge` | count | 1 | 0 |
+| page-contacts / mobile / focus-nav | `.row` | count | 2 | 0 |
+| page-contacts / mobile / focus-nav | `footer`[0] | box.y | 1090px | 600px |
+| page-activity-history / mobile / default | `body`[0] | height | 1137.69px | 700.188px |
+| page-activity-history / mobile / default | `button` | count | 13 | 12 |
+| page-activity-history / mobile / default | `.panel`[0] | height | 548px | 110.5px |
+| page-activity-history / mobile / default | `footer`[0] | box.y | 1038px | 600px |
+| page-activity-history / mobile / hover-primary | `body`[0] | height | 1137.69px | 700.188px |
+| page-activity-history / mobile / hover-primary | `button` | count | 13 | 12 |
+| page-activity-history / mobile / hover-primary | `.panel`[0] | height | 548px | 110.5px |
+| page-activity-history / mobile / hover-primary | `footer`[0] | box.y | 1038px | 600px |
+| page-activity-history / mobile / hover-nav | `body`[0] | height | 1137.69px | 700.188px |
+| page-activity-history / mobile / hover-nav | `button` | count | 13 | 12 |
+| page-activity-history / mobile / hover-nav | `.panel`[0] | height | 548px | 110.5px |
+| page-activity-history / mobile / hover-nav | `footer`[0] | box.y | 1038px | 600px |
+| page-activity-history / mobile / focus-nav | `body`[0] | height | 1137.69px | 700.188px |
+| page-activity-history / mobile / focus-nav | `button` | count | 13 | 12 |
+| page-activity-history / mobile / focus-nav | `.panel`[0] | height | 548px | 110.5px |
+| page-activity-history / mobile / focus-nav | `footer`[0] | box.y | 1038px | 600px |
+| page-settings / mobile / default | `body`[0] | height | 1945.69px | 700.188px |
+| page-settings / mobile / default | `h2` | count | 3 | 1 |
+| page-settings / mobile / default | `button` | count | 17 | 12 |
+| page-settings / mobile / default | `input` | count | 4 | 0 |
+| page-settings / mobile / default | `label` | count | 4 | 0 |
+| page-settings / mobile / default | `.panel` | count | 3 | 1 |
+| page-settings / mobile / default | `.notice` | count | 2 | 1 |
+| page-settings / mobile / default | `footer`[0] | box.y | 1846px | 600px |
+| page-settings / mobile / hover-primary | `body`[0] | height | 1945.69px | 700.188px |
+| page-settings / mobile / hover-primary | `h2` | count | 3 | 1 |
+| page-settings / mobile / hover-primary | `button` | count | 17 | 12 |
+| page-settings / mobile / hover-primary | `input` | count | 4 | 0 |
+| page-settings / mobile / hover-primary | `label` | count | 4 | 0 |
+| page-settings / mobile / hover-primary | `.panel` | count | 3 | 1 |
+| page-settings / mobile / hover-primary | `.notice` | count | 2 | 1 |
+| page-settings / mobile / hover-primary | `footer`[0] | box.y | 1846px | 600px |
+| page-settings / mobile / hover-nav | `body`[0] | height | 1945.69px | 700.188px |
+| page-settings / mobile / hover-nav | `h2` | count | 3 | 1 |
+| page-settings / mobile / hover-nav | `button` | count | 17 | 12 |
+| page-settings / mobile / hover-nav | `input` | count | 4 | 0 |
+| page-settings / mobile / hover-nav | `label` | count | 4 | 0 |
+| page-settings / mobile / hover-nav | `.panel` | count | 3 | 1 |
+| page-settings / mobile / hover-nav | `.notice` | count | 2 | 1 |
+| page-settings / mobile / hover-nav | `footer`[0] | box.y | 1846px | 600px |
+| page-settings / mobile / focus-nav | `body`[0] | height | 1945.69px | 700.188px |
+| page-settings / mobile / focus-nav | `h2` | count | 3 | 1 |
+| page-settings / mobile / focus-nav | `button` | count | 17 | 12 |
+| page-settings / mobile / focus-nav | `input` | count | 4 | 0 |
+| page-settings / mobile / focus-nav | `label` | count | 4 | 0 |
+| page-settings / mobile / focus-nav | `.panel` | count | 3 | 1 |
+| page-settings / mobile / focus-nav | `.notice` | count | 2 | 1 |
+| page-settings / mobile / focus-nav | `footer`[0] | box.y | 1846px | 600px |
+| dialogs / mobile / new-booking | `h2` | count | 3 | 2 |
+| dialogs / mobile / new-booking | `button` | count | 18 | 16 |
+| dialogs / mobile / new-booking | `button.primary` | count | 2 | 1 |
+| dialogs / mobile / new-booking | `input` | count | 4 | 0 |
+| dialogs / mobile / new-booking | `select` | count | 6 | 0 |
+| dialogs / mobile / new-booking | `label` | count | 11 | 0 |
+| dialogs / mobile / new-booking | `.notice` | count | 2 | 1 |
+| dialogs / mobile / new-booking | `dialog`[0] | margin-top | 45px | auto |
+| dialogs / mobile / new-booking | `dialog`[0] | margin-right | 16px | auto |
+| dialogs / mobile / new-booking | `dialog`[0] | margin-bottom | 45px | auto |
+| dialogs / mobile / new-booking | `dialog`[0] | margin-left | 16px | auto |
+| dialogs / mobile / new-booking | `dialog`[0] | width | 358px | calc(100% - 32px) |
+| dialogs / mobile / new-booking | `dialog`[0] | height | 810px | fit-content |
+| dialogs / mobile / new-booking | `dialog`[0] | box.x | 16px | 0px |
+| dialogs / mobile / new-booking | `dialog`[0] | box.y | 45px | 0px |
+| page-today / mobile-s / default | `body`[0] | height | 1355.69px | 733.188px |
+| page-today / mobile-s / default | `h2`[0] | height | 60px | 30px |
+| page-today / mobile-s / default | `h2`[0] | box.y | 608px | 520px |
+| page-today / mobile-s / default | `button` | count | 13 | 12 |
+| page-today / mobile-s / default | `input` | count | 1 | 0 |
+| page-today / mobile-s / default | `label` | count | 1 | 0 |
+| page-today / mobile-s / default | `.panel`[0] | height | 600.5px | 110.5px |
+| page-today / mobile-s / default | `.panel`[0] | box.y | 591px | 503px |
+| page-today / mobile-s / default | `.badge` | count | 2 | 0 |
+| page-today / mobile-s / default | `.row` | count | 4 | 0 |
+| page-today / mobile-s / default | `footer`[0] | box.y | 1256px | 633px |
+| page-today / mobile-s / hover-primary | `body`[0] | height | 1355.69px | 733.188px |
+| page-today / mobile-s / hover-primary | `h2`[0] | height | 60px | 30px |
+| page-today / mobile-s / hover-primary | `h2`[0] | box.y | 608px | 520px |
+| page-today / mobile-s / hover-primary | `button` | count | 13 | 12 |
+| page-today / mobile-s / hover-primary | `input` | count | 1 | 0 |
+| page-today / mobile-s / hover-primary | `label` | count | 1 | 0 |
+| page-today / mobile-s / hover-primary | `.panel`[0] | height | 600.5px | 110.5px |
+| page-today / mobile-s / hover-primary | `.panel`[0] | box.y | 591px | 503px |
+| page-today / mobile-s / hover-primary | `.badge` | count | 2 | 0 |
+| page-today / mobile-s / hover-primary | `.row` | count | 4 | 0 |
+| page-today / mobile-s / hover-primary | `footer`[0] | box.y | 1256px | 633px |
+| page-today / mobile-s / hover-nav | `body`[0] | height | 1355.69px | 733.188px |
+| page-today / mobile-s / hover-nav | `h2`[0] | height | 60px | 30px |
+| page-today / mobile-s / hover-nav | `h2`[0] | box.y | 608px | 520px |
+| page-today / mobile-s / hover-nav | `button` | count | 13 | 12 |
+| page-today / mobile-s / hover-nav | `input` | count | 1 | 0 |
+| page-today / mobile-s / hover-nav | `label` | count | 1 | 0 |
+| page-today / mobile-s / hover-nav | `.panel`[0] | height | 600.5px | 110.5px |
+| page-today / mobile-s / hover-nav | `.panel`[0] | box.y | 591px | 503px |
+| page-today / mobile-s / hover-nav | `.badge` | count | 2 | 0 |
+| page-today / mobile-s / hover-nav | `.row` | count | 4 | 0 |
+| page-today / mobile-s / hover-nav | `footer`[0] | box.y | 1256px | 633px |
+| page-today / mobile-s / focus-nav | `body`[0] | height | 1355.69px | 733.188px |
+| page-today / mobile-s / focus-nav | `h2`[0] | height | 60px | 30px |
+| page-today / mobile-s / focus-nav | `h2`[0] | box.y | 608px | 520px |
+| page-today / mobile-s / focus-nav | `button` | count | 13 | 12 |
+| page-today / mobile-s / focus-nav | `input` | count | 1 | 0 |
+| page-today / mobile-s / focus-nav | `label` | count | 1 | 0 |
+| page-today / mobile-s / focus-nav | `.panel`[0] | height | 600.5px | 110.5px |
+| page-today / mobile-s / focus-nav | `.panel`[0] | box.y | 591px | 503px |
+| page-today / mobile-s / focus-nav | `.badge` | count | 2 | 0 |
+| page-today / mobile-s / focus-nav | `.row` | count | 4 | 0 |
+| page-today / mobile-s / focus-nav | `footer`[0] | box.y | 1256px | 633px |
+| page-gold-ledger / mobile-s / default | `body`[0] | height | 1543.69px | 733.188px |
+| page-gold-ledger / mobile-s / default | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / default | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile-s / default | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / default | `footer`[0] | box.y | 1444px | 633px |
+| page-gold-ledger / mobile-s / hover-primary | `body`[0] | height | 1543.69px | 733.188px |
+| page-gold-ledger / mobile-s / hover-primary | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / hover-primary | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile-s / hover-primary | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / hover-primary | `footer`[0] | box.y | 1444px | 633px |
+| page-gold-ledger / mobile-s / hover-nav | `body`[0] | height | 1543.69px | 733.188px |
+| page-gold-ledger / mobile-s / hover-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / hover-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile-s / hover-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / hover-nav | `footer`[0] | box.y | 1444px | 633px |
+| page-gold-ledger / mobile-s / focus-nav | `body`[0] | height | 1543.69px | 733.188px |
+| page-gold-ledger / mobile-s / focus-nav | `h2` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / focus-nav | `button` | count | 15 | 12 |
+| page-gold-ledger / mobile-s / focus-nav | `.panel` | count | 2 | 1 |
+| page-gold-ledger / mobile-s / focus-nav | `footer`[0] | box.y | 1444px | 633px |
+| page-silver-ledger / mobile-s / default | `body`[0] | height | 1944.69px | 755.688px |
+| page-silver-ledger / mobile-s / default | `h2`[0] | box.y | 755px | 542px |
+| page-silver-ledger / mobile-s / default | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / default | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile-s / default | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / default | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile-s / default | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / default | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile-s / default | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / default | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / default | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile-s / default | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / default | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / default | `footer`[0] | box.y | 1845px | 656px |
+| page-silver-ledger / mobile-s / hover-primary | `body`[0] | height | 1944.69px | 755.688px |
+| page-silver-ledger / mobile-s / hover-primary | `h2`[0] | box.y | 755px | 542px |
+| page-silver-ledger / mobile-s / hover-primary | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-primary | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile-s / hover-primary | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / hover-primary | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile-s / hover-primary | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-primary | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile-s / hover-primary | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / hover-primary | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-primary | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile-s / hover-primary | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / hover-primary | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-primary | `footer`[0] | box.y | 1845px | 656px |
+| page-silver-ledger / mobile-s / hover-nav | `body`[0] | height | 1944.69px | 755.688px |
+| page-silver-ledger / mobile-s / hover-nav | `h2`[0] | box.y | 755px | 542px |
+| page-silver-ledger / mobile-s / hover-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile-s / hover-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / hover-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile-s / hover-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile-s / hover-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / hover-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile-s / hover-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / hover-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / hover-nav | `footer`[0] | box.y | 1845px | 656px |
+| page-silver-ledger / mobile-s / focus-nav | `body`[0] | height | 1944.69px | 755.688px |
+| page-silver-ledger / mobile-s / focus-nav | `h2`[0] | box.y | 755px | 542px |
+| page-silver-ledger / mobile-s / focus-nav | `h3` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / focus-nav | `button` | count | 17 | 12 |
+| page-silver-ledger / mobile-s / focus-nav | `button.primary` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / focus-nav | `input` | count | 4 | 0 |
+| page-silver-ledger / mobile-s / focus-nav | `select` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / focus-nav | `label` | count | 5 | 0 |
+| page-silver-ledger / mobile-s / focus-nav | `.panel` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / focus-nav | `.badge` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / focus-nav | `.stat` | count | 2 | 0 |
+| page-silver-ledger / mobile-s / focus-nav | `.eyebrow` | count | 3 | 1 |
+| page-silver-ledger / mobile-s / focus-nav | `.row` | count | 1 | 0 |
+| page-silver-ledger / mobile-s / focus-nav | `footer`[0] | box.y | 1845px | 656px |
+| page-reference-rate-pending / mobile-s / default | `body`[0] | height | 1201.88px | 794.375px |
+| page-reference-rate-pending / mobile-s / default | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile-s / default | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / default | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / default | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / default | `.panel`[0] | height | 548px | 140.5px |
+| page-reference-rate-pending / mobile-s / default | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / default | `footer`[0] | box.y | 1102px | 694px |
+| page-reference-rate-pending / mobile-s / hover-primary | `body`[0] | height | 1201.88px | 794.375px |
+| page-reference-rate-pending / mobile-s / hover-primary | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile-s / hover-primary | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / hover-primary | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / hover-primary | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / hover-primary | `.panel`[0] | height | 548px | 140.5px |
+| page-reference-rate-pending / mobile-s / hover-primary | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / hover-primary | `footer`[0] | box.y | 1102px | 694px |
+| page-reference-rate-pending / mobile-s / hover-nav | `body`[0] | height | 1201.88px | 794.375px |
+| page-reference-rate-pending / mobile-s / hover-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile-s / hover-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / hover-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / hover-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / hover-nav | `.panel`[0] | height | 548px | 140.5px |
+| page-reference-rate-pending / mobile-s / hover-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / hover-nav | `footer`[0] | box.y | 1102px | 694px |
+| page-reference-rate-pending / mobile-s / focus-nav | `body`[0] | height | 1201.88px | 794.375px |
+| page-reference-rate-pending / mobile-s / focus-nav | `button` | count | 13 | 12 |
+| page-reference-rate-pending / mobile-s / focus-nav | `button.primary` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / focus-nav | `input` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / focus-nav | `label` | count | 2 | 0 |
+| page-reference-rate-pending / mobile-s / focus-nav | `.panel`[0] | height | 548px | 140.5px |
+| page-reference-rate-pending / mobile-s / focus-nav | `.notice` | count | 2 | 1 |
+| page-reference-rate-pending / mobile-s / focus-nav | `footer`[0] | box.y | 1102px | 694px |
+| page-deliveries / mobile-s / default | `body`[0] | height | 1850.69px | 755.688px |
+| page-deliveries / mobile-s / default | `h2`[0] | width | 235.688px | 254px |
+| page-deliveries / mobile-s / default | `h2`[0] | box.y | 647px | 542px |
+| page-deliveries / mobile-s / default | `button` | count | 18 | 12 |
+| page-deliveries / mobile-s / default | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile-s / default | `input` | count | 1 | 0 |
+| page-deliveries / mobile-s / default | `label` | count | 1 | 0 |
+| page-deliveries / mobile-s / default | `.panel`[0] | height | 1117px | 110.5px |
+| page-deliveries / mobile-s / default | `.panel`[0] | box.y | 614px | 525px |
+| page-deliveries / mobile-s / default | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile-s / default | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile-s / default | `.row` | count | 1 | 0 |
+| page-deliveries / mobile-s / default | `footer`[0] | box.y | 1751px | 656px |
+| page-deliveries / mobile-s / hover-primary | `body`[0] | height | 1850.69px | 755.688px |
+| page-deliveries / mobile-s / hover-primary | `h2`[0] | width | 235.688px | 254px |
+| page-deliveries / mobile-s / hover-primary | `h2`[0] | box.y | 647px | 542px |
+| page-deliveries / mobile-s / hover-primary | `button` | count | 18 | 12 |
+| page-deliveries / mobile-s / hover-primary | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile-s / hover-primary | `input` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-primary | `label` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-primary | `.panel`[0] | height | 1117px | 110.5px |
+| page-deliveries / mobile-s / hover-primary | `.panel`[0] | box.y | 614px | 525px |
+| page-deliveries / mobile-s / hover-primary | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile-s / hover-primary | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-primary | `.row` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-primary | `footer`[0] | box.y | 1751px | 656px |
+| page-deliveries / mobile-s / hover-nav | `body`[0] | height | 1850.69px | 755.688px |
+| page-deliveries / mobile-s / hover-nav | `h2`[0] | width | 235.688px | 254px |
+| page-deliveries / mobile-s / hover-nav | `h2`[0] | box.y | 647px | 542px |
+| page-deliveries / mobile-s / hover-nav | `button` | count | 18 | 12 |
+| page-deliveries / mobile-s / hover-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile-s / hover-nav | `input` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-nav | `label` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-nav | `.panel`[0] | height | 1117px | 110.5px |
+| page-deliveries / mobile-s / hover-nav | `.panel`[0] | box.y | 614px | 525px |
+| page-deliveries / mobile-s / hover-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile-s / hover-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-nav | `.row` | count | 1 | 0 |
+| page-deliveries / mobile-s / hover-nav | `footer`[0] | box.y | 1751px | 656px |
+| page-deliveries / mobile-s / focus-nav | `body`[0] | height | 1850.69px | 755.688px |
+| page-deliveries / mobile-s / focus-nav | `h2`[0] | width | 235.688px | 254px |
+| page-deliveries / mobile-s / focus-nav | `h2`[0] | box.y | 647px | 542px |
+| page-deliveries / mobile-s / focus-nav | `button` | count | 18 | 12 |
+| page-deliveries / mobile-s / focus-nav | `button.primary` | count | 2 | 1 |
+| page-deliveries / mobile-s / focus-nav | `input` | count | 1 | 0 |
+| page-deliveries / mobile-s / focus-nav | `label` | count | 1 | 0 |
+| page-deliveries / mobile-s / focus-nav | `.panel`[0] | height | 1117px | 110.5px |
+| page-deliveries / mobile-s / focus-nav | `.panel`[0] | box.y | 614px | 525px |
+| page-deliveries / mobile-s / focus-nav | `.notice` | count | 2 | 1 |
+| page-deliveries / mobile-s / focus-nav | `.badge` | count | 1 | 0 |
+| page-deliveries / mobile-s / focus-nav | `.row` | count | 1 | 0 |
+| page-deliveries / mobile-s / focus-nav | `footer`[0] | box.y | 1751px | 656px |
+| page-received-and-due / mobile-s / default | `body`[0] | height | 1829.88px | 786.875px |
+| page-received-and-due / mobile-s / default | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile-s / default | `button` | count | 13 | 12 |
+| page-received-and-due / mobile-s / default | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile-s / default | `input` | count | 4 | 0 |
+| page-received-and-due / mobile-s / default | `select` | count | 2 | 0 |
+| page-received-and-due / mobile-s / default | `label` | count | 6 | 0 |
+| page-received-and-due / mobile-s / default | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile-s / default | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile-s / default | `footer`[0] | box.y | 1730px | 687px |
+| page-received-and-due / mobile-s / hover-primary | `body`[0] | height | 1829.88px | 786.875px |
+| page-received-and-due / mobile-s / hover-primary | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-primary | `button` | count | 13 | 12 |
+| page-received-and-due / mobile-s / hover-primary | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-primary | `input` | count | 4 | 0 |
+| page-received-and-due / mobile-s / hover-primary | `select` | count | 2 | 0 |
+| page-received-and-due / mobile-s / hover-primary | `label` | count | 6 | 0 |
+| page-received-and-due / mobile-s / hover-primary | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-primary | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-primary | `footer`[0] | box.y | 1730px | 687px |
+| page-received-and-due / mobile-s / hover-nav | `body`[0] | height | 1829.88px | 786.875px |
+| page-received-and-due / mobile-s / hover-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-nav | `button` | count | 13 | 12 |
+| page-received-and-due / mobile-s / hover-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-nav | `input` | count | 4 | 0 |
+| page-received-and-due / mobile-s / hover-nav | `select` | count | 2 | 0 |
+| page-received-and-due / mobile-s / hover-nav | `label` | count | 6 | 0 |
+| page-received-and-due / mobile-s / hover-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile-s / hover-nav | `footer`[0] | box.y | 1730px | 687px |
+| page-received-and-due / mobile-s / focus-nav | `body`[0] | height | 1829.88px | 786.875px |
+| page-received-and-due / mobile-s / focus-nav | `h2` | count | 2 | 1 |
+| page-received-and-due / mobile-s / focus-nav | `button` | count | 13 | 12 |
+| page-received-and-due / mobile-s / focus-nav | `button.primary` | count | 2 | 1 |
+| page-received-and-due / mobile-s / focus-nav | `input` | count | 4 | 0 |
+| page-received-and-due / mobile-s / focus-nav | `select` | count | 2 | 0 |
+| page-received-and-due / mobile-s / focus-nav | `label` | count | 6 | 0 |
+| page-received-and-due / mobile-s / focus-nav | `.panel` | count | 2 | 1 |
+| page-received-and-due / mobile-s / focus-nav | `.notice` | count | 2 | 1 |
+| page-received-and-due / mobile-s / focus-nav | `footer`[0] | box.y | 1730px | 687px |
+| page-stock / mobile-s / default | `body`[0] | height | 1834.19px | 755.688px |
+| page-stock / mobile-s / default | `h2` | count | 2 | 1 |
+| page-stock / mobile-s / default | `button` | count | 15 | 12 |
+| page-stock / mobile-s / default | `input` | count | 1 | 0 |
+| page-stock / mobile-s / default | `select` | count | 1 | 0 |
+| page-stock / mobile-s / default | `label` | count | 3 | 0 |
+| page-stock / mobile-s / default | `.panel` | count | 2 | 1 |
+| page-stock / mobile-s / default | `.badge` | count | 1 | 0 |
+| page-stock / mobile-s / default | `.row` | count | 2 | 0 |
+| page-stock / mobile-s / default | `footer`[0] | box.y | 1734px | 656px |
+| page-stock / mobile-s / hover-primary | `body`[0] | height | 1834.19px | 755.688px |
+| page-stock / mobile-s / hover-primary | `h2` | count | 2 | 1 |
+| page-stock / mobile-s / hover-primary | `button` | count | 15 | 12 |
+| page-stock / mobile-s / hover-primary | `input` | count | 1 | 0 |
+| page-stock / mobile-s / hover-primary | `select` | count | 1 | 0 |
+| page-stock / mobile-s / hover-primary | `label` | count | 3 | 0 |
+| page-stock / mobile-s / hover-primary | `.panel` | count | 2 | 1 |
+| page-stock / mobile-s / hover-primary | `.badge` | count | 1 | 0 |
+| page-stock / mobile-s / hover-primary | `.row` | count | 2 | 0 |
+| page-stock / mobile-s / hover-primary | `footer`[0] | box.y | 1734px | 656px |
+| page-stock / mobile-s / hover-nav | `body`[0] | height | 1834.19px | 755.688px |
+| page-stock / mobile-s / hover-nav | `h2` | count | 2 | 1 |
+| page-stock / mobile-s / hover-nav | `button` | count | 15 | 12 |
+| page-stock / mobile-s / hover-nav | `input` | count | 1 | 0 |
+| page-stock / mobile-s / hover-nav | `select` | count | 1 | 0 |
+| page-stock / mobile-s / hover-nav | `label` | count | 3 | 0 |
+| page-stock / mobile-s / hover-nav | `.panel` | count | 2 | 1 |
+| page-stock / mobile-s / hover-nav | `.badge` | count | 1 | 0 |
+| page-stock / mobile-s / hover-nav | `.row` | count | 2 | 0 |
+| page-stock / mobile-s / hover-nav | `footer`[0] | box.y | 1734px | 656px |
+| page-stock / mobile-s / focus-nav | `body`[0] | height | 1834.19px | 755.688px |
+| page-stock / mobile-s / focus-nav | `h2` | count | 2 | 1 |
+| page-stock / mobile-s / focus-nav | `button` | count | 15 | 12 |
+| page-stock / mobile-s / focus-nav | `input` | count | 1 | 0 |
+| page-stock / mobile-s / focus-nav | `select` | count | 1 | 0 |
+| page-stock / mobile-s / focus-nav | `label` | count | 3 | 0 |
+| page-stock / mobile-s / focus-nav | `.panel` | count | 2 | 1 |
+| page-stock / mobile-s / focus-nav | `.badge` | count | 1 | 0 |
+| page-stock / mobile-s / focus-nav | `.row` | count | 2 | 0 |
+| page-stock / mobile-s / focus-nav | `footer`[0] | box.y | 1734px | 656px |
+| page-contacts / mobile-s / default | `body`[0] | height | 1350.69px | 733.188px |
+| page-contacts / mobile-s / default | `h2` | count | 2 | 1 |
+| page-contacts / mobile-s / default | `button` | count | 14 | 12 |
+| page-contacts / mobile-s / default | `.panel` | count | 2 | 1 |
+| page-contacts / mobile-s / default | `.badge` | count | 1 | 0 |
+| page-contacts / mobile-s / default | `.row` | count | 2 | 0 |
+| page-contacts / mobile-s / default | `footer`[0] | box.y | 1251px | 633px |
+| page-contacts / mobile-s / hover-primary | `body`[0] | height | 1350.69px | 733.188px |
+| page-contacts / mobile-s / hover-primary | `h2` | count | 2 | 1 |
+| page-contacts / mobile-s / hover-primary | `button` | count | 14 | 12 |
+| page-contacts / mobile-s / hover-primary | `.panel` | count | 2 | 1 |
+| page-contacts / mobile-s / hover-primary | `.badge` | count | 1 | 0 |
+| page-contacts / mobile-s / hover-primary | `.row` | count | 2 | 0 |
+| page-contacts / mobile-s / hover-primary | `footer`[0] | box.y | 1251px | 633px |
+| page-contacts / mobile-s / hover-nav | `body`[0] | height | 1350.69px | 733.188px |
+| page-contacts / mobile-s / hover-nav | `h2` | count | 2 | 1 |
+| page-contacts / mobile-s / hover-nav | `button` | count | 14 | 12 |
+| page-contacts / mobile-s / hover-nav | `.panel` | count | 2 | 1 |
+| page-contacts / mobile-s / hover-nav | `.badge` | count | 1 | 0 |
+| page-contacts / mobile-s / hover-nav | `.row` | count | 2 | 0 |
+| page-contacts / mobile-s / hover-nav | `footer`[0] | box.y | 1251px | 633px |
+| page-contacts / mobile-s / focus-nav | `body`[0] | height | 1350.69px | 733.188px |
+| page-contacts / mobile-s / focus-nav | `h2` | count | 2 | 1 |
+| page-contacts / mobile-s / focus-nav | `button` | count | 14 | 12 |
+| page-contacts / mobile-s / focus-nav | `.panel` | count | 2 | 1 |
+| page-contacts / mobile-s / focus-nav | `.badge` | count | 1 | 0 |
+| page-contacts / mobile-s / focus-nav | `.row` | count | 2 | 0 |
+| page-contacts / mobile-s / focus-nav | `footer`[0] | box.y | 1251px | 633px |
+| page-activity-history / mobile-s / default | `body`[0] | height | 1318.88px | 764.375px |
+| page-activity-history / mobile-s / default | `h2`[0] | height | 60px | 30px |
+| page-activity-history / mobile-s / default | `button` | count | 13 | 12 |
+| page-activity-history / mobile-s / default | `.panel`[0] | height | 665px | 110.5px |
+| page-activity-history / mobile-s / default | `footer`[0] | box.y | 1219px | 664px |
+| page-activity-history / mobile-s / hover-primary | `body`[0] | height | 1318.88px | 764.375px |
+| page-activity-history / mobile-s / hover-primary | `h2`[0] | height | 60px | 30px |
+| page-activity-history / mobile-s / hover-primary | `button` | count | 13 | 12 |
+| page-activity-history / mobile-s / hover-primary | `.panel`[0] | height | 665px | 110.5px |
+| page-activity-history / mobile-s / hover-primary | `footer`[0] | box.y | 1219px | 664px |
+| page-activity-history / mobile-s / hover-nav | `body`[0] | height | 1318.88px | 764.375px |
+| page-activity-history / mobile-s / hover-nav | `h2`[0] | height | 60px | 30px |
+| page-activity-history / mobile-s / hover-nav | `button` | count | 13 | 12 |
+| page-activity-history / mobile-s / hover-nav | `.panel`[0] | height | 665px | 110.5px |
+| page-activity-history / mobile-s / hover-nav | `footer`[0] | box.y | 1219px | 664px |
+| page-activity-history / mobile-s / focus-nav | `body`[0] | height | 1318.88px | 764.375px |
+| page-activity-history / mobile-s / focus-nav | `h2`[0] | height | 60px | 30px |
+| page-activity-history / mobile-s / focus-nav | `button` | count | 13 | 12 |
+| page-activity-history / mobile-s / focus-nav | `.panel`[0] | height | 665px | 110.5px |
+| page-activity-history / mobile-s / focus-nav | `footer`[0] | box.y | 1219px | 664px |
+| page-settings / mobile-s / default | `body`[0] | height | 2115.19px | 733.188px |
+| page-settings / mobile-s / default | `h2` | count | 3 | 1 |
+| page-settings / mobile-s / default | `button` | count | 17 | 12 |
+| page-settings / mobile-s / default | `input` | count | 4 | 0 |
+| page-settings / mobile-s / default | `label` | count | 4 | 0 |
+| page-settings / mobile-s / default | `.panel` | count | 3 | 1 |
+| page-settings / mobile-s / default | `.notice` | count | 2 | 1 |
+| page-settings / mobile-s / default | `footer`[0] | box.y | 2015px | 633px |
+| page-settings / mobile-s / hover-primary | `body`[0] | height | 2115.19px | 733.188px |
+| page-settings / mobile-s / hover-primary | `h2` | count | 3 | 1 |
+| page-settings / mobile-s / hover-primary | `button` | count | 17 | 12 |
+| page-settings / mobile-s / hover-primary | `input` | count | 4 | 0 |
+| page-settings / mobile-s / hover-primary | `label` | count | 4 | 0 |
+| page-settings / mobile-s / hover-primary | `.panel` | count | 3 | 1 |
+| page-settings / mobile-s / hover-primary | `.notice` | count | 2 | 1 |
+| page-settings / mobile-s / hover-primary | `footer`[0] | box.y | 2015px | 633px |
+| page-settings / mobile-s / hover-nav | `body`[0] | height | 2115.19px | 733.188px |
+| page-settings / mobile-s / hover-nav | `h2` | count | 3 | 1 |
+| page-settings / mobile-s / hover-nav | `button` | count | 17 | 12 |
+| page-settings / mobile-s / hover-nav | `input` | count | 4 | 0 |
+| page-settings / mobile-s / hover-nav | `label` | count | 4 | 0 |
+| page-settings / mobile-s / hover-nav | `.panel` | count | 3 | 1 |
+| page-settings / mobile-s / hover-nav | `.notice` | count | 2 | 1 |
+| page-settings / mobile-s / hover-nav | `footer`[0] | box.y | 2015px | 633px |
+| page-settings / mobile-s / focus-nav | `body`[0] | height | 2115.19px | 733.188px |
+| page-settings / mobile-s / focus-nav | `h2` | count | 3 | 1 |
+| page-settings / mobile-s / focus-nav | `button` | count | 17 | 12 |
+| page-settings / mobile-s / focus-nav | `input` | count | 4 | 0 |
+| page-settings / mobile-s / focus-nav | `label` | count | 4 | 0 |
+| page-settings / mobile-s / focus-nav | `.panel` | count | 3 | 1 |
+| page-settings / mobile-s / focus-nav | `.notice` | count | 2 | 1 |
+| page-settings / mobile-s / focus-nav | `footer`[0] | box.y | 2015px | 633px |
+| dialogs / mobile-s / new-booking | `h2` | count | 3 | 2 |
+| dialogs / mobile-s / new-booking | `button` | count | 18 | 16 |
+| dialogs / mobile-s / new-booking | `button.primary` | count | 2 | 1 |
+| dialogs / mobile-s / new-booking | `input` | count | 4 | 0 |
+| dialogs / mobile-s / new-booking | `select` | count | 6 | 0 |
+| dialogs / mobile-s / new-booking | `label` | count | 11 | 0 |
+| dialogs / mobile-s / new-booking | `.notice` | count | 2 | 1 |
+| dialogs / mobile-s / new-booking | `dialog`[0] | margin-top | 45px | auto |
+| dialogs / mobile-s / new-booking | `dialog`[0] | margin-right | 16px | auto |
+| dialogs / mobile-s / new-booking | `dialog`[0] | margin-bottom | 45px | auto |
+| dialogs / mobile-s / new-booking | `dialog`[0] | margin-left | 16px | auto |
+| dialogs / mobile-s / new-booking | `dialog`[0] | width | 288px | calc(100% - 32px) |
+| dialogs / mobile-s / new-booking | `dialog`[0] | height | 810px | fit-content |
+| dialogs / mobile-s / new-booking | `dialog`[0] | box.x | 16px | 0px |
+| dialogs / mobile-s / new-booking | `dialog`[0] | box.y | 45px | 0px |
 
 ## Axe serious/critical (app)
 None.

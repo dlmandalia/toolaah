@@ -7,7 +7,7 @@ Mapping uses the lists in the Lakshmana ruling on #1017 (ADR-052 addendum, 2027-
 | case | issue | screen / state in the ruling | why it fails (report note) |
 |---|---|---|---|
 | page-today__desktop__default | #1020 | `page-today` / `default` | 100.000% (size 1440x1130 vs 1440x900), 10 token mismatches, 0 axe fails |
-| page-today__desktop__hover-primary | #1020 | `page-today` / `hover-primary` | action error: 100.000% (error: app click #nav button:text-is("Today"): locator.click: Timeout 30000ms exceeded.) |
+| page-today__desktop__hover-primary | #1020 | `page-today` / `hover-primary` | 100.000% (size 1440x1130 vs 1440x900), 10 token mismatches, 0 axe fails |
 | page-today__desktop__hover-nav | #1020 | `page-today` / `hover-nav` | 100.000% (size 1440x1130 vs 1440x900), 10 token mismatches, 0 axe fails |
 | page-today__desktop__focus-nav | #1020 | `page-today` / `focus-nav` | 100.000% (size 1440x1130 vs 1440x900), 10 token mismatches, 0 axe fails |
 | page-gold-ledger__desktop__default | #1020 | `page-gold-ledger` / `default` | 100.000% (size 1440x1120 vs 1440x900), 5 token mismatches, 0 axe fails |
