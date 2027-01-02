@@ -1,0 +1,87 @@
+commit: eb7bca15 (this PR #1036, CI run 53287008631); source: gh run view 53287008631 --job 165022644725 --log (rust (windows-latest), command: cargo test --workspace --locked); excerpt: lines 2244-2329 of 2329, from the toolaah-alloc commit_lock_lint binary to the end of the job. toolaah-e2e never ran: the step stops at the first failing test binary.
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0413311Z      Running tests\commit_lock_lint\main.rs (target\debug\build\toolaah-alloc/70b002727c7eee55\out\commit_lock_lint-70b002727c7eee55.exe)
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0582618Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0585923Z running 10 tests
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0590602Z test static_lint::commit_lock_lint_check_lock_order_rule ... ok
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0591089Z test static_lint::commit_lock_lint_classifier ... ok
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0595023Z test pg::commit_lock_lint_pg_save_order_and_pg_locks ... ok
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0603686Z test static_lint::commit_lock_lint_fail_d_no_trade_sort ... FAILED
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0606769Z test static_lint::commit_lock_lint_fail_c_unknown_table ... FAILED
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0607417Z test static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert ... FAILED
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0608008Z test static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade ... FAILED
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0612591Z test static_lint::commit_lock_lint_fail_e_no_bar_sort ... FAILED
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0612913Z test static_lint::commit_lock_lint_lock_order_is_read_from_the_file ... ok
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0616555Z test static_lint::commit_lock_lint_save_passes ... ok
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0616847Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0616938Z failures:
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0617045Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0619230Z ---- static_lint::commit_lock_lint_fail_d_no_trade_sort stdout ----
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0619435Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0619707Z thread 'static_lint::commit_lock_lint_fail_d_no_trade_sort' (8816) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0620152Z assertion `left == right` failed: fixture anchor `    wanted.sort_unstable();
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0622465Z ` must occur once in commit.rs
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0622636Z   left: 0
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0624322Z  right: 1
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0624400Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0626724Z ---- static_lint::commit_lock_lint_fail_c_unknown_table stdout ----
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0626920Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0627161Z thread 'static_lint::commit_lock_lint_fail_c_unknown_table' (8908) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0627574Z assertion `left == right` failed: fixture anchor `        Ok(saved)
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0629059Z ` must occur once in commit.rs
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0629253Z   left: 0
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0629396Z  right: 1
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0631347Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0631500Z ---- static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert stdout ----
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0633801Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0634079Z thread 'static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert' (6504) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0634535Z assertion `left == right` failed: fixture anchor `        Ok(saved)
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0636912Z ` must occur once in commit.rs
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0637075Z   left: 0
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0637200Z  right: 1
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0642608Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0642763Z ---- static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade stdout ----
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0642972Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0643230Z thread 'static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade' (988) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0643693Z assertion `left == right` failed: fixture anchor `        lock_trades(tx, rows).await?;
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0646391Z ` must occur once in commit.rs
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0646555Z   left: 0
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0650467Z  right: 1
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0650680Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0650913Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0651065Z ---- static_lint::commit_lock_lint_fail_e_no_bar_sort stdout ----
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0655077Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0655321Z thread 'static_lint::commit_lock_lint_fail_e_no_bar_sort' (1888) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0658766Z assertion `left == right` failed: fixture anchor `        ordered.sort_unstable_by_key(|r| r.bar_id);
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0659063Z ` must occur once in commit.rs
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0659242Z   left: 0
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0663148Z  right: 1
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0663213Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0663215Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0663280Z failures:
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0665789Z     static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0666231Z     static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0668617Z     static_lint::commit_lock_lint_fail_c_unknown_table
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0668851Z     static_lint::commit_lock_lint_fail_d_no_trade_sort
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0669070Z     static_lint::commit_lock_lint_fail_e_no_bar_sort
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0671440Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0671612Z test result: FAILED. 5 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0671815Z 
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.0674285Z error: test failed, to rerun pass `-p toolaah-alloc --test commit_lock_lint`
+rust (windows-latest)	Run cargo test --workspace --locked	2027-01-02T11:07:25.8242397Z ##[error]Process completed with exit code 1.
+rust (windows-latest)	Post Run actions/checkout@v4	﻿2027-01-02T11:07:26.1409183Z Post job cleanup.
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:26.7020703Z [command]"C:\Program Files\Git\bin\git.exe" version
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:26.8146534Z git version 2.56.1.windows.2
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:26.8227351Z Temporarily overriding HOME='D:\a\_temp\ae657d70-b873-40c3-a9d5-a39bfa4f81e6' before making global git config changes
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:26.8228193Z Adding repository directory to the temporary git global config as a safe directory
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:26.8233430Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\toolaah\toolaah
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:26.8538036Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:26.8806120Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:27.4477998Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:27.4713291Z http.https://github.com/.extraheader
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:27.4747997Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:27.5014506Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:27.9319699Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+rust (windows-latest)	Post Run actions/checkout@v4	2027-01-02T11:07:27.9588463Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+rust (windows-latest)	Complete job	﻿2027-01-02T11:07:28.4128206Z Cleaning up orphan processes
+rust (windows-latest)	Complete job	2027-01-02T11:07:28.7135062Z Terminate orphan process: pid (4492) (vctip)
+rust (windows-latest)	Complete job	2027-01-02T11:07:28.8370900Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
