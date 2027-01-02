@@ -56,7 +56,8 @@ export async function callPage(get: GetPage, req: GetPageReq): Promise<PageCall>
   return { ok: false, error: { kind: "UNEXPECTED_RESPONSE", status } };
 }
 
-async function allItems(get: GetPage): Promise<{ ok: true; items: unknown[] } | { ok: false; error: OverviewError }> {
+/** Every page of one read, `limit=200`, following `next_cursor`; the first error ends it. */
+export async function allItems(get: GetPage): Promise<{ ok: true; items: unknown[] } | { ok: false; error: OverviewError }> {
   const items: unknown[] = [];
   let cursor: string | undefined;
   for (;;) {
