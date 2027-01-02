@@ -1,0 +1,20 @@
+# CR-224 after: overview_cr224 on branch factory/472-cr-224-core-serve (base origin/main 0d9ef664, code commits up to 7fdf2117)
+# host: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64; rustc 1.100.0 (0ef1bc386 2026-11-09); PG16 container cr224-pg-699927-9142f7ef (postgres:16, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)) on a loopback port picked at run time
+$ TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=<throwaway PG16 url> cargo test -p toolaah-read --features postgres --test overview_cr224
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/overview_cr224/main.rs ($CARGO_TARGET_DIR/debug/build/toolaah-read/8cfb061649959564/out/overview_cr224-8cfb061649959564)
+
+running 9 tests
+test overview_cr224_capture_responses ... ok
+test overview_cr224_attention_absent_when_nothing_pending ... ok
+test overview_cr224_attention_items_and_order ... ok
+test overview_cr224_database_failure_is_internal ... ok
+test overview_cr224_empty_database ... ok
+test overview_cr224_existing_rows_unchanged ... ok
+test overview_cr224_positions_and_desk_across_the_ist_boundary ... ok
+test overview_cr224_pagination ... ok
+test overview_cr224_reads_as_toolaah_app ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.20s
+
+# exit: 0
