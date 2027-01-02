@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gate": "node fidelity.mjs fidelity.config.json fidelity-out"
+    "gate": "node fidelity.mjs fidelity.config.json fidelity-out",
+    "test": "node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
     "playwright": "1.65.1",

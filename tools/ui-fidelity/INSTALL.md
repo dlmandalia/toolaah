@@ -22,5 +22,25 @@ To check the gate against itself (prototype vs the same files): keep each screen
 
 Exit 0 = PASS, 1 = FAIL, 2 = setup error. CI uploads `fidelity-out/` (report + diff PNGs) and fails the PR on a non-zero exit.
 
+## Fail and continue
+If anything inside a case throws (navigation, an action, the screenshot or axe), that case is recorded as `**FAIL**` in the same row shape as a compared case, with the error in the pixel-diff note: `100.000% (error: <side> <action> <selector>: <message>) | 0 | 0 | **FAIL**` (100% = not compared; the token and axe counts are 0 because nothing was measured), the line is printed to the console, and the run goes on to the next case. The report lists every case, one results row per `<screen>__<breakpoint>__<state>` id. The token-mismatch and axe tables name the case as `<screen> / <breakpoint> / <state>`, so the results table is the only place with one row per id. Any failure makes the exit code 1; 2 is kept for setup errors only (unreadable or invalid config, a missing fixture file, browser launch). Timeouts are Playwright's defaults, so a missing selector costs 30 s before the case fails.
+
+## Per-side actions (CR-220)
+The same `actions` run on the prototype and the app, unless a side has its own list:
+- Config-level `prototypeActions` / `appActions` run first, on that side only, before every state's actions.
+- A state-level `prototypeActions` / `appActions`, if present, replaces that state's `actions` for that side. Otherwise `actions` runs on both sides.
+
+Selection is in `actions.mjs`; `npm test` (in this folder) covers it and fail-and-continue.
+
+## Login screen omitted (v1 has no login)
+v1 has no sign-in and is tailnet-only (`01-brd.md:7`, `03-hld.md:101`, CR-220), so the prototype's obsolete `login` screen is the only screen left out of `fidelity.config.json` (see its `_login_omitted` key). Config-level `prototypeActions` click `#loginForm button[type=submit]` so the prototype passes through its own login, then remove the now-hidden `#login` section from the prototype DOM. That removal is part of omitting the login screen, not a mask: the section is `display:none` after submit, so no pixels change, but it would otherwise count in the `h1`, `button`, `input`, `label`, `.panel` and `.eyebrow` token counts. The built app never gets a `#loginForm` action: it opens at `/` on Overview and states navigate with its own `#nav`, header and content buttons.
+
+## App-side fixture and clock
+CI serves `toolaah-ui/dist` with `vite preview` and no core, so on the app side only the gate:
+- answers same-origin `/v1/*` requests through Playwright request interception (`page.route`) from `appFixture` (`fixtures/v1.json`, resolved next to the config): a JSON object of path -> 200 body, matched on the path without the query. Any other `/v1/*` path gets a 404 problem. The file holds the prototype's Overview figures for `GET /v1/status` and `GET /v1/pending` (field map: `toolaah-ui/README.md`).
+- fixes the browser clock at `appClock` (`2026-11-07T10:00:00+05:30`) with Playwright's clock API before the app loads, so the Shell's date line reads `Saturday, 7 November 2026 · IST` like the prototype's static header.
+
+No product code reads the fixture or knows about the gate. The prototype is a `file://` page, so the interception never matches it; its header date is static text.
+
 A deliberate deviation needs this PR line, then the prototype updated and a re-run:
 `UI-DEVIATION: <screen>/<breakpoint>/<state> — <what> — approved Dipen <YYYY-MM-DD> (<msg link>)`

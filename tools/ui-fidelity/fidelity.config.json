@@ -1,5 +1,20 @@
 {
  "_note": "Source: design/prototype/screens/index.html (single-page demo). States come from its real screens (login, 11 pages, 10 dialogs, toasts, disabled). It has NO loading state and NO empty-list state (.empty CSS exists but nothing renders it); do not invent them. Breakpoints: CSS breaks at 900 and 650 px. If the built app is not a single page, change `app` paths per screen. Actions use real clicks so they work on prototype and app.",
+ "_login_omitted": "v1 has no login: the UI is tailnet-only with no sign-in (01-brd.md:7, 03-hld.md:101; CR-220, Lakshmana ruling ADR-052 addendum 2027-01-01). So the prototype's obsolete `login` screen (SCR-01/02) is omitted, and only it. The prototype still passes through its own login form (config-level `prototypeActions`); the built app opens at Overview and uses its own navigation.",
+ "prototypeActions": [
+  {
+   "do": "click",
+   "selector": "#loginForm button[type=submit]"
+  },
+  {
+   "_note": "Part of omitting the login screen: after submit #login is display:none (no pixels), but it stays in the DOM. Removing it keeps the token counts (h1, button, input, label, .panel, .eyebrow) to the app frame, which has no login.",
+   "do": "eval",
+   "js": "document.querySelector('#login').remove()"
+  }
+ ],
+ "_app_fixture": "App side only (CR-220): the gate answers same-origin /v1/* from `appFixture` (path -> 200 JSON body; any other /v1/* path gets a 404 problem) through Playwright request interception, and fixes the browser clock at `appClock` (Asia/Kolkata) before the app loads. CI serves dist/ with no core. No product code reads the fixture.",
+ "appFixture": "fixtures/v1.json",
+ "appClock": "2026-11-07T10:00:00+05:30",
  "prototypeBase": "design/prototype/screens",
  "appBase": "http://localhost:5173",
  "breakpoints": [
@@ -74,7 +89,7 @@
  ],
  "screens": [
   {
-   "name": "login",
+   "name": "page-overview",
    "prototype": "index.html",
    "app": "/",
    "states": [
@@ -86,75 +101,6 @@
      "actions": [
       {
        "do": "hover",
-       "selector": "#loginForm button.primary"
-      }
-     ]
-    },
-    {
-     "name": "focus-email",
-     "actions": [
-      {
-       "do": "focus",
-       "selector": "#loginForm input[type=email]"
-      }
-     ]
-    },
-    {
-     "name": "focus-password",
-     "actions": [
-      {
-       "do": "focus",
-       "selector": "#loginForm input[type=password]"
-      }
-     ]
-    },
-    {
-     "name": "recovery-dialog",
-     "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button:text-is(\"Account recovery\")"
-      }
-     ]
-    },
-    {
-     "name": "recovery-focus-token",
-     "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button:text-is(\"Account recovery\")"
-      },
-      {
-       "do": "focus",
-       "selector": "dialog input[autocomplete=off]"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "page-overview",
-   "prototype": "index.html",
-   "app": "/",
-   "states": [
-    {
-     "name": "default",
-     "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      }
-     ]
-    },
-    {
-     "name": "hover-primary",
-     "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "hover",
        "selector": "header button.primary"
       }
      ]
@@ -162,10 +108,6 @@
     {
      "name": "hover-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "hover",
        "selector": "#nav button:not(.active)"
@@ -175,10 +117,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "focus",
        "selector": "#nav button.active"
@@ -197,10 +135,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Today\")"
       }
      ]
@@ -208,10 +142,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Today\")"
@@ -227,10 +157,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Today\")"
       },
       {
@@ -242,10 +168,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Today\")"
@@ -268,10 +190,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Gold Ledger\")"
       }
      ]
@@ -279,10 +197,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Gold Ledger\")"
@@ -298,10 +212,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Gold Ledger\")"
       },
       {
@@ -313,10 +223,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Gold Ledger\")"
@@ -339,10 +245,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Silver Ledger\")"
       }
      ]
@@ -350,10 +252,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Silver Ledger\")"
@@ -369,10 +267,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Silver Ledger\")"
       },
       {
@@ -384,10 +278,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Silver Ledger\")"
@@ -410,10 +300,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Reference Rate Pending\")"
       }
      ]
@@ -421,10 +307,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Reference Rate Pending\")"
@@ -440,10 +322,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Reference Rate Pending\")"
       },
       {
@@ -455,10 +333,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Reference Rate Pending\")"
@@ -481,10 +355,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
       }
      ]
@@ -492,10 +362,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
@@ -511,10 +377,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
       },
       {
@@ -526,10 +388,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
@@ -552,10 +410,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Received & Due\")"
       }
      ]
@@ -563,10 +417,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Received & Due\")"
@@ -582,10 +432,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Received & Due\")"
       },
       {
@@ -597,10 +443,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Received & Due\")"
@@ -623,10 +465,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
       }
      ]
@@ -634,10 +472,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
@@ -653,10 +487,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
       },
       {
@@ -668,10 +498,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
@@ -694,10 +520,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Contacts\")"
       }
      ]
@@ -705,10 +527,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Contacts\")"
@@ -724,10 +542,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Contacts\")"
       },
       {
@@ -739,10 +553,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Contacts\")"
@@ -765,10 +575,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Activity history\")"
       }
      ]
@@ -776,10 +582,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Activity history\")"
@@ -795,10 +597,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Activity history\")"
       },
       {
@@ -810,10 +608,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Activity history\")"
@@ -836,10 +630,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Settings\")"
       }
      ]
@@ -847,10 +637,6 @@
     {
      "name": "hover-primary",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Settings\")"
@@ -866,10 +652,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Settings\")"
       },
       {
@@ -881,10 +663,6 @@
     {
      "name": "focus-nav",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Settings\")"
@@ -907,10 +685,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "header button:text-is(\"+ New booking\")"
       }
      ]
@@ -918,10 +692,6 @@
     {
      "name": "new-booking-focus-field",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "header button:text-is(\"+ New booking\")"
@@ -937,10 +707,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Gold Ledger\")"
       },
       {
@@ -952,10 +718,6 @@
     {
      "name": "gold-select-dialog-source",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Gold Ledger\")"
@@ -971,10 +733,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Silver Ledger\")"
       },
       {
@@ -986,10 +744,6 @@
     {
      "name": "weight-history",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Silver Ledger\")"
@@ -1005,10 +759,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
       },
       {
@@ -1020,10 +770,6 @@
     {
      "name": "settle-weight-focus",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
@@ -1043,10 +789,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
       },
       {
@@ -1058,10 +800,6 @@
     {
      "name": "documents",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
@@ -1077,10 +815,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
       },
       {
@@ -1094,10 +828,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
       },
       {
@@ -1109,10 +839,6 @@
     {
      "name": "api-key-created",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Settings\")"
@@ -1135,10 +861,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
       },
       {
@@ -1159,10 +881,6 @@
     {
      "name": "documents-issue-enabled",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
@@ -1197,10 +915,6 @@
     {
      "name": "documents-issued",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
@@ -1239,10 +953,6 @@
     {
      "name": "stock-disabled-after-issue",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
@@ -1287,10 +997,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
       },
       {
@@ -1331,10 +1037,6 @@
     {
      "name": "receipt-missing-ref-toast",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
@@ -1383,10 +1085,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
       },
       {
@@ -1402,10 +1100,6 @@
     {
      "name": "cancel-no-reason-toast",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Delivery Dashboard\")"
@@ -1429,10 +1123,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
       },
       {
@@ -1444,10 +1134,6 @@
     {
      "name": "stock-review-toast",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Stock\")"
@@ -1463,10 +1149,6 @@
      "actions": [
       {
        "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
-      {
-       "do": "click",
        "selector": "#nav button:text-is(\"Contacts\")"
       },
       {
@@ -1478,10 +1160,6 @@
     {
      "name": "settings-key-created-closed",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Settings\")"
@@ -1499,10 +1177,6 @@
     {
      "name": "settings-revoke-dialog",
      "actions": [
-      {
-       "do": "click",
-       "selector": "#loginForm button[type=submit]"
-      },
       {
        "do": "click",
        "selector": "#nav button:text-is(\"Settings\")"
