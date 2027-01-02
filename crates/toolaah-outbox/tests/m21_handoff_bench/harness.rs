@@ -3,7 +3,7 @@
 
 use std::future::Future;
 use std::str::FromStr;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool, Row};
@@ -20,6 +20,32 @@ const APPLY_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_rsc_apply'))
 const APPLY_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_rsc_apply'))";
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
+
+/// Held by `run` for each test's whole run, CREATE DATABASE to DROP, so a timed bench never
+/// overlaps another test of this binary under libtest's default threads (evidence/CR-223/README.md).
+static SERIAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+/// Set while a test holds `SERIAL`; `run` fails if it finds it already set.
+static RUNNING: AtomicBool = AtomicBool::new(false);
+
+/// Sets `RUNNING` for one test, clears it on drop (also when the test panics).
+struct Running;
+
+impl Running {
+    fn enter(test: &str) -> Running {
+        assert!(
+            !RUNNING.swap(true, Ordering::SeqCst),
+            "{test}: another m21_handoff_bench test is running; every test must hold SERIAL \
+             (evidence/CR-223/README.md)"
+        );
+        Running
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        RUNNING.store(false, Ordering::SeqCst);
+    }
+}
 
 /// Owner options for the URL's admin database. Panics with one message naming the variable.
 fn admin_opts() -> PgConnectOptions {
@@ -128,12 +154,15 @@ impl TestDb {
 }
 
 /// Creates `toolaah_cr194_<pid>_<test>_<n>`, applies the migrations, runs `body`, then drops the
-/// database whether `body` passed or panicked.
+/// database whether `body` passed or panicked. Holds `SERIAL` throughout: run alongside each other
+/// the tests tripled the bench p99s and pushed them over their caps (evidence/CR-223/README.md).
 pub async fn run<F, Fut>(test: &str, body: F)
 where
     F: FnOnce(TestDb) -> Fut + Send + 'static,
     Fut: Future<Output = ()> + Send,
 {
+    let _serial = SERIAL.lock().await;
+    let _running = Running::enter(test);
     let admin = admin_opts();
     let name = format!(
         "toolaah_cr194_{}_{test}_{}",
