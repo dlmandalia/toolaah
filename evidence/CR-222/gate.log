@@ -1,0 +1,7 @@
+# node tools/ui-fidelity/fidelity.mjs <config: appBase http://localhost:5140, appFixture absolute> fidelity-out (repo root, WSL2), app = toolaah-ui/dist at 6067040d served by npx vite preview --port 5140 --strictPort, no core
+PASS: 490/490 cases pass. Report: /tmp/474-gate/fidelity-out/report.md
+
+real	18m36.174s
+user	4m21.231s
+sys	1m10.639s
+exit code: 0
