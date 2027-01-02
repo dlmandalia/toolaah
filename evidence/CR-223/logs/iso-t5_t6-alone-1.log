@@ -1,0 +1,13 @@
+02:32:57.523 label: iso-t5_t6-alone run 1/3, commit 0d9ef664, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1), cpus 0-3
+02:32:57.524 load: 6.27 6.11 4.43 2/1125 532705
+02:32:57.526 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58223/postgres taskset -c 0-3 cargo test --locked -p toolaah-outbox --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --exact bench::t5_t6
+02:32:57.716     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+02:32:57.723      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1018/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+02:32:57.725 
+02:32:57.727 running 1 test
+02:33:00.376 CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":4.99,"p95_ms":7.05,"p99_ms":8.73,"max_ms":12.77,"failures":0,"cap_ms":50,"pass":true,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+02:33:00.402 test bench::t5_t6 ... ok
+02:33:00.403 
+02:33:00.405 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.68s
+02:33:00.406 
+02:33:00.410 exit: 0

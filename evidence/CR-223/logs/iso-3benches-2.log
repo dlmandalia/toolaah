@@ -1,0 +1,18 @@
+02:33:57.407 label: iso-3benches run 2/3, commit 0d9ef664, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1), cpus 0-3
+02:33:57.408 load: 6.51 6.14 4.54 3/1131 539697
+02:33:57.410 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58223/postgres taskset -c 0-3 cargo test --locked -p toolaah-outbox --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --exact bench::t5_t6 bench::t6_release bench::gate_close_20
+02:33:57.620     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+02:33:57.628      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1018/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+02:33:57.630 
+02:33:57.631 running 3 tests
+02:34:02.103 CR194-RESULT {"name":"t6_release","n":200,"p50_ms":10.93,"p95_ms":19.15,"p99_ms":22.59,"max_ms":34.64,"failures":0,"cap_ms":55,"pass":true,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"}
+02:34:02.730 test bench::t6_release ... ok
+02:34:03.900 CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":13.29,"p95_ms":20.52,"p99_ms":24.22,"max_ms":38.45,"failures":0,"cap_ms":50,"pass":true,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+02:34:04.083 test bench::t5_t6 ... ok
+02:34:07.351 CR194-NOTE {"name":"gate_close_20","late_claimed":13,"late_held":207,"rows_committed_after_close":207,"invariant_violations":0}
+02:34:07.352 CR194-RESULT {"name":"gate_close_20","n":200,"p50_ms":10.51,"p95_ms":15.29,"p99_ms":17.97,"max_ms":51.92,"failures":0,"cap_ms":100,"pass":true,"span":"close txn on its own toolaah_app connection: BEGIN, deps_prod CURRENT_VERSION (outbound_gate ... FOR UPDATE, waits for the 20 FOR SHARE holders to commit), INSERT ver+1 {\"state\":\"CLOSED\"}, COMMIT"}
+02:34:07.505 test bench::gate_close_20 ... ok
+02:34:07.507 
+02:34:07.509 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 9.87s
+02:34:07.510 
+02:34:07.514 exit: 0

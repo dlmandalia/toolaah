@@ -124,6 +124,16 @@ async fn apply_views(db: &TestDb) {
     }
 }
 
+/// A strict `MockSettings` that answers only `features.sheet`, NOT_FOUND as the unset default (the
+/// outbox worker reads it, CR-212); any other key has no expectation and panics.
+fn sheet_unset_settings() -> MockSettings {
+    let mut s = MockSettings::new();
+    s.expect_get()
+        .withf(|key| key == "features.sheet")
+        .returning(|_| Err(Error::new(ErrorCode::NotFound, "setting key not found")));
+    s
+}
+
 /// The app on a fresh schema through the real `PgConnector`, with the registry's wiring and only
 /// `Settings` mocked. `None` without a test database.
 async fn db_app(name: &str) -> Option<(TestApp, TestDb)> {
@@ -142,7 +152,7 @@ async fn db_app(name: &str) -> Option<(TestApp, TestDb)> {
         connector: Arc::new(PgConnector::new(clock)),
         deps: Some(deps_ports()),
         wire_extra: Some(Box::new(|b: &mut StateBuilder, _: &Deps| {
-            b.set_settings(Arc::new(MockSettings::new()));
+            b.set_settings(Arc::new(sheet_unset_settings()));
             b.mark_mock("Settings");
         })),
     };

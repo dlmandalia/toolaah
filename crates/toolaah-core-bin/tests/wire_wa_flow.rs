@@ -139,7 +139,9 @@ impl Harness {
     ) -> Option<Harness> {
         let db = full_db(name).await?;
         let clock = clock();
-        let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
+        let mut cfg = DbConfig::new(scoped_url(&db.schema));
+        cfg.standbys_needed = 0;
+        let pg = Arc::new(PgDb::new(cfg, clock.clone()).unwrap());
         let mut settings = HashMap::from([
             ("fr60_bullion_jid", "\"120363000000000001@g.us\""),
             ("fr60_delivery_jid", "\"120363000000000002@g.us\""),

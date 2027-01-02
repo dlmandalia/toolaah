@@ -1,0 +1,53 @@
+02:38:59.291 label: guard-check-no-serial run 1/1, commit 0d9ef664, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1), cpus 0-3
+02:38:59.292 load: 5.69 5.80 4.83 6/1190 580925
+02:38:59.293 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58223/postgres taskset -c 0-3 cargo test --locked -p toolaah-outbox --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture 
+02:38:59.501 warning: static `SERIAL` is never used
+02:38:59.503   --> crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs:26:8
+02:38:59.504    |
+02:38:59.505 26 | static SERIAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+02:38:59.507    |        ^^^^^^
+02:38:59.508    |
+02:38:59.509    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+02:38:59.511 
+02:38:59.512 warning: `toolaah-outbox` (test "m21_handoff_bench") generated 1 warning
+02:38:59.514     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+02:38:59.515      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1018/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+02:38:59.516 
+02:38:59.518 running 6 tests
+02:38:59.519 
+02:38:59.520 thread 'bench::gate_close_20' (580989) panicked at crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs:35:9:
+02:38:59.521 gate_close_20: another m21_handoff_bench test is running; every test must hold SERIAL (evidence/CR-223/README.md)
+02:38:59.523 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+02:38:59.524 
+02:38:59.525 thread 'bench::t6_release' (580991) panicked at crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs:35:9:
+02:38:59.526 t6_release: another m21_handoff_bench test is running; every test must hold SERIAL (evidence/CR-223/README.md)
+02:38:59.528 
+02:38:59.529 thread 'lock_order::lock_order_forward_contention' (580992) panicked at crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs:35:9:
+02:38:59.530 lo_forward_contention: another m21_handoff_bench test is running; every test must hold SERIAL (evidence/CR-223/README.md)
+02:38:59.531 test lock_order::lock_order_forward_contention ... FAILED
+02:38:59.533 test bench::t6_release ... FAILED
+02:38:59.534 test bench::gate_close_20 ... FAILED
+02:38:59.535 
+02:38:59.537 thread 'lock_order::lock_order_inverted' (581013) panicked at crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs:35:9:
+02:38:59.538 lo_inverted: another m21_handoff_bench test is running; every test must hold SERIAL (evidence/CR-223/README.md)
+02:38:59.540 
+02:38:59.541 thread 'lock_order::lock_order_forward_pg_locks' (581012) panicked at crates/toolaah-outbox/tests/m21_handoff_bench/harness.rs:35:9:
+02:38:59.542 lo_forward_locks: another m21_handoff_bench test is running; every test must hold SERIAL (evidence/CR-223/README.md)
+02:38:59.543 test lock_order::lock_order_inverted ... FAILED
+02:38:59.545 test lock_order::lock_order_forward_pg_locks ... FAILED
+02:39:02.191 CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":5.20,"p95_ms":6.14,"p99_ms":6.86,"max_ms":7.88,"failures":0,"cap_ms":50,"pass":true,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+02:39:02.323 test bench::t5_t6 ... ok
+02:39:02.324 
+02:39:02.325 failures:
+02:39:02.326 
+02:39:02.328 failures:
+02:39:02.329     bench::gate_close_20
+02:39:02.330     bench::t6_release
+02:39:02.331     lock_order::lock_order_forward_contention
+02:39:02.332     lock_order::lock_order_forward_pg_locks
+02:39:02.334     lock_order::lock_order_inverted
+02:39:02.335 
+02:39:02.336 test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+02:39:02.337 
+02:39:02.338 error: test failed, to rerun pass `-p toolaah-outbox --test m21_handoff_bench`
+02:39:02.340 exit: 101

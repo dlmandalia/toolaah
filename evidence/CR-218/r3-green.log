@@ -1,0 +1,22 @@
+### head: 498ef806 (CR-218: round-2 evidence for the five widened tests, rust-pg-all, workspace, checks.sh and factory-checks)
+### worktree diff vs HEAD:  1 file changed, 9 insertions(+), 1 deletion(-)
+### PG: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit, track_commit_timestamp=on
+### env: require-mode=1 TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218r3-pg16, standalone PG16, no standby)
+### $ cargo test --locked --no-fail-fast -p toolaah-db --test db
+    Finished `test` profile [unoptimized] target(s) in 1.31s
+     Running tests/db/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-db/00a6e81c1e52e40b/out/db-00a6e81c1e52e40b)
+
+running 9 tests
+test db::cr_205_default_needs_one_standby ... ok
+test db::cr_157_fetch_text ... ok
+test db::at_nfr_18_a ... ok
+test db::db_implements_port_against_mock ... ok
+test db::db_implements_port_compiles ... ok
+test require_pg_required_only_for_exactly_one ... ok
+test db::cr_205_single_node_skips_quorum ... ok
+test db::at_nfr_8_a ... ok
+test db::db_errors_typed_zero_writes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+### exit: 0

@@ -1,0 +1,11 @@
+2027-01-02T03:33:28.8659526Z      Running tests/m21_handoff_bench/main.rs (target/debug/build/toolaah-outbox/c7680e12f108a267/out/m21_handoff_bench-c7680e12f108a267)
+2027-01-02T03:33:28.8673468Z 
+2027-01-02T03:33:28.8673583Z running 6 tests
+2027-01-02T03:33:29.7168672Z test lock_order::lock_order_forward_contention ... ok
+2027-01-02T03:33:33.1611308Z test bench::gate_close_20 ... ok
+2027-01-02T03:33:34.2239021Z test bench::t5_t6 ... ok
+2027-01-02T03:33:34.9997971Z test bench::t6_release ... ok
+2027-01-02T03:33:35.2546696Z test lock_order::lock_order_forward_pg_locks ... ok
+2027-01-02T03:33:55.7569442Z test lock_order::lock_order_inverted ... ok
+2027-01-02T03:33:55.7569743Z 
+2027-01-02T03:33:55.7569969Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.89s

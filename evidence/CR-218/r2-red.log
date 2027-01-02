@@ -1,0 +1,298 @@
+### head: c1f15f5d (CR-218: evidence for the 14 tests, rust-pg-all, checks.sh and the PR factory-checks run)
+### worktree diff vs HEAD: 
+### PG: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+### require-mode=1 (the rust-pg-all require-mode env) TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218r2-pg16)
+### $ cargo test --locked --no-fail-fast -p toolaah-core-bin --features postgres --test ledger_pg --test notes_pg --test wire_read_mount --test wire_wa_flow --test wire_wa_media -- --include-ignored
+    Finished `test` profile [unoptimized] target(s) in 1.79s
+     Running tests/ledger_pg.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/8e4ebf14714e5b3e/out/ledger_pg-8e4ebf14714e5b3e)
+
+running 7 tests
+test reverse_and_verify ... FAILED
+test prod_deps_builds_and_setting_set_appends ... FAILED
+test invalid_json_is_validation_with_no_write ... FAILED
+test append_then_head ... FAILED
+test reverse_missing_is_not_found ... FAILED
+test rollback_leaves_no_trace ... FAILED
+test verify_detects_tamper ... FAILED
+
+failures:
+
+---- reverse_and_verify stdout ----
+
+thread 'reverse_and_verify' (2841092) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- prod_deps_builds_and_setting_set_appends stdout ----
+
+thread 'prod_deps_builds_and_setting_set_appends' (2841091) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:316:10:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- invalid_json_is_validation_with_no_write stdout ----
+
+thread 'invalid_json_is_validation_with_no_write' (2841090) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- append_then_head stdout ----
+
+thread 'append_then_head' (2841089) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- reverse_missing_is_not_found stdout ----
+
+thread 'reverse_missing_is_not_found' (2841151) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- rollback_leaves_no_trace stdout ----
+
+thread 'rollback_leaves_no_trace' (2841230) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- verify_detects_tamper stdout ----
+
+thread 'verify_detects_tamper' (2841306) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+
+failures:
+    append_then_head
+    invalid_json_is_validation_with_no_write
+    prod_deps_builds_and_setting_set_appends
+    reverse_and_verify
+    reverse_missing_is_not_found
+    rollback_leaves_no_trace
+    verify_detects_tamper
+
+test result: FAILED. 0 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.58s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test ledger_pg`
+     Running tests/notes_pg.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/83ea87e698172a2b/out/notes_pg-83ea87e698172a2b)
+
+running 5 tests
+test notes_pg_no_handle_leaves_both_unset ... ok
+test notes_pg_both_jids_set_both_slots_with_no_io ... ok
+test notes_pg_missing_bullion_jid_leaves_settle_unset ... ok
+test notes_pg_empty_delivery_jid_leaves_settle_unset ... ok
+test notes_pg_qty_cut_confirm_settlement_and_note_through_the_router ... FAILED
+
+failures:
+
+---- notes_pg_qty_cut_confirm_settlement_and_note_through_the_router stdout ----
+toolaah-core-bin: AllocService unset: no units snapshot
+toolaah-core-bin: Units unset: no units snapshot
+toolaah-core-bin: DeliveryService unset: no units snapshot
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+qty-cut: 503 Service Unavailable {"code":"QUORUM_LOST","code_num":3001,"detail":"standby vps not streaming in sync with flush lag <= 50 ms","fields":[],"retry_after_ms":100,"status":503,"title":"QUORUM_LOST","trace_id":"1","type":"urn:toolaah:err:QUORUM_LOST"}
+
+thread 'notes_pg_qty_cut_confirm_settlement_and_note_through_the_router' (2841646) panicked at crates/toolaah-core-bin/tests/notes_pg.rs:297:5:
+assertion `left == right` failed: {"code":"QUORUM_LOST","code_num":3001,"detail":"standby vps not streaming in sync with flush lag <= 50 ms","fields":[],"retry_after_ms":100,"status":503,"title":"QUORUM_LOST","trace_id":"1","type":"urn:toolaah:err:QUORUM_LOST"}
+  left: 503
+ right: 202
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    notes_pg_qty_cut_confirm_settlement_and_note_through_the_router
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test notes_pg`
+     Running tests/wire_read_mount.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/3fe027184dfd07af/out/wire_read_mount-3fe027184dfd07af)
+
+running 4 tests
+test no_pg_leaves_read_and_metrics_unset ... ok
+test pg_sets_read_and_metrics_with_no_io ... ok
+test read_routes_answer_from_db ... FAILED
+test metrics_rss_writes_a_row ... FAILED
+
+failures:
+
+---- read_routes_answer_from_db stdout ----
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+
+thread 'read_routes_answer_from_db' (2841837) panicked at contracts/ports/src/service.rs:149:30:
+MockSettings::get("features.sheet"): No matching expectation found
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- metrics_rss_writes_a_row stdout ----
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+
+thread 'metrics_rss_writes_a_row' (2841834) panicked at contracts/ports/src/service.rs:149:30:
+MockSettings::get("features.sheet"): No matching expectation found
+
+
+failures:
+    metrics_rss_writes_a_row
+    read_routes_answer_from_db
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_read_mount`
+     Running tests/wire_wa_flow.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/a7628a6007b606e0/out/wire_wa_flow-a7628a6007b606e0)
+
+running 18 tests
+test cr166_reply_before_its_question_ack_still_settles ... FAILED
+test cr165_wa_cut_then_chat_reply_writes_nothing ... FAILED
+test cr166_reply_settles_only_the_ask_whose_question_it_quotes ... FAILED
+test cr165_wa_cut_then_answer_settles_and_posts_to_delivery ... FAILED
+test cr175_wired_ai_fallback_applies_the_answer ... FAILED
+test cr175_wired_without_ai_url_is_chat ... FAILED
+test cr176_ambiguous_fix_asks ... FAILED
+test cr176_bare_number_asks_only_with_asks ... FAILED
+test cr176_clear_fix_applies ... FAILED
+test cr176_more_writes_one_new_trade_once ... FAILED
+test cr176_total_adds_only_the_balance_or_says_already ... FAILED
+test cr176_total_without_quote_asks ... FAILED
+test wire_wa_flow_booking_stores_peti_count ... FAILED
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... FAILED
+test wire_wa_flow_duplicate_writes_nothing ... FAILED
+test wire_wa_flow_forced_failure_commits_nothing ... FAILED
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... FAILED
+
+failures:
+
+---- cr166_reply_before_its_question_ack_still_settles stdout ----
+
+thread 'cr166_reply_before_its_question_ack_still_settles' (2841982) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr165-cut: claim not DONE: Some(("IN_PROGRESS", None))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- cr165_wa_cut_then_chat_reply_writes_nothing stdout ----
+
+thread 'cr165_wa_cut_then_chat_reply_writes_nothing' (2841981) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr165-cut: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr166_reply_settles_only_the_ask_whose_question_it_quotes stdout ----
+
+thread 'cr166_reply_settles_only_the_ask_whose_question_it_quotes' (2841983) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr165-cut: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr165_wa_cut_then_answer_settles_and_posts_to_delivery stdout ----
+
+thread 'cr165_wa_cut_then_answer_settles_and_posts_to_delivery' (2841980) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr165-cut: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr175_wired_ai_fallback_applies_the_answer stdout ----
+toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=m-cr175-ai attempt_id=1: ok provider=mock attempts=[mock:Ok]
+
+thread 'cr175_wired_ai_fallback_applies_the_answer' (2843757) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr175-ai: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr175_wired_without_ai_url_is_chat stdout ----
+
+thread 'cr175_wired_without_ai_url_is_chat' (2845012) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr175-chat: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr176_ambiguous_fix_asks stdout ----
+
+thread 'cr176_ambiguous_fix_asks' (2846336) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr176-1100: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr176_bare_number_asks_only_with_asks stdout ----
+
+thread 'cr176_bare_number_asks_only_with_asks' (2848108) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr176-bare: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr176_clear_fix_applies stdout ----
+
+thread 'cr176_clear_fix_applies' (2849457) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr176-fix-open: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr176_more_writes_one_new_trade_once stdout ----
+
+thread 'cr176_more_writes_one_new_trade_once' (2850726) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr176-open: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr176_total_adds_only_the_balance_or_says_already stdout ----
+
+thread 'cr176_total_adds_only_the_balance_or_says_already' (2851885) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr176-open10: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- cr176_total_without_quote_asks stdout ----
+
+thread 'cr176_total_without_quote_asks' (2853081) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr176-total-none: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- wire_wa_flow_booking_stores_peti_count stdout ----
+
+thread 'wire_wa_flow_booking_stores_peti_count' (2854145) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr159-one: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- wire_wa_flow_booking_writes_trade_react_event_and_done stdout ----
+
+thread 'wire_wa_flow_booking_writes_trade_react_event_and_done' (2855165) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr158-book: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- wire_wa_flow_duplicate_writes_nothing stdout ----
+
+thread 'wire_wa_flow_duplicate_writes_nothing' (2856097) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr158-first: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- wire_wa_flow_forced_failure_commits_nothing stdout ----
+
+thread 'wire_wa_flow_forced_failure_commits_nothing' (2856976) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr158-fail: claim not DONE: Some(("IN_PROGRESS", None))
+
+---- wire_wa_flow_unknown_party_fix_and_cancel_write_nothing stdout ----
+
+thread 'wire_wa_flow_unknown_party_fix_and_cancel_write_nothing' (2859070) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:348:13:
+m-cr158-nobody: claim not DONE: Some(("IN_PROGRESS", None))
+
+
+failures:
+    cr165_wa_cut_then_answer_settles_and_posts_to_delivery
+    cr165_wa_cut_then_chat_reply_writes_nothing
+    cr166_reply_before_its_question_ack_still_settles
+    cr166_reply_settles_only_the_ask_whose_question_it_quotes
+    cr175_wired_ai_fallback_applies_the_answer
+    cr175_wired_without_ai_url_is_chat
+    cr176_ambiguous_fix_asks
+    cr176_bare_number_asks_only_with_asks
+    cr176_clear_fix_applies
+    cr176_more_writes_one_new_trade_once
+    cr176_total_adds_only_the_balance_or_says_already
+    cr176_total_without_quote_asks
+    wire_wa_flow_booking_stores_peti_count
+    wire_wa_flow_booking_writes_trade_react_event_and_done
+    wire_wa_flow_duplicate_writes_nothing
+    wire_wa_flow_forced_failure_commits_nothing
+    wire_wa_flow_unknown_party_fix_and_cancel_write_nothing
+
+test result: FAILED. 1 passed; 17 failed; 0 ignored; 0 measured; 0 filtered out; finished in 186.49s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_wa_flow`
+     Running tests/wire_wa_media.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/21e36aec22d4371c/out/wire_wa_media-21e36aec22d4371c)
+
+running 6 tests
+test cr177_settings_file_codec ... ok
+test cr177_media_route_checks_as_mounted ... ok
+test cr177_media_route_checks_without_a_db ... ok
+test cr177_stub_fixtures_read_by_m28 ... ok
+test cr177_media_route_stores_a_complete_asset ... ok
+test cr177_wired_flow_has_the_file_path ... FAILED
+
+failures:
+
+---- cr177_wired_flow_has_the_file_path stdout ----
+
+thread 'cr177_wired_flow_has_the_file_path' (2862580) panicked at crates/toolaah-core-bin/tests/wire_wa_media.rs:536:13:
+m-unknown: Some(("IN_PROGRESS", None))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cr177_wired_flow_has_the_file_path
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.71s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_wa_media`
+error: 5 targets failed:
+    `-p toolaah-core-bin --test ledger_pg`
+    `-p toolaah-core-bin --test notes_pg`
+    `-p toolaah-core-bin --test wire_read_mount`
+    `-p toolaah-core-bin --test wire_wa_flow`
+    `-p toolaah-core-bin --test wire_wa_media`
+### exit: 101

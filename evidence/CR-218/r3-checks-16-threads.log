@@ -1,0 +1,1184 @@
+### head: 5b2ffbcb
+### $ bash factory/checks.sh (branch copy) with the factory-checks job env: require-mode=1 TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218r3-pg16, PG16, track_commit_timestamp=on); HOME=/tmp/cr218r3-home whose .config/toolaah/test-pg-url holds the same throwaway URL; CARGO_HOME, RUSTUP_HOME and npm cache point at the real ones
+toolaah checks in /home/dipen/toolaah-wt/469-cr-218-pg-tests
+warning: unused dependency `toolaah-sheet`
+  --> crates/toolaah-core-bin/Cargo.toml:52:1
+   |
+52 | toolaah-sheet = { path = "../toolaah-sheet" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+warning: unused dependency `sqlx`
+  --> crates/toolaah-delivery/Cargo.toml:13:1
+   |
+13 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+warning: `toolaah-delivery` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+warning: `toolaah-excess` (manifest) generated 2 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized] target(s) in 0.36s
+warning: unused dependency `toolaah-sheet`
+  --> crates/toolaah-core-bin/Cargo.toml:52:1
+   |
+52 | toolaah-sheet = { path = "../toolaah-sheet" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+warning: unused dependency `sqlx`
+  --> crates/toolaah-delivery/Cargo.toml:13:1
+   |
+13 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-delivery` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-excess` (manifest) generated 2 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 0.49s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/4cb1a77eb57805c6/out/toolaah_ai_adapter-4cb1a77eb57805c6)
+
+running 22 tests
+test local::addr::tests::error_never_echoes_the_value ... ok
+test local::addr::tests::no_override_and_compose_present_gives_compose_name ... ok
+test local::addr::tests::no_override_and_no_compose_gives_native_loopback ... ok
+test local::addr::tests::override_accepts_compose_name_and_loopback_without_resolver ... ok
+test local::addr::tests::override_refuses_bad_values ... ok
+test local::addr::tests::override_refuses_non_utf8 ... ok
+test local::addr::tests::resolver_is_called_once_without_override ... ok
+test local::config::tests::https_is_refused ... ok
+test local::config::tests::error_names_the_key ... ok
+test local::config::tests::localhost_is_refused ... ok
+test local::config::tests::missing_local_table_is_refused ... ok
+test local::config::tests::missing_url_is_refused ... ok
+test local::config::tests::missing_or_empty_model_is_refused ... ok
+test local::config::tests::not_toml_is_refused ... ok
+test local::config::tests::path_other_than_root_is_refused ... ok
+test local::config::tests::non_loopback_hosts_are_refused ... ok
+test local::config::tests::real_ops_qwen_toml_parses_to_loopback ... ok
+test local::config::tests::userinfo_is_refused ... ok
+test local::config::tests::port_must_be_explicit_and_in_range ... ok
+test local::config::tests::valid_file_gives_loopback_addr_and_model ... ok
+test local::live::live_qwen_completion_within_cap ... ignored, needs the native Qwen server from ops/qwen (run via qwen.sh/qwen.ps1 check)
+test local::addr::tests::unresolvable_name_is_not_present ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/1429b9778f1fc7e3/out/toolaah_ai_adapter-1429b9778f1fc7e3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/58cf2786aa3c20ee/out/chain-58cf2786aa3c20ee)
+
+running 8 tests
+test chain::at_fr_120_a ... ok
+test chain::at_nfr_1_a ... ok
+test chain::chain_errors_typed_zero_writes ... ok
+test chain::chain_exhausted ... ok
+test chain::chain_local_zero_deadline_skipped ... ok
+test chain::chain_implements_port_against_mock ... ok
+test chain::chain_skip_rule ... ok
+test chain::chain_window_carries_unused_time ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/claude/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/62139c32172d16ef/out/claude-62139c32172d16ef)
+
+running 19 tests
+test claude::at_fr_13_a ... ok
+test claude::at_nfr_6_a ... ok
+test claude::claude_chain_step_writes_filled_prompt_as_one_message ... ok
+test claude::claude_busy_when_cloud_pool_is_full ... ok
+test claude::claude_dropped_warm_call_kills_its_tree ... ok
+test claude::claude_dropping_provider_kills_idle_spares ... ok
+test claude::claude_helper_args_tools_off_stream_json ... ok
+test claude::claude_cold_start_misses_window_warm_helper_fits ... ok
+test claude::claude_implements_port_against_mock ... ok
+test claude::claude_helper_serves_one_request_and_is_replaced ... ok
+test claude::claude_fenced_lower_attempt_id_takes_no_spare ... ok
+test claude::claude_unexpected_line_kills_tree ... ok
+test claude::claude_tool_use_kills_tree_and_is_error ... ok
+test claude::claude_warm_spawn_failure_is_error ... ok
+test claude::claude_warm_timeout_kills_tree ... ok
+test live::live_claude_cold_and_warm ... ignored, runs the real claude CLI from PATH
+test claude::claude_warm_result_is_judged_like_cold ... ok
+test claude::claude_errors_typed_zero_writes ... ok
+test claude::claude_kill_tree_reaps_grandchild ... ok
+
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/3c73a302704fa43a/out/codex-3c73a302704fa43a)
+
+running 26 tests
+test codex::codex_chain_step_sends_filled_prompt ... ok
+test codex::codex_deadline_passed_starts_nothing ... ok
+test codex::codex_busy_when_cloud_pool_is_full ... ok
+test codex::codex_dropping_provider_kills_idle_helpers ... ok
+test codex::codex_dropped_call_kills_tree ... ok
+test codex::codex_failed_turn_is_error ... ok
+test codex::codex_fenced_lower_attempt_id_starts_no_helper ... ok
+test codex::codex_limit_is_limit ... ok
+test codex::codex_fenced_mid_call_kills_tree ... ok
+test codex::codex_oversize_output_kills_helper ... ok
+test codex::codex_not_signed_in_fails_closed ... ok
+test codex::codex_protocol_line_not_json_kills_helper ... ok
+test codex::codex_reply_ok_and_helper_reused ... ok
+test codex::codex_server_request_is_error ... ok
+test codex::codex_spawn_failure_is_error ... ok
+test codex::codex_reply_not_json_or_short_is_invalid ... ok
+test codex::codex_step_is_cloud ... ok
+test codex::codex_text_items_are_allowed ... ok
+test codex::codex_thread_turns_every_tool_off ... ok
+test codex::codex_tool_item_kills_tree ... ok
+test codex::codex_turn_without_message_is_invalid ... ok
+test codex::codex_any_tool_item_is_error ... ok
+test live::live_codex_cold_and_warm ... ignored, runs the real codex CLI from PATH
+test codex::codex_unauthorized_mid_turn_fails_closed ... ok
+test codex::codex_timeout_kills_tree ... ok
+test codex::codex_cold_start_misses_cap_warm_helper_fits ... ok
+
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.04s
+
+     Running tests/healthz.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/02af1dccbf42805a/out/healthz-02af1dccbf42805a)
+
+running 10 tests
+test config_missing_file_names_path ... ok
+test config_bad_toml_is_one_line ... ok
+test config_no_port_names_key ... ok
+test config_url_port_wins_over_http_port ... ok
+test config_port_from_pc_site ... ok
+test config_url_without_port_uses_http_port ... ok
+test registry_is_empty_until_cr_054 ... ok
+test healthz_ok_without_port_call ... ok
+test extract_empty_registry_is_validation ... ok
+test serve_answers_healthz_then_shuts_down ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/http/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/144df186ba3e2a59/out/http-144df186ba3e2a59)
+
+running 3 tests
+test http_extract::at_fr_13_a ... ok
+test http_extract::http_implements_port_against_mock ... ok
+test http_extract::http_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/job_a/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/dd9ac58c13ece237/out/job_a-dd9ac58c13ece237)
+
+running 3 tests
+test prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set ... ok
+test prompts_job_a::job_a_errors_typed_zero_writes ... ok
+test prompts_job_a::job_a_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/job_b/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/319bbf35eebf0435/out/job_b-319bbf35eebf0435)
+
+running 10 tests
+test prompts_job_b::at_fr_13_a ... ok
+test prompts_job_b::golden_edge_cases_present ... ok
+test prompts_job_b::goldens_pass_schema_and_rules ... ok
+test prompts_job_b::job_b_implements_port_against_mock ... ok
+test prompts_job_b::schema_has_no_action_field ... ok
+test prompts_job_b::schema_matches_doc ... ok
+test prompts_job_b::system_text_matches_doc ... ok
+test prompts_job_b::template_is_exact ... ok
+test prompts_job_b::template_fills_every_golden ... ok
+test prompts_job_b::job_b_errors_typed_zero_writes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/job_c/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/aaee325a4e1bb5a2/out/job_c-aaee325a4e1bb5a2)
+
+running 4 tests
+test prompts_job_c::at_fr_13_a ... ok
+test prompts_job_c::job_c_implements_port_against_mock ... ok
+test prompts_job_c::at_fr_63_a ... ok
+test prompts_job_c::job_c_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/local/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/b561fb172b933f6c/out/local-b561fb172b933f6c)
+
+running 8 tests
+test lazy::chain_without_local_is_exhausted_and_never_resolves ... ok
+test lazy::override_is_used_without_the_resolver ... ok
+test lazy::local_chain_resolves_once_and_reuses_the_address ... ok
+test local::missing_listener_fails_closed_without_other_dial ... ok
+test local::local_errors_typed_zero_writes ... ok
+test local::local_implements_port_against_mock ... ok
+test local::selected_loopback_addr_reaches_fake_llama ... ok
+test local::at_fr_120_a ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mock/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/89edf36901a9bba5/out/mock-89edf36901a9bba5)
+
+running 11 tests
+test mock::mock_chain_role_in_adapter ... ok
+test mock::mock_chain_bridge ... ok
+test mock::mock_errors_typed_zero_writes ... ok
+test mock::at_fr_13_a ... ok
+test mock::mock_fail_closed ... ok
+test mock::mock_fake_clock_delay ... ok
+test mock::mock_golden_key ... ok
+test mock::mock_role_gate ... ok
+test mock::mock_forced_names ... ok
+test mock::mock_implements_port_against_mock ... ok
+test mock::mock_path_safety ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mock_switch.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/0279ce3ebb3ca2a3/out/mock_switch-0279ce3ebb3ca2a3)
+
+running 7 tests
+test flag_usage_errors ... ok
+test with_flag_forced_limit ... ok
+test with_flag_missing_key_is_invalid ... ok
+test with_flag_missing_root_exits_2 ... ok
+test without_flag_mock_is_refused ... ok
+test with_flag_real_steps_are_unknown ... ok
+test with_flag_fixture_hit_is_ok ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running tests/openai/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/f806d21f90baf067/out/openai-f806d21f90baf067)
+
+running 4 tests
+test openai::at_fr_13_a ... ok
+test openai::at_nfr_6_a ... ok
+test openai::openai_implements_port_against_mock ... ok
+test openai::openai_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/permits/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/3fa8137dd1d759c5/out/permits-3fa8137dd1d759c5)
+
+running 3 tests
+test permits::permits_at_fr_120_a ... ok
+test permits::permits_errors_typed_zero_writes ... ok
+test permits::permits_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/providers_chain.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/9a465334747fad0d/out/providers_chain-9a465334747fad0d)
+
+running 11 tests
+test claude_step_ok_through_chain ... ok
+test file_prompts_fill_job_c ... ok
+test fenced_lower_attempt_id_starts_no_provider ... ok
+test file_prompts_none_when_unknown ... ok
+test fenced_when_superseded_mid_call ... ok
+test local_step_ok_through_chain ... ok
+test busy_when_cloud_pool_is_full ... ok
+test openai_transport_refuses_tls_and_remote_plain_http ... ok
+test openai_step_ok_through_chain ... ok
+test step_kinds ... ok
+test queue_ms_sums_permit_waits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/qwen_absent.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/43c73f15710a0cf4/out/qwen_absent-43c73f15710a0cf4)
+
+running 1 test
+test starts_and_serves_with_qwen_absent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/qwen_addr.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/0b4154f0ea1a71e1/out/qwen_addr-0b4154f0ea1a71e1)
+
+running 1 test
+test refused_override_exits_2_with_one_line ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/smoke_chain.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-ai-adapter/e0fe2b201531114f/out/smoke_chain-e0fe2b201531114f)
+
+running 4 tests
+test ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke ... ok
+test at_fr_120_a_luna_fail_falls_to_haiku ... ok
+test at_fr_13_a_default_chain_order ... ok
+test at_nfr_1_a_cloud_window_and_local_deadline ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/158c544c0ad646b8/out/toolaah_alloc-158c544c0ad646b8)
+
+running 21 tests
+test bar_cap::tests::bar_cap_line_and_message_are_exact ... ok
+test pg::cap::tests::cap_3_kept_125_free_is_no_hit ... ok
+test pg::cap::tests::cap_3_kept_126_free_is_a_hit ... ok
+test pg::cap::tests::cap_limit_kept_adds_no_free ... ok
+test pg::cap::tests::cap_kept_plus_free_overflow_fills_to_limit ... ok
+test pg::cap::tests::cap_limit_kept_no_free_is_no_hit ... ok
+test pg::cap::tests::cap_limit_plus_one_kept_keeps_all_kept_and_no_free ... ok
+test pg::cap::tests::cap_no_kept_1000_free_keeps_lowest_ids ... ok
+test pg::cap::tests::cap_no_kept_limit_free_keeps_all ... ok
+test pg::cap::tests::cap_no_kept_limit_plus_one_free_drops_highest_id ... ok
+test pg::cap::tests::cap_under_limit_is_the_sorted_merge ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::protocol_text_never_reaches_detail ... ok
+test pg::error::tests::row_not_found_has_fixed_detail ... ok
+test pg::error::tests::sqlstate_mapping ... ok
+test pg::row::tests::date_round_trip ... ok
+test reallot::tests::failed_call_keeps_the_points_reached ... ok
+test reallot::tests::scoped_call_records_solve_and_commit_in_order ... ok
+test reallot::tests::stale_rerun_stamps_replace_the_first_attempt ... ok
+test reallot::tests::unscoped_call_is_unchanged ... ok
+test reallot::tests::version_gate_ok_records_none ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/0f74316f22136ba1/out/commit-0f74316f22136ba1)
+
+running 22 tests
+test bar_cap::commit_bar_cap_none_infeasible_keeps_no_plan_text ... ok
+test bar_cap::commit_bar_cap_hit_too_many_keeps_its_text ... ok
+test bar_cap::commit_bar_cap_hit_infeasible_is_narrow_by_lot ... ok
+test bar_cap::commit_bar_cap_hit_with_plan_logs_once ... ok
+test bar_cap::commit_bar_cap_none_with_plan_logs_nothing ... ok
+test fr124::commit_fr_124_exact_and_nonzero_posts_one_entry ... ok
+test fr124::commit_fr_124_exact_weight_posts_no_excess ... ok
+test fr124::commit_fr_124_future_only_is_refused_with_zero_writes ... ok
+test fr124::commit_fr_124_mixed_party_allots_the_due_trade ... ok
+test fr124::commit_fr_124_no_open_sale_is_an_empty_plan ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test fr85::commit_at_fr_85_a ... ok
+test package_qty_stamp_hook::commit_stamp_survives_package_change ... ok
+test package_qty_stamp_hook::commit_stamps_non_default_package ... ok
+test package_qty_stamp_hook::commit_stamps_null_package ... ok
+test package_qty_stamp_hook::commit_stamps_only_new_lines_beside_kept_pin ... ok
+test package_qty_stamp_hook::commit_without_bar_meta_writes_nothing ... ok
+test package_qty_stamp_hook::commit_stamps_silver_package ... ok
+test port_mock::commit_implements_port_against_mock ... ok
+test reject::commit_at_nfr_24_a ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test race::commit_at_nfr_16_a ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/commit_lock_lint/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/53827a12129b79a1/out/commit_lock_lint-53827a12129b79a1)
+
+running 10 tests
+test static_lint::commit_lock_lint_check_lock_order_rule ... ok
+test static_lint::commit_lock_lint_classifier ... ok
+test static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade ... ok
+test static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert ... ok
+test static_lint::commit_lock_lint_fail_c_unknown_table ... ok
+test static_lint::commit_lock_lint_fail_e_no_bar_sort ... ok
+test static_lint::commit_lock_lint_lock_order_is_read_from_the_file ... ok
+test static_lint::commit_lock_lint_fail_d_no_trade_sort ... ok
+test static_lint::commit_lock_lint_save_passes ... ok
+test pg::commit_lock_lint_pg_save_order_and_pg_locks ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/future_gate/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/50569e40f765badd/out/future_gate-50569e40f765badd)
+
+running 13 tests
+test future_gate::at_fr_124_a ... ok
+test future_gate::at_fr_124_b ... ok
+test future_gate::at_fr_124_c ... ok
+test future_gate::g13_status_filter_enforced_by_gate ... ok
+test future_gate::hold_never_eligible ... ok
+test future_gate::is_allottable_cases ... ok
+test future_gate::is_due_cases ... ok
+test future_gate::ist_boundary ... ok
+test future_gate::not_found_skips ... ok
+test future_gate::not_open_wins_over_hold_and_future ... ok
+test future_gate::past_due_still_allottable ... ok
+test future_gate::today_read_once_per_run ... ok
+test future_gate::errors_pass_through ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/package_qty_stamp/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/9d454416d6daf916/out/package_qty_stamp-9d454416d6daf916)
+
+running 11 tests
+test commit::package_qty_stamp_gold_commodity_change_does_not_flip ... ok
+test commit::package_qty_stamp_silver_commodity_change_does_not_flip ... ok
+test migration::package_qty_stamp_0211_content ... ok
+test migration::package_qty_stamp_0211_order ... ok
+test migration::package_qty_stamp_0211_pre_check ... ok
+test rule::package_qty_stamp_backfill_keeps_existing_stamp ... ok
+test commit::package_qty_stamp_equals_silver_commodity_at_commit ... ok
+test commit::package_qty_stamp_equals_gold_commodity_at_commit ... ok
+test rule::package_qty_stamp_gold_both_null ... ok
+test rule::package_qty_stamp_legacy_silver_backfill_is_peti ... ok
+test rule::package_qty_stamp_legacy_gold_backfill_stays_gold ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/path_b/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/7f784e869a38b13f/out/path_b-7f784e869a38b13f)
+
+running 6 tests
+test path_b::at_fr_113_a ... ok
+test path_b::at_fr_112_a ... ok
+test path_b::at_fr_114_a ... ok
+test path_b::path_b_hot_path_100pct_lines ... ok
+test path_b::path_b_implements_port_against_mock ... ok
+test path_b::path_b_errors_typed_zero_writes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/7dcc1199ac1399a8/out/pg-7dcc1199ac1399a8)
+
+running 59 tests
+test commit::pg_commit_cap_128_free_no_pins ... ok
+test commit::pg_commit_cap_129_free_no_pins ... ok
+test commit::pg_commit_cap_129_free_with_pins ... ok
+test commit::pg_commit_cap_128_free_with_pins ... ok
+test commit::pg_commit_cap_hit_129_free_beyond_window_is_narrow_by_lot ... ok
+test commit::pg_commit_cap_hit_128_free_coverable_is_a_plan_and_no_log ... ok
+test commit::pg_commit_cap_300_free_no_pins ... ok
+test commit::pg_commit_cap_300_free_with_pins ... ok
+test commit::pg_commit_save_empty ... ok
+test commit::pg_commit_cap_hit_129_free_coverable_is_a_plan_and_logs ... ok
+test commit::pg_commit_future_only_is_refused_with_zero_writes ... ok
+test commit::pg_commit_cap_kept_over_limit_offers_no_free ... ok
+test commit::pg_commit_save_happy ... ok
+test commit::pg_commit_save_live_bar ... ok
+test commit::pg_commit_save_race_one_winner ... ok
+test commit::pg_commit_save_stale_version ... ok
+test commit::pg_commit_snapshot_empty ... ok
+test commit::pg_commit_snapshot_future_only_sets_not_due_until ... ok
+test commit::pg_commit_snapshot_gold_has_no_package ... ok
+test commit::pg_commit_snapshot_happy ... ok
+test commit::pg_commit_snapshot_mixed_commodity_is_validation ... ok
+test commit::pg_commit_snapshot_hold_only_is_default ... ok
+test future_gate::pg_future_gate_due_sell_trades_empty ... ok
+test future_gate::pg_future_gate_due_sell_trades_happy ... ok
+test future_gate::pg_future_gate_sell_trade_found ... ok
+test future_gate::pg_future_gate_sell_trade_none ... ok
+test path_b::pg_path_b_bars_by_no_empty ... ok
+test path_b::pg_path_b_open_sell_trades_empty ... ok
+test path_b::pg_path_b_bars_by_no_happy ... ok
+test path_b::pg_path_b_open_sell_trades_happy ... ok
+test path_b::pg_path_b_save_pinned_bar_allocated ... ok
+test path_b::pg_path_b_save_pinned_empty ... ok
+test path_b::pg_path_b_save_pinned_happy ... ok
+test reallot::pg_reallot_apply_applied ... ok
+test reallot::pg_reallot_apply_bar_allocated_writes_nothing ... ok
+test reallot::pg_reallot_apply_empty_plan ... ok
+test reallot::pg_reallot_apply_foreign_plan_line_writes_nothing ... ok
+test reallot::pg_reallot_apply_released_locked_writes_nothing ... ok
+test reallot::pg_reallot_apply_stale_writes_nothing ... ok
+test reallot::pg_reallot_cap_128_free_no_kept ... ok
+test reallot::pg_reallot_cap_128_free_with_kept ... ok
+test reallot::pg_reallot_cap_129_free_no_kept ... ok
+test reallot::pg_reallot_cap_129_free_with_kept ... ok
+test reallot::pg_reallot_cap_hit_128_free_coverable_is_a_plan_and_no_log ... ok
+test reallot::pg_reallot_cap_hit_129_free_beyond_window_is_narrow_by_lot ... ok
+test reallot::pg_reallot_cap_300_free_no_kept ... ok
+test reallot::pg_reallot_cap_300_free_with_kept ... ok
+test reallot::pg_reallot_future_sale_gets_no_bar ... ok
+test reallot::pg_reallot_cap_hit_129_free_coverable_is_a_plan_and_logs ... ok
+test reallot::pg_reallot_snapshot_happy ... ok
+test reallot::pg_reallot_snapshot_not_found ... ok
+test reallot::pg_reallot_cap_kept_over_limit_offers_no_free ... ok
+test reallot::pg_reallot_snapshot_pending_vs_done ... ok
+test service::pg_service_commit ... ok
+test service::pg_service_impact ... ok
+test service::pg_service_impact_not_found ... ok
+test service::pg_service_path_b ... ok
+test service::pg_service_reallot ... ok
+test service::pg_service_impact_over_128_free_bars_is_ok ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.71s
+
+     Running tests/reallot/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc/f3ef208df611fdce/out/reallot-f3ef208df611fdce)
+
+running 18 tests
+test bar_cap::reallot_bar_cap_hit_resolve_after_stale_logs_twice ... ok
+test bar_cap::reallot_bar_cap_hit_at_version_gate_logs_nothing ... ok
+test bar_cap::reallot_bar_cap_hit_too_many_keeps_its_text ... ok
+test bar_cap::reallot_bar_cap_hit_infeasible_is_narrow_by_lot ... ok
+test bar_cap::reallot_bar_cap_hit_with_plan_logs_once ... ok
+test bar_cap::reallot_bar_cap_none_infeasible_keeps_no_plan_text ... ok
+test bar_cap::reallot_bar_cap_none_with_plan_logs_nothing ... ok
+test reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn ... ok
+test reallot::at_nfr_2_a_i_fast_solve_ok ... ok
+test reallot::at_nfr_2_a_ii_stale_early_resolves_once ... ok
+test reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale ... ok
+test reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves ... ok
+test reallot::at_nfr_2_a_resolve_rechecks_version_gate ... ok
+test reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply ... ok
+test reallot::cr189_due_sale_and_buy_solve_and_apply ... ok
+test reallot::cr189_not_due_sale_skips_solve_and_apply ... ok
+test reallot::reallot_errors_typed_zero_writes ... ok
+test reallot::reallot_implements_port_against_mock ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc-engine/e47c0d928864fb9e/out/toolaah_alloc_engine-e47c0d928864fb9e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fifo/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc-engine/3c82e22ba388af50/out/fifo-3c82e22ba388af50)
+
+running 6 tests
+test fifo_at_fr_18_a ... ok
+test fifo_at_fr_82_a ... ok
+test fifo_hot_path_100pct_lines ... ok
+test fifo_errors_typed_zero_writes ... ok
+test fifo_implements_port_against_mock ... ok
+test fifo_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc-engine/f5a0f4f921753271/out/least_excess-f5a0f4f921753271)
+
+running 9 tests
+test least_excess_at_fr_83_a ... ok
+test least_excess_implements_port_against_mock ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_proptest_no_panic ... ok
+test least_excess_work_cap_trip_needs_review ... ok
+test least_excess_gcd1_worst_case_both_paths ... ok
+test least_excess_oracle_both_paths ... ok
+test least_excess_same_input_same_output ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc-engine/2a5ac782f7ada287/out/pins-2a5ac782f7ada287)
+
+running 7 tests
+test pins_at_fr_84_a ... ok
+test pins_hot_path_100pct_lines ... ok
+test pins_bar_must_be_in_bars ... ok
+test pins_implements_port_against_mock ... ok
+test pins_invalid_dropped ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running tests/solve/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc-engine/037c4f7b35cecb1f/out/solve-037c4f7b35cecb1f)
+
+running 11 tests
+test solve_errors_typed ... ok
+test solve_full_128_bars ... ok
+test solve_matches_chained_on_fixtures ... ok
+test solve_needs_review_propagates_to_plan ... ok
+test solve_plan_order_pins_then_fifo ... ok
+test solve_nfr_timed_120x24_within_cap ... ok
+test solve_solver_arc_two_threads ... ok
+test solve_solver_via_dyn_alloc_engine ... ok
+test solve_d3_shapes_no_review ... ok
+test solve_same_output_cancel_set_and_clear ... ok
+test solve_adversarial_and_2x_peaks_no_review ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+
+     Running tests/solve_alloc/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-alloc-engine/16028cf53900aafd/out/solve_alloc-16028cf53900aafd)
+
+running 1 test
+test solve_alloc_le_1_block_per_warm_solve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/c6e81b6e2e3ed845/out/toolaah_api-c6e81b6e2e3ed845)
+
+running 11 tests
+test edge::source::tests::source_trust_gated_key_decodes_the_path ... ok
+test edge::source::tests::source_trust_percent_decode_keeps_malformed_escapes ... ok
+test r#gen::codegen_fixtures::at_fr_45_a ... ok
+test r#gen::codegen_fixtures::at_fr_58_a ... ok
+test r#gen::codegen_fixtures::at_fr_15_a ... ok
+test routes::trades::tests::trades_dates_and_versions ... ok
+test routes::trades::tests::trades_sse_ping_every_15s ... ok
+test routes::wa::tests::wa_asks_rfc3339_accepts_z_offset_and_fraction ... ok
+test routes::wa::tests::wa_asks_rfc3339_rejects_bad_input ... ok
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/06c9f70804abedf9/out/delivery-06c9f70804abedf9)
+
+running 3 tests
+test delivery_handover_ok_echoes_request ... ok
+test delivery_released_locked_passes_through ... ok
+test delivery_request_errors_zero_calls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/docs_do/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/ad381280a4758305/out/docs_do-ad381280a4758305)
+
+running 23 tests
+test docs_do_at_fr_25_a_checks_pass_packs ... ok
+test docs_do_at_fr_25_a_blocked_do_never_packs ... ok
+test docs_do_cr086_ac7_valid_body_reaches_port ... ok
+test docs_do_cr086_null_collector_is_absent ... ok
+test docs_do_cr087_no_warning_body_is_id_and_version ... ok
+test docs_do_cr087_warning_log_line ... ok
+test docs_do_cr087_warning_in_201_body ... ok
+test docs_do_cr087_warning_then_pack_error_is_the_problem ... ok
+test docs_do_cr086_ac6_collector_text_fields ... ok
+test docs_do_cr094_warning_then_pack_blocked_is_the_problem ... ok
+test docs_do_cr107_rate_missing_log_line ... ok
+test docs_do_cr086_ac6_bad_last4_is_validation_without_digits ... ok
+test docs_do_cr107_rate_missing_in_201_body ... ok
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_implements_port_against_mock_approve_do ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_implements_port_against_mock_create_do ... ok
+test docs_do_implements_port_against_mock_get_doc_file ... ok
+test docs_do_implements_port_against_mock_get_doc_file_binary ... ok
+test docs_do_implements_port_against_mock_ui_actor_defaults ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/23373ae03da4310d/out/edge_read-23373ae03da4310d)
+
+running 15 tests
+test classes::edge_read_deadline_class_poll_is_30s ... ok
+test classes::edge_read_deadline_class_save_is_1500ms ... ok
+test classes::edge_read_deadline_class_read_is_5s ... ok
+test classes::edge_read_deadline_class_sse_has_none ... ok
+test classes::edge_read_deadline_class_sse_stream_outlives_30s ... ok
+test errors::cr_043_settle_dup_held_and_ask_cas_failed_problem ... ok
+test classes::edge_read_deadline_class_wa_in_is_1s ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test fr_1::edge_read_at_fr_1_a ... ok
+test port::edge_read_implements_port_against_mock ... ok
+test root_alias::edge_read_root_alias_quorum_lost ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test root_alias::edge_read_root_alias_ready ... ok
+test root_alias::edge_read_root_alias_outside_limit ... ok
+test nfr_2::edge_read_at_nfr_2_a ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/parties/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/3b33d5884089611b/out/parties-3b33d5884089611b)
+
+running 4 tests
+test at_fr_95_a_parties_ui_write_source ... ok
+test at_fr_4_a_parties_any_field_no_role ... ok
+test parties_implements_port_against_mock ... ok
+test parties_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/router/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/483159757a402e43/out/router-483159757a402e43)
+
+running 10 tests
+test auth::router_unset_bridge_auth_is_401_before_busy ... ok
+test auth::router_wa_bearer_checked_before_busy ... ok
+test auth::router_unset_bridge_auth_is_401_on_wa_and_asks ... ok
+test reach::router_unknown_paths_stay_404_with_every_slot_set ... ok
+test unset::router_asks_unset_answers_busy_with_or_without_bearer ... ok
+test reach::router_every_mounted_route_reaches_its_handler ... ok
+test unset::router_no_slots_set_answers_busy_on_every_route ... ok
+test sse::router_sse_cap_shared_33rd_stream_is_busy ... ok
+test unset::router_trades_with_a_missing_seam_answers_busy ... ok
+test unset::router_wa_with_a_missing_slot_answers_busy_after_the_bearer ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/source_trust/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/846bfde95b75de30/out/source_trust-846bfde95b75de30)
+
+running 15 tests
+test source_trust_asks ... ok
+test source_trust_do ... ok
+test source_trust_alloc ... ok
+test source_trust_delivery ... ok
+test source_trust_health_routes_stay_outside_the_edge ... ok
+test source_trust_other_settings_keys_and_gate_reads_unchanged ... ok
+test source_trust_no_source_header_passes_untouched ... ok
+test source_trust_docs ... ok
+test source_trust_parties ... ok
+test source_trust_read ... ok
+test source_trust_settings ... ok
+test source_trust_stock ... ok
+test source_trust_wa ... ok
+test source_trust_trades ... ok
+test source_trust_raw_gate_settings_writes_are_403 ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/9fbb97170f0278f7/out/stock_alloc-9fbb97170f0278f7)
+
+running 14 tests
+test stock_alloc_impact_not_found ... ok
+test stock_alloc_errors_typed_service_pass_through ... ok
+test stock_alloc_impact_ok_decodes_patch ... ok
+test stock_alloc_impact_request_errors_zero_calls ... ok
+test stock_alloc_implements_port_against_mock ... ok
+test stock_alloc_patch_bar_ok_echoes_bar_and_etag ... ok
+test stock_alloc_patch_bar_passes_bar_no_and_empty_patch ... ok
+test stock_alloc_patch_bar_port_errors ... ok
+test stock_alloc_plan_lines_serialize ... ok
+test stock_alloc_patch_bar_request_errors_zero_calls ... ok
+test stock_alloc_same_distinct_body_unchanged ... ok
+test stock_alloc_receipt_requires_trade_brand_declared_weight ... ok
+test stock_alloc_errors_typed_zero_writes ... ok
+test stock_alloc_at_fr_112_a ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/trades/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/d5f8b0893dc849fd/out/trades-d5f8b0893dc849fd)
+
+running 20 tests
+test stock::cr_121_default_get_view_sends_neither_field ... ok
+test stock::cr_121_get_trade_gold_has_no_peti_count_key ... ok
+test stock::cr_121_get_trade_lists_allotted_bars_after_an_allot ... ok
+test stock::cr_121_get_trade_silver_peti_count_is_ceil_kg_over_30 ... ok
+test trades::at_fr_10_a_stale_if_match_is_409_after_one_edit ... ok
+test trades::at_fr_30_a_patch_fixture_round_trips ... ok
+test stock::cr_121_write_responses_send_neither_field ... ok
+test trades::at_fr_10_a_missing_if_match_is_428_with_no_call ... ok
+test trades::at_fr_10_a_if_match_forms ... ok
+test trades::at_fr_30_a_patch_reaches_edit_with_all_14_fields ... ok
+test trades::at_nfr_2_a_patch_answers_pending_without_waiting ... ok
+test trades::trades_etag_matches_returned_version ... ok
+test trades::trades_sse_cap_33rd_stream_is_busy ... ok
+test trades::trades_sse_frames_and_last_event_id_replay ... ok
+test trades::trades_implements_port_against_mock ... ok
+test trades::trades_sse_subscribe_not_found_is_404 ... ok
+test trades::trades_sse_last_event_id_ignored_when_bad_or_other_trade ... ok
+test trades::trades_write_ctx_from_headers ... ok
+test trades::trades_sse_failed_subscribe_releases_permit ... ok
+test trades::trades_errors_typed_zero_writes ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ui/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/f2647c12db61d5f3/out/ui-f2647c12db61d5f3)
+
+running 16 tests
+test api::ui_health_matches_router_without_ui ... ok
+test api::ui_dashboard_matches_router_without_ui ... ok
+test api::ui_unwired_slot_matches_router_without_ui ... ok
+test api::ui_unknown_v1_path_stays_404_without_nosniff ... ok
+test serve::ui_file_as_dir_keeps_404 ... ok
+test serve::ui_client_route_serves_index_html ... ok
+test serve::ui_assets_carry_content_type_and_nosniff ... ok
+test serve::ui_missing_asset_is_404_not_index ... ok
+test serve::ui_missing_dir_keeps_404_and_health ... ok
+test serve::ui_head_matches_get_without_body ... ok
+test serve::ui_missing_index_is_404 ... ok
+test serve::ui_other_methods_are_405_with_allow ... ok
+test serve::ui_root_serves_index_html ... ok
+test traversal::ui_symlink_outside_root_is_404 ... ok
+test traversal::ui_unsafe_segments_are_400 ... ok
+test traversal::ui_traversal_never_returns_the_secret ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wa_asks/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-api/434be158e2c58e97/out/wa_asks-434be158e2c58e97)
+
+running 5 tests
+test wa_asks_at_fr_5_a ... ok
+test wa_asks_at_nfr_17_a ... ok
+test wa_asks_implements_port_against_mock ... ok
+test wa_asks_trace_ids_unique_and_text_not_inspected ... ok
+test wa_asks_errors_typed_zero_writes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-asks/f0e255cd9c35c4f0/out/toolaah_asks-f0e255cd9c35c4f0)
+
+running 8 tests
+test pg::error::tests::ask_q_no_unique_is_series_conflict ... ok
+test pg::error::tests::kind_check_is_validation ... ok
+test pg::error::tests::invalid_json_is_validation ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::series_issuer_fkey_is_validation ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contact_ask/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-asks/9a73f395a3878c59/out/contact_ask-9a73f395a3878c59)
+
+running 3 tests
+test at_fr_75::contact_ask_at_fr_75_a ... ok
+test errors::contact_ask_errors_typed_zero_writes ... ok
+test port::contact_ask_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/open_answer/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-asks/ecb05cd00717ad13/out/open_answer-ecb05cd00717ad13)
+
+running 3 tests
+test at_fr_5::open_answer_at_fr_5_a ... ok
+test errors::open_answer_errors_typed_zero_writes ... ok
+test port::open_answer_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pack_list_gate/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-asks/82ac8133aa465adf/out/pack_list_gate-82ac8133aa465adf)
+
+running 4 tests
+test at_fr_124_c_pack_list_ask_before_due_zero_writes ... ok
+test at_fr_124_a_no_ask_when_no_packing_list ... ok
+test due_opens_ask_once ... ok
+test open_error_propagates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-asks/dd6f06ae89efd695/out/pg-dd6f06ae89efd695)
+
+running 13 tests
+test answer::t8g_answer_open_unknown_id_is_not_found ... ok
+test answer::t8g_answer_open_answers_an_open_row ... ok
+test answer::t8h_two_concurrent_answers_exactly_one_wins ... ok
+test answer::t8g_answer_open_answered_or_expired_is_not_open_and_unchanged ... ok
+test answer::t8i_non_json_answer_is_validation_and_row_stays_open ... ok
+test insert::t8d_insert_open_round_trips_every_kind ... ok
+test insert::t8f_non_json_payload_is_validation_and_writes_nothing ... ok
+test insert::t8e_duplicate_q_no_is_series_conflict_and_writes_nothing ... ok
+test series::t8b_next_q_seq_shares_the_delivery_ask_series_row ... ok
+test series::t3_next_q_seq_bad_next_no_is_internal_and_not_committed ... ok
+test port::t8j_open_answer_over_pg_store_through_asks_port ... ok
+test series::t8a_next_q_seq_starts_at_1_and_never_reuses ... ok
+test series::t8c_twenty_concurrent_next_q_seq_are_distinct_1_to_20 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.55s
+
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-asks/7acf639c7853e54f/out/query_escalate-7acf639c7853e54f)
+
+running 7 tests
+test escalate::query_escalate_cas_open_to_escalated_banner_at_commit ... ok
+test escalate::query_escalate_3001_3006 ... ok
+test escalate::query_escalate_missing_banner_fails_commit ... ok
+test escalate::query_escalate_lock_order ... ok
+test escalate::query_escalate_not_open_2021 ... ok
+test escalate::query_escalate_second_tap_nfr17 ... ok
+test escalate::query_escalate_unique_live_outbox ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-clock/bf8d87d0c2788298/out/toolaah_clock-bf8d87d0c2788298)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-clock/e00545de015b8f5b/out/types_clock-e00545de015b8f5b)
+
+running 4 tests
+test types_clock::fake_clock_advance ... ok
+test types_clock::ist_date_edges ... ok
+test types_clock::system_clock_dropped_sleep_releases_waker ... ok
+test types_clock::system_clock_sleep_until ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-commodity/6a758604c4023999/out/toolaah_commodity-6a758604c4023999)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-commodity/19fac9c76a2daa67/out/pg-19fac9c76a2daa67)
+
+running 7 tests
+test pg::new_opens_no_connection ... ok
+test pg::load_failure_is_retried ... ok
+test pg::loaded_snapshot_resolves_base_unit ... ok
+test pg::port_contract_arc_dyn_units ... ok
+test pg::load_matches_seed_snapshot ... ok
+test pg::new_runs_no_query_unreachable ... ok
+test pg::second_load_is_noop ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.40s
+
+     Running tests/units/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-commodity/9c18db5abb999578/out/units-9c18db5abb999578)
+
+running 8 tests
+test units_fr::at_fr_77_a ... ok
+test units_fr::at_fr_38_a ... ok
+test units_fr::at_fr_34_a ... ok
+test units_fr::units_int_tokens_sees_separators ... ok
+test units_port::units_implements_port_against_mock ... ok
+test units_port::units_errors_typed_zero_writes ... ok
+test units_fr::at_fr_97_a ... ok
+test units_fr::at_fr_39_a ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/191ea4cf23981c7a/out/toolaah_core_bin-191ea4cf23981c7a)
+
+running 62 tests
+test app::tests::source_trust_bridge_source_checks_the_bridge_token ... ok
+test features_disabled::tests::not_enabled_matches_its_path_only ... ok
+test features_disabled::tests::disabled_is_only_the_json_string_disabled ... ok
+test bridge::tests::ack_whose_record_fails_is_err_and_leaves_the_row_claimed ... ok
+test bridge::tests::post_only_row_stays_claimed_until_acked_and_records_the_sent_id ... ok
+test healthcheck::tests::healthcheck_refused_fails ... ok
+test healthcheck::tests::healthcheck_503_fails ... ok
+test healthcheck::tests::healthcheck_200_is_ok ... ok
+test healthcheck::tests::healthcheck_targets_core_readyz_on_loopback_8080 ... ok
+test scaffold::a17_slot_stubs_exist ... ok
+test scaffold::at_nfr_4_a ... ok
+test healthcheck::tests::healthcheck_garbage_fails ... ok
+test scaffold::criterion_dhat_in_lock ... ok
+test scaffold::build_rs_discovers_unit_dirs ... ok
+test scaffold::every_w1_unit_dir_has_mod_rs_stub ... ok
+test wire::apply_deal::tests::apply_deal_alias_count_two_is_validation_no_insert ... ok
+test wire::apply_deal::tests::apply_deal_peti_qty_checked ... ok
+test wire::apply_deal::tests::apply_deal_pricing_type_selection ... ok
+test wire::apply_deal::tests::apply_deal_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::apply_deal_statement_order ... ok
+test wire::apply_deal::tests::apply_deal_trade_create_mapping ... ok
+test wire::apply_deal::tests::cr176_differing_premiums_are_ambiguous ... ok
+test wire::apply_deal::tests::cr176_fix_refusals_write_nothing ... ok
+test wire::apply_deal::tests::cr176_more_writes_one_new_trade ... ok
+test wire::apply_deal::tests::cr176_redelivered_more_writes_no_second_trade ... ok
+test wire::apply_deal::tests::cr176_top_up_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr176_total_adds_only_the_balance ... ok
+test scaffold::at_nfr_5_a ... ok
+test wire::apply_deal::tests::cr176_total_without_target_is_ambiguous ... ok
+test wire::apply_deal::tests::cr176_total_at_or_below_booked_replies_already ... ok
+test wire::apply_deal::tests::cr178_gc01i_grams_trade_create ... ok
+test wire::apply_deal::tests::cr176_whole_fix_single_candidate_applies ... ok
+test wire::apply_deal::tests::cr178_unit_form_commodity_and_unit_refusals ... ok
+test wire::apply_deal::tests::cr178_unit_form_converts_exactly ... ok
+test wire::apply_deal::tests::cr178_unit_form_statement_order ... ok
+test wire::apply_deal::tests::cr178_unit_form_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head ... ok
+test wire::apply_deal::tests::cr185_failed_commit_sends_no_wake ... ok
+test wire::apply_deal::tests::cr185_fix_already_and_refusal_enqueue_none ... ok
+test wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot ... ok
+test wire::apply_deal::tests::cr188_awaiting_quantity_is_the_peti_count ... ok
+test wire::apply_deal::tests::cr188_mcx_only_booking_awaits_premium ... ok
+test wire::apply_deal::tests::cr188_missing_party_is_internal ... ok
+test wire::apply_deal::tests::cr188_priced_bookings_are_done ... ok
+test wire::apply_deal::tests::cr188_top_up_and_fix_are_done ... ok
+test wire::outbound::tests::gate_key_debug_never_shows_the_value ... ok
+test wire::outbound::tests::gate_key_group_jid_rule ... ok
+test wire::apply_deal::tests::cr188_unit_form_awaiting_quantity_in_base_unit ... ok
+test wire::outbound::tests::gate_key_load_trims_the_file ... ok
+test wire::outbound::tests::gate_key_load_missing_empty_or_non_utf8_is_unset ... ok
+test wire::outbound::tests::gate_key_matches_equal_different_and_length ... ok
+test workers::ack_gate::tests::failures_log_first_failure_real_attempts_and_recovery_once ... ok
+test workers::sse_hub::tests::sse_hub_app_state_subscribe_pass_through ... ok
+test workers::sse_hub::tests::sse_hub_replays_only_the_last_replay_depth ... ok
+test workers::sse_hub::tests::sse_hub_seq_rises_per_topic_across_topics ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_after_last_seq_gets_live_only ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_after_replays_held_then_live ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_keeps_the_client_cap ... ok
+test workers::sse_hub::tests::sse_hub_trait_subscribe_replays ... ok
+test workers::sse_hub::tests::sse_hub_history_topics_bound_evicts_the_oldest ... ok
+test scaffold::workspace_cargo_check_green_on_stubs ... ok
+test healthcheck::tests::healthcheck_timeout_fails ... ok
+
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/52ede6134b42af2f/out/toolaah_core_bin-52ede6134b42af2f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/app_config.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/2529f5833239542d/out/app_config-2529f5833239542d)
+
+running 18 tests
+test async_needs_no_standby ... ok
+test ai_adapter_url_is_mapped ... ok
+test bad_config_keeps_loader_text_and_exit_2 ... ok
+test any1_and_any2_are_reserved ... ok
+test bad_url_error_hides_passwords ... ok
+test debug_hides_passwords ... ok
+test empty_mon_secret_exits_3 ... ok
+test missing_secret_file_exits_3 ... ok
+test no_ai_adapter_table_is_none ... ok
+test password_is_percent_encoded ... ok
+test query_is_kept_in_both_urls ... ok
+test single_node_needs_no_standby ... ok
+test url_without_scheme_separator_is_format ... ok
+test url_without_user_gets_toolaah_app ... ok
+test valid_config_loads ... ok
+test start_sets_ai_adapter_from_config ... ok
+test http_port_is_required ... ok
+test connect_error_hides_passwords ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running tests/app_deps.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/097fdf9aa4f56bc6/out/app_deps-097fdf9aa4f56bc6)
+
+running 3 tests
+test start_without_deps_or_pgdb_exits_4_naming_pgdb ... ok
+test outbox_enqueues_a_row_in_a_pg_tx ... ok
+test settings_load_latest_and_set_adds_a_version_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.36s
+
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/1ac7722b37d4417f/out/bridge_seams-1ac7722b37d4417f)
+
+running 20 tests
+test bridge_seams_ack_other_kind_not_found_row_unchanged ... ok
+test bridge_seams_outbox_bad_payload_failed ... ok
+test bridge_seams_ack_record_error_is_err_row_stays_claimed ... ok
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... ok
+test bridge_seams_outbox_fail_error_mid_batch_returns_collected ... ok
+test bridge_seams_outbox_fail_error_only_bad_row_is_err ... ok
+test bridge_seams_outbox_leased_row_not_handed_twice ... ok
+test bridge_seams_outbox_maps_react_and_file ... ok
+test bridge_seams_outbox_returns_due_reply ... ok
+test bridge_seams_outbox_row_during_wait_returned_next_step ... ok
+test bridge_seams_outbox_waits_on_clock_then_empty ... ok
+test bridge_seams_post_only_row_claimed_until_ack_records_sent_id ... ok
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_token_right_is_true ... ok
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_wrong_is_false ... ok
+test bridge_seams_router_token_file_bearer_then_200 ... ok
+test bridge_seams_pg_kinds_and_ack ... ok
+test bridge_seams_pg_outbox_waits_on_real_time ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+     Running tests/config.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/b4d5b9370683ae22/out/config-b4d5b9370683ae22)
+
+running 7 tests
+test at_nfr_13_a ... ok
+test at_nfr_6_a ... ok
+test core_bin_config_secrets_smoke ... ok
+test config_validates_wa_and_ignores_it ... ok
+test env_child_probe ... ok
+test at_nfr_23_a ... ok
+test config_rejects_schema_violations ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/e2e/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/ddd0086440722f4a/out/e2e-ddd0086440722f4a)
+
+running 3 tests
+test e2e_boot_flow ... FAILED
+test kinds::idle_workers_claim_rows_inserted_later ... ok
+test kinds::ac6_each_worker_claims_only_its_kind ... ok
+
+failures:
+
+---- e2e_boot_flow stdout ----
+
+thread 'e2e_boot_flow' (4043158) panicked at crates/toolaah-core-bin/tests/e2e/../common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    e2e_boot_flow
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.09s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test e2e`
+### exit: 101

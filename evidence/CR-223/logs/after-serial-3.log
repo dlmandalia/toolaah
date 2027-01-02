@@ -1,0 +1,101 @@
+02:42:09.532 label: after-serial run 3/3, commit 0d9ef664, postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1), cpus 0-3
+02:42:09.533 load: 2.62 4.54 4.53 3/1113 592371
+02:42:09.534 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58223/postgres taskset -c 0-3 cargo test --locked -p toolaah-outbox --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --test-threads=1
+02:42:09.758     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+02:42:09.765      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1018/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+02:42:09.767 
+02:42:09.768 running 6 tests
+02:42:15.557 test bench::gate_close_20 ... CR194-NOTE {"name":"gate_close_20","late_claimed":20,"late_held":200,"rows_committed_after_close":200,"invariant_violations":0}
+02:42:15.558 CR194-RESULT {"name":"gate_close_20","n":200,"p50_ms":6.52,"p95_ms":8.60,"p99_ms":9.89,"max_ms":10.66,"failures":0,"cap_ms":100,"pass":true,"span":"close txn on its own toolaah_app connection: BEGIN, deps_prod CURRENT_VERSION (outbound_gate ... FOR UPDATE, waits for the 20 FOR SHARE holders to commit), INSERT ver+1 {\"state\":\"CLOSED\"}, COMMIT"}
+02:42:15.698 ok
+02:42:18.311 test bench::t5_t6 ... CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":5.34,"p95_ms":5.84,"p99_ms":6.13,"max_ms":6.38,"failures":0,"cap_ms":50,"pass":true,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+02:42:18.435 ok
+02:42:20.445 test bench::t6_release ... CR194-RESULT {"name":"t6_release","n":200,"p50_ms":4.85,"p95_ms":5.48,"p99_ms":6.20,"max_ms":8.49,"failures":0,"cap_ms":55,"pass":true,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"}
+02:42:20.572 ok
+02:42:21.406 test lock_order::lock_order_forward_contention ... CR194-RESULT {"name":"lock_order_forward","workers":8,"txns":240,"handed":65,"skipped":55,"writes_committed":120,"deadlocks":0,"lock_timeouts":0,"other_errors":0}
+02:42:21.533 ok
+02:42:21.960 test lock_order::lock_order_forward_pg_locks ... CR194-PG_LOCKS-BEGIN forward_after_share_claim
+02:42:21.961 pid	locktype	relation	mode	granted
+02:42:21.962 283	relation	msg_claim	RowShareLock	true
+02:42:21.964 283	relation	msg_claim_lease_ix	RowShareLock	true
+02:42:21.965 283	relation	msg_claim_pkey	RowShareLock	true
+02:42:21.967 283	relation	outbox	AccessShareLock	true
+02:42:21.967 283	relation	outbox_due_ix	AccessShareLock	true
+02:42:21.969 283	relation	outbox_held_at_ix	AccessShareLock	true
+02:42:21.970 283	relation	outbox_held_party_ix	AccessShareLock	true
+02:42:21.971 283	relation	outbox_pkey	AccessShareLock	true
+02:42:21.972 283	relation	uq_outbox_bp_attempt	AccessShareLock	true
+02:42:21.973 283	relation	uq_outbox_inv_sheet	AccessShareLock	true
+02:42:21.974 283	relation	uq_outbox_live_idem	AccessShareLock	true
+02:42:21.975 283	relation	uq_outbox_qe_live	AccessShareLock	true
+02:42:21.976 283	transactionid		ExclusiveLock	true
+02:42:21.977 283	virtualxid		ExclusiveLock	true
+02:42:21.978 CR194-PG_LOCKS-END
+02:42:21.979 CR194-PG_LOCKS-BEGIN forward_after_lock_new
+02:42:21.980 pid	locktype	relation	mode	granted
+02:42:21.981 283	relation	msg_claim	RowShareLock	true
+02:42:21.982 283	relation	msg_claim_lease_ix	RowShareLock	true
+02:42:21.983 283	relation	msg_claim_pkey	RowShareLock	true
+02:42:21.984 283	relation	outbox	AccessShareLock	true
+02:42:21.985 283	relation	outbox	RowShareLock	true
+02:42:21.986 283	relation	outbox_due_ix	AccessShareLock	true
+02:42:21.987 283	relation	outbox_due_ix	RowShareLock	true
+02:42:21.989 283	relation	outbox_held_at_ix	AccessShareLock	true
+02:42:21.990 283	relation	outbox_held_at_ix	RowShareLock	true
+02:42:21.991 283	relation	outbox_held_party_ix	AccessShareLock	true
+02:42:21.992 283	relation	outbox_held_party_ix	RowShareLock	true
+02:42:21.993 283	relation	outbox_pkey	AccessShareLock	true
+02:42:21.994 283	relation	outbox_pkey	RowShareLock	true
+02:42:21.995 283	relation	uq_outbox_bp_attempt	AccessShareLock	true
+02:42:21.996 283	relation	uq_outbox_bp_attempt	RowShareLock	true
+02:42:21.997 283	relation	uq_outbox_inv_sheet	AccessShareLock	true
+02:42:21.998 283	relation	uq_outbox_inv_sheet	RowShareLock	true
+02:42:21.999 283	relation	uq_outbox_live_idem	AccessShareLock	true
+02:42:22.000 283	relation	uq_outbox_live_idem	RowShareLock	true
+02:42:22.001 283	relation	uq_outbox_qe_live	AccessShareLock	true
+02:42:22.003 283	relation	uq_outbox_qe_live	RowShareLock	true
+02:42:22.004 283	transactionid		ExclusiveLock	true
+02:42:22.005 283	virtualxid		ExclusiveLock	true
+02:42:22.006 CR194-PG_LOCKS-END
+02:42:22.088 ok
+02:42:42.643 test lock_order::lock_order_inverted ... CR194-PG_LOCKS-BEGIN inverted_race
+02:42:42.645 pid	locktype	relation	mode	granted
+02:42:42.646 289	relation	msg_claim	RowExclusiveLock	true
+02:42:42.647 289	relation	msg_claim_lease_ix	RowExclusiveLock	true
+02:42:42.648 289	relation	msg_claim_pkey	RowExclusiveLock	true
+02:42:42.649 289	relation	outbox	RowExclusiveLock	true
+02:42:42.650 289	relation	outbox_due_ix	RowExclusiveLock	true
+02:42:42.651 289	relation	outbox_held_at_ix	RowExclusiveLock	true
+02:42:42.653 289	relation	outbox_held_party_ix	RowExclusiveLock	true
+02:42:42.654 289	relation	outbox_pkey	RowExclusiveLock	true
+02:42:42.655 289	relation	uq_outbox_bp_attempt	RowExclusiveLock	true
+02:42:42.656 289	relation	uq_outbox_inv_sheet	RowExclusiveLock	true
+02:42:42.657 289	relation	uq_outbox_live_idem	RowExclusiveLock	true
+02:42:42.658 289	relation	uq_outbox_qe_live	RowExclusiveLock	true
+02:42:42.659 289	transactionid		ExclusiveLock	true
+02:42:42.660 289	transactionid		ShareLock	false
+02:42:42.662 289	tuple	outbox	ExclusiveLock	true
+02:42:42.663 289	virtualxid		ExclusiveLock	true
+02:42:42.664 290	relation	msg_claim	RowShareLock	true
+02:42:42.665 290	relation	msg_claim_lease_ix	RowShareLock	true
+02:42:42.666 290	relation	msg_claim_pkey	RowShareLock	true
+02:42:42.667 290	relation	outbox	RowShareLock	true
+02:42:42.668 290	relation	outbox_due_ix	RowShareLock	true
+02:42:42.669 290	relation	outbox_held_at_ix	RowShareLock	true
+02:42:42.670 290	relation	outbox_held_party_ix	RowShareLock	true
+02:42:42.671 290	relation	outbox_pkey	RowShareLock	true
+02:42:42.672 290	relation	uq_outbox_bp_attempt	RowShareLock	true
+02:42:42.673 290	relation	uq_outbox_inv_sheet	RowShareLock	true
+02:42:42.674 290	relation	uq_outbox_live_idem	RowShareLock	true
+02:42:42.675 290	relation	uq_outbox_qe_live	RowShareLock	true
+02:42:42.676 290	transactionid		ExclusiveLock	true
+02:42:42.677 290	transactionid		ShareLock	false
+02:42:42.678 290	tuple	msg_claim	RowShareLock	true
+02:42:42.679 290	virtualxid		ExclusiveLock	true
+02:42:42.680 CR194-PG_LOCKS-END
+02:42:42.682 CR194-RESULT {"name":"lock_order_inverted","runs":20,"conflicts":20,"deadlocks":0,"lock_timeouts":40,"both_committed":0,"other_errors":0}
+02:42:42.767 ok
+02:42:42.769 
+02:42:42.770 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.00s
+02:42:42.772 
+02:42:42.775 exit: 0

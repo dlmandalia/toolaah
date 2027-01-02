@@ -89,9 +89,11 @@ pub async fn r6_pg_locks_access_share_only() {
         table(&locks)
     );
     std::fs::write(evidence("pg_locks.txt"), &shown).unwrap();
+    // 0227_due_scan_perf: `trade_delivery_v` takes its allocation and bar figures from
+    // `trade_alloc_sum` (evidence/CR-218/pg_locks.txt).
     assert_read_only(
         &locks,
-        &["trade", "allocation", "bar", "trade_delivery_v"],
+        &["trade", "trade_alloc_sum", "trade_delivery_v"],
         &shown,
     );
 

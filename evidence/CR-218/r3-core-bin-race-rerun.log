@@ -1,0 +1,236 @@
+### head: 5b2ffbcb
+### env: require-mode=1 TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218r3-pg16)
+### run 1 $ cargo test --workspace --locked --no-fail-fast -p toolaah-core-bin --test e2e --test pending_delivery_route --test wire_stock_alloc
+    Finished `test` profile [unoptimized] target(s) in 0.37s
+     Running tests/e2e/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/7246f74f047e84fd/out/e2e-7246f74f047e84fd)
+
+running 3 tests
+test kinds::idle_workers_claim_rows_inserted_later ... FAILED
+test e2e_boot_flow ... ok
+test kinds::ac6_each_worker_claims_only_its_kind ... ok
+
+failures:
+
+---- kinds::idle_workers_claim_rows_inserted_later stdout ----
+
+thread 'kinds::idle_workers_claim_rows_inserted_later' (3928382) panicked at crates/toolaah-core-bin/tests/e2e/../common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    kinds::idle_workers_claim_rows_inserted_later
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.15s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test e2e`
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/12c4a82c8791294b/out/pending_delivery_route-12c4a82c8791294b)
+
+running 4 tests
+test pending_delivery_route_unset_slot_is_3004 ... ok
+test pending_delivery_route_body_cap_is_413 ... ok
+test pg::pending_delivery_route_real_pg_2026 ... FAILED
+test pg::pending_delivery_route_real_pg_report ... ok
+
+failures:
+
+---- pg::pending_delivery_route_real_pg_2026 stdout ----
+
+thread 'pg::pending_delivery_route_real_pg_2026' (3929542) panicked at crates/toolaah-core-bin/tests/common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pg::pending_delivery_route_real_pg_2026
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test pending_delivery_route`
+     Running tests/wire_stock_alloc.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/988ac521bfb2a8a5/out/wire_stock_alloc-988ac521bfb2a8a5)
+
+running 7 tests
+test at_fr_22_a ... ignored, 409/2003 BAR_ALLOCATED on PATCH /v1/bars/{id} of an allotted bar: StockService refuses edits to a bar with a live allocation, FR-22 says apply and re-allot; evidence/CR-110/defects.md 1
+test at_nfr_24_a ... ignored, 422/1001 infeasible, not 409/2003, on the second run: the run solves over free bars only, so a sequential run never reaches the allotted bar; evidence/CR-110/defects.md 2
+test wire_stock_alloc ... ignored, 422/1001 no_duplicate on POST /v1/bars/{id}/same-distinct: no second bar with the FR-102 key can exist (bar_dup_key_uq; a duplicate receipt is 500/9001); evidence/CR-110/defects.md 4
+test wire_stock_alloc_sets_alloc_engine ... ok
+test wire_all_sets_alloc_engine ... ok
+test wire_stock_alloc_smoke ... FAILED
+test at_fr_15_a ... ok
+
+failures:
+
+---- wire_stock_alloc_smoke stdout ----
+
+thread 'wire_stock_alloc_smoke' (3929697) panicked at crates/toolaah-core-bin/tests/common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wire_stock_alloc_smoke
+
+test result: FAILED. 3 passed; 1 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_stock_alloc`
+error: 3 targets failed:
+    `-p toolaah-core-bin --test e2e`
+    `-p toolaah-core-bin --test pending_delivery_route`
+    `-p toolaah-core-bin --test wire_stock_alloc`
+### exit: 101
+### run 2 $ cargo test --workspace --locked --no-fail-fast -p toolaah-core-bin --test e2e --test pending_delivery_route --test wire_stock_alloc
+    Finished `test` profile [unoptimized] target(s) in 0.32s
+     Running tests/e2e/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/7246f74f047e84fd/out/e2e-7246f74f047e84fd)
+
+running 3 tests
+test e2e_boot_flow ... FAILED
+test kinds::idle_workers_claim_rows_inserted_later ... ok
+test kinds::ac6_each_worker_claims_only_its_kind ... ok
+
+failures:
+
+---- e2e_boot_flow stdout ----
+
+thread 'e2e_boot_flow' (3930150) panicked at crates/toolaah-core-bin/tests/e2e/../common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    e2e_boot_flow
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.04s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test e2e`
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/12c4a82c8791294b/out/pending_delivery_route-12c4a82c8791294b)
+
+running 4 tests
+test pending_delivery_route_body_cap_is_413 ... ok
+test pending_delivery_route_unset_slot_is_3004 ... ok
+test pg::pending_delivery_route_real_pg_2026 ... FAILED
+test pg::pending_delivery_route_real_pg_report ... ok
+
+failures:
+
+---- pg::pending_delivery_route_real_pg_2026 stdout ----
+
+thread 'pg::pending_delivery_route_real_pg_2026' (3930551) panicked at crates/toolaah-core-bin/tests/common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pg::pending_delivery_route_real_pg_2026
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test pending_delivery_route`
+     Running tests/wire_stock_alloc.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/988ac521bfb2a8a5/out/wire_stock_alloc-988ac521bfb2a8a5)
+
+running 7 tests
+test at_fr_22_a ... ignored, 409/2003 BAR_ALLOCATED on PATCH /v1/bars/{id} of an allotted bar: StockService refuses edits to a bar with a live allocation, FR-22 says apply and re-allot; evidence/CR-110/defects.md 1
+test at_nfr_24_a ... ignored, 422/1001 infeasible, not 409/2003, on the second run: the run solves over free bars only, so a sequential run never reaches the allotted bar; evidence/CR-110/defects.md 2
+test wire_stock_alloc ... ignored, 422/1001 no_duplicate on POST /v1/bars/{id}/same-distinct: no second bar with the FR-102 key can exist (bar_dup_key_uq; a duplicate receipt is 500/9001); evidence/CR-110/defects.md 4
+test wire_stock_alloc_sets_alloc_engine ... ok
+test wire_all_sets_alloc_engine ... ok
+test wire_stock_alloc_smoke ... FAILED
+test at_fr_15_a ... ok
+
+failures:
+
+---- wire_stock_alloc_smoke stdout ----
+
+thread 'wire_stock_alloc_smoke' (3930570) panicked at crates/toolaah-core-bin/tests/common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wire_stock_alloc_smoke
+
+test result: FAILED. 3 passed; 1 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_stock_alloc`
+error: 3 targets failed:
+    `-p toolaah-core-bin --test e2e`
+    `-p toolaah-core-bin --test pending_delivery_route`
+    `-p toolaah-core-bin --test wire_stock_alloc`
+### exit: 101
+### run 3 $ cargo test --workspace --locked --no-fail-fast -p toolaah-core-bin --test e2e --test pending_delivery_route --test wire_stock_alloc
+    Finished `test` profile [unoptimized] target(s) in 0.26s
+     Running tests/e2e/main.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/7246f74f047e84fd/out/e2e-7246f74f047e84fd)
+
+running 3 tests
+test kinds::idle_workers_claim_rows_inserted_later ... FAILED
+test e2e_boot_flow ... ok
+test kinds::ac6_each_worker_claims_only_its_kind ... ok
+
+failures:
+
+---- kinds::idle_workers_claim_rows_inserted_later stdout ----
+
+thread 'kinds::idle_workers_claim_rows_inserted_later' (3930932) panicked at crates/toolaah-core-bin/tests/e2e/../common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    kinds::idle_workers_claim_rows_inserted_later
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.84s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test e2e`
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/12c4a82c8791294b/out/pending_delivery_route-12c4a82c8791294b)
+
+running 4 tests
+test pending_delivery_route_body_cap_is_413 ... ok
+test pending_delivery_route_unset_slot_is_3004 ... ok
+test pg::pending_delivery_route_real_pg_2026 ... FAILED
+test pg::pending_delivery_route_real_pg_report ... ok
+
+failures:
+
+---- pg::pending_delivery_route_real_pg_2026 stdout ----
+
+thread 'pg::pending_delivery_route_real_pg_2026' (3931161) panicked at crates/toolaah-core-bin/tests/common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pg::pending_delivery_route_real_pg_2026
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test pending_delivery_route`
+     Running tests/wire_stock_alloc.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/988ac521bfb2a8a5/out/wire_stock_alloc-988ac521bfb2a8a5)
+
+running 7 tests
+test at_fr_22_a ... ignored, 409/2003 BAR_ALLOCATED on PATCH /v1/bars/{id} of an allotted bar: StockService refuses edits to a bar with a live allocation, FR-22 says apply and re-allot; evidence/CR-110/defects.md 1
+test at_nfr_24_a ... ignored, 422/1001 infeasible, not 409/2003, on the second run: the run solves over free bars only, so a sequential run never reaches the allotted bar; evidence/CR-110/defects.md 2
+test wire_stock_alloc ... ignored, 422/1001 no_duplicate on POST /v1/bars/{id}/same-distinct: no second bar with the FR-102 key can exist (bar_dup_key_uq; a duplicate receipt is 500/9001); evidence/CR-110/defects.md 4
+test wire_stock_alloc_sets_alloc_engine ... ok
+test wire_all_sets_alloc_engine ... ok
+test at_fr_15_a ... FAILED
+test wire_stock_alloc_smoke ... ok
+
+failures:
+
+---- at_fr_15_a stdout ----
+
+thread 'at_fr_15_a' (3931184) panicked at crates/toolaah-core-bin/tests/common/mod.rs:333:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("heapam.c"), line: Some(4329), routine: Some("simple_heap_update") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    at_fr_15_a
+
+test result: FAILED. 3 passed; 1 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_stock_alloc`
+error: 3 targets failed:
+    `-p toolaah-core-bin --test e2e`
+    `-p toolaah-core-bin --test pending_delivery_route`
+    `-p toolaah-core-bin --test wire_stock_alloc`
+### exit: 101
