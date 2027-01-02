@@ -1,4 +1,4 @@
-# toolaah-ui (CR-002, CR-207, CR-220, CR-221)
+# toolaah-ui (CR-002, CR-207, CR-220, CR-221, CR-222)
 
 Vite + React app. `src/routes.tsx` renders the `Shell` (`src/shell/`) with
 these destinations live, all on same-origin GETs:
@@ -7,11 +7,13 @@ these destinations live, all on same-origin GETs:
 - Today, Gold Ledger, Silver Ledger, Reference Rate Pending, Contacts and the
   Delivery Dashboard content (CR-221, below) on the shared reads of
   `src/screens/desk/`: `GET /v1/status`, `GET /v1/pending` and `GET /v1/events`;
+- Received & Due, Stock, Activity history and Settings, and the Delivery
+  Dashboard's Documents and Confirm receipt dialogs (CR-222, below), on the same
+  shared reads;
 - the FR-33 table as a subview of Contacts, on `GET /v1/dashboard`.
 
-The header "+ New booking" opens the New booking dialog. Received & Due,
-Stock, Activity history and Settings still show the Shell's "Not built yet"
-panel. There is no login.
+The header "+ New booking" opens the New booking dialog. Every destination
+mounts a screen. There is no login.
 
 ## Overview (CR-220)
 
@@ -41,15 +43,16 @@ that error.
 | Silver remaining nominal: value and note | `GET /v1/status` | `kind: "position"`, `commodity_code: "silver"`: same fields |
 | Awaiting client receipt | `GET /v1/status` | `kind: "desk"`: `awaiting_receipt_count` (integer) |
 | Daily desk `<n> sales · <n> purchases` | `GET /v1/status` | `kind: "desk"`: `sales_count`, `purchases_count` (integers) |
-| Daily desk `Manual receipts: ₹…` | `GET /v1/status` | `kind: "desk"`: `manual_receipts_paise` (i64 string, paise; shown as `formatMoney`) |
 | Daily desk date `07 Nov` | Shell clock | `now()` in Asia/Kolkata, the clock behind the header date line |
 | Attention row `<n> bookings await Reference Rate` -> Fix rates | `GET /v1/pending` | `kind: "rate_pending"`: `booking_count` (integer) |
 | Attention row `<ref> · Ready for allocation` / `<party> · <detail>` -> Prepare delivery | `GET /v1/pending` | `kind: "delivery_ready"`: `delivery_ref`, `party_name`, `detail` |
 | Attention row `<n> stock import needs review` / `<detail>` -> Review import | `GET /v1/pending` | `kind: "stock_import"`: `import_count` (integer), `detail` |
 
-Attention rows keep the order of the `GET /v1/pending` items. "Manual receipts"
-touches payments, which v1 leaves out (`01-brd.md` §4); it stays as the
-prototype shows it and is reported to Lakshmana (`evidence/CR-220/README.md`).
+Attention rows keep the order of the `GET /v1/pending` items. The Daily desk
+has no manual-receipts line: payments are outside v1 (`01-brd.md` §4), and the
+ADR-052 ruling of 2027-01-02 removed it and its field from the Overview (CR-222;
+the gate removes the same paragraph from the prototype, see
+`tools/ui-fidelity/INSTALL.md`).
 
 The FR-33 "Net position by party and period" table (`DashboardScreen`,
 `src/screens/dashboard/`, CR-207) lives as a subview of Contacts (CR-221,
@@ -136,10 +139,9 @@ The rate input also has `step="0.01"`: with the prototype's `min="0.01"` and
 the default step 1, its `94000` fails step validation and the prototype's own
 "Preview and fix" never toasts. The attribute changes no pixel.
 
-### Delivery Dashboard content (`src/screens/deliveries/`)
+### Delivery Dashboard (`src/screens/deliveries/`)
 
-Rendered because the Settle weight and shortfall dialogs open from it; the
-`page-deliveries` states and its Documents and Confirm receipt dialogs are #1021's.
+The CR-221 content, with the CR-222 session flags and dialogs below.
 
 | Figure | Read | Item / field |
 |---|---|---|
@@ -150,6 +152,21 @@ Rendered because the Settle weight and shortfall dialogs open from it; the
 | `Manual amount left ₹16,38,000 · as of 7 Nov, 13:15. Known shortfall: …` | `GET /v1/pending` | same item: `amount_left_paise`, `amount_as_of`, `shortfall_decision_recorded` |
 
 "Allocate bars" goes to Stock and "Activity history" to Activity history.
+"Documents" opens the Documents dialog and "Confirm receipt" the Confirm goods
+received dialog, or once received only toasts "Receipt already confirmed. No
+additional posting." The session flags (below) change what the panel shows:
+
+| Figure | Flag off | Flag on |
+|---|---|---|
+| Badge | `receipt_confirmed` | "Receipt confirmed" when `received` |
+| Allocated actual | `allocated_actual` | the delivery's `actual_weight` when `reserved` |
+| Confirmed nominal | `confirmed_nominal` | the delivery's `selected_nominal` when `received` |
+| Known shortfall text | `shortfall_decision_recorded` | "dealer decision recorded" when `approved` |
+| Documents button | "Documents" | "Documents · issued" when `issued` |
+
+`deliveries/state.ts` (`deliveryView`) joins them: a read value that already
+says reserved (`allocated_actual` not null), decided or received counts as the
+flag being on.
 
 ### Contacts (`src/screens/contacts/`)
 
@@ -179,6 +196,16 @@ WhatsApp number input and "Add number" are in the edit form that "Edit" opens.
 | Settle weight difference · SCR-14 | `#rate` default | `GET /v1/pending` | the delivery's `reference_rate_paise` + `premium_paise`, in rupees |
 | Settle weight difference · SCR-14 | `#priced` bounds, `#projection`, `Opening account: customer owes us 0.600kg` | `GET /v1/pending` | difference and `opening_weight`; `settle.ts` is the prototype's `setMode()`/`calc()` on them |
 | Release despite known shortfall · SCR-17 | `DL-2041 · Shree Metals Pvt Ltd` | `GET /v1/pending` | the delivery's `delivery_ref`, `party_name` |
+| Documents · SCR-18 (CR-222) | `DL-2041 · Shree Metals Pvt Ltd · Secure Logistics` | `GET /v1/pending` | the delivery's `delivery_ref`, `party_name`, `logistics_name` |
+| Documents · SCR-18 | Step badges `Reserved` / `Required`, `Approval recorded` / `Approval required`, `Chosen in demo` / `Not chosen · warning`; Issue enabled | session | `reserved`, `approved`, `weightTreatmentChosen` (through `deliveryView`); Issue only when reserved and approved, and it sets `issued` |
+| Documents · SCR-18 | Cancellation button (`Cancellation process`, or disabled `Confirmed receipt · audited correction required`) | session | `received` |
+| Cancel documents · SCR-19 (CR-222) | Record cancellation toasts: received, no reason, no accountant check, recorded (clears `issued`) | session + form | `received`, `#cancelReason`, `#accountant` |
+| Confirm goods received · SCR-20 (CR-222) | `DL-2041 · Shree Metals Pvt Ltd`, `Bar 000471 · 31.000kg actual / 30.000kg nominal` | `GET /v1/pending` | the delivery's `delivery_ref`, `party_name`, `bar_ref`, `actual_weight`, `nominal_weight`, `unit_code` |
+| Confirm goods received · SCR-20 | Confirm enabled; success toast | session | `issued`; confirm sets `received`, its toast follows `weightTreatmentChosen` |
+| Supplier receipt · SCR-13 (CR-222, from Stock) | `Western Refiners Ltd · SUPPLIER · BK-P-310`, `Nominal 30.000kg · actual received 29.000kg`, `Supplier owes us 1.000kg if carried` | `GET /v1/pending` | the first `kind: "supplier_receipt"`: `party_name`, `account_side`, `booking_ref`, `nominal_weight`, `actual_weight`, `unit_code` (difference = nominal − actual) |
+| Supplier receipt · SCR-13 | `Priced kg` max, `Adjustment rate ₹/kg` label, `#supplierProjection` | `GET /v1/pending` | same item: difference, `rate_basis`; `stock/supplier.ts` is the prototype's `supplierMode()`/`supplierPreview()` on it, in exact decimals |
+| API key created · design preview (CR-222, from Settings) | `DEMO-ONLY-KEY-NOT-VALID` | none | fixed text, as the prototype: no credential is generated, stored or sent |
+| Revoke API key · design preview (CR-222) | Confirm demo revocation | session | clears `apiKeyActive` and toasts |
 
 Reported to Lakshmana (kept as the prototype shows them; payments are out of
 v1, `01-brd.md` §4, and no email channel is in the BRD/PRD): the whole
@@ -186,6 +213,96 @@ shortfall dialog, Today's "Customer receipt" and "Supplier payment" rows, the
 Deliveries "Manual amount left … Known shortfall" notice and payment help line,
 and the Contacts "Accounts · accounts@example.test" email row
 (`evidence/CR-221/README.md`).
+
+## Received & Due, Stock, Activity history, Settings and the session flags (CR-222)
+
+Each page renders the prototype's `render()` markup for its page with its
+labels, button texts, help and notice texts fixed; parties, references, dates,
+figures and bars come from UI-defined items on the shared reads through a pure
+`parse.ts`, as in CR-221 (loading `role="status"`, errors and bad shapes
+`role="alert"` with Retry). **Core serves none of the new kinds yet**
+(`stock_bar`, `business_settings`, `supplier_receipt`, `money_entry`, `audit`,
+and the delivery's `bar_ref`); until it does, Stock, Received & Due and Activity
+history list nothing and Settings shows the result-shape alert (it needs its one
+`business_settings` item). Fixed defaults that name no record stay as the
+prototype has them: the Stock paste rows and its "2 lines · mixed metals" line,
+the Stock help's example portions, the supplier rate 94600, and the Received &
+Due amount 1200000, remaining 1638000 and as-of `2026-11-07T13:15`. Every
+submit does what the prototype's handler does (close, toast, change a session
+flag) and sends nothing: this slice adds no write path.
+
+### Session flags (`src/screens/desk/session.tsx`)
+
+`SessionProvider`, mounted in `src/routes.tsx` above the `Shell`, holds the
+prototype's globals in memory only (no storage, cookie or request). All start
+false and a reload resets them, so a flag set on one page shows on the others
+after a page switch.
+
+| Flag | Set by | Cleared by | Read by |
+|---|---|---|---|
+| `reserved` | Stock "Reserve for DL-2041" | Stock "Release reservation" | Stock button, Delivery Dashboard Allocated actual, Documents step, Activity history step 2 |
+| `approved` | Record explicit decision (SCR-17, non-blank reason) | reload | Delivery Dashboard shortfall text, Documents step, Activity history step 3 |
+| `issued` | Documents "Issue demo DO & pro forma" | Record cancellation (reason + accountant check) | Documents button, Stock button disabled, Confirm receipt enabled, Activity history step 4 |
+| `received` | Confirm selected received bars (reference + bar checked) | reload | Delivery Dashboard badge and Confirmed nominal, Confirm receipt toast, Documents cancellation button, Cancel dialog, Stock button disabled, Settle toast, Activity history step 5 |
+| `weightTreatmentChosen` | Save draft settlement (SCR-14, valid) | reload | Documents step, receipt toast |
+| `apiKeyActive` | Settings "Create demo API key" | Revoke "Confirm demo revocation" | Settings key line and button disabled states |
+
+As in the prototype's `dialog()`, a closed dialog keeps its last content until
+the next one opens (`src/components/Dialog.tsx`), and each open mounts afresh.
+
+### Stock (`src/screens/stock/`)
+
+| Figure | Read | Item / field |
+|---|---|---|
+| Available stock rows `000471 · Silver` / `31.000kg · 999 purity · Secure Logistics` | `GET /v1/status` | `kind: "stock_bar"` with `available: true`: `bar_ref`, `commodity_code`, `actual_weight`, `unit_code`, `purity`, `logistics_name` |
+| Its button `Reserve for DL-2041` / `Release reservation` (disabled once issued or received) | `GET /v1/status` + session | same item: `reserve_for`; `reserved`, `issued`, `received` |
+| Rows `000472 · Silver` / `29.800kg · Supplier DO received only` / badge `Not available` | `GET /v1/status` | `kind: "stock_bar"` with `available: false`: `bar_ref`, `commodity_code`, `actual_weight`, `unit_code`, `detail`, `badge` |
+| Logistics company options | `GET /v1/status` | the distinct `logistics_name`s of the available bars |
+| Supplier receipt dialog | `GET /v1/pending` | see Dialogs |
+
+"Review pasted rows" shows the prototype's toast.
+
+### Received & Due (`src/screens/received_due/`)
+
+| Figure | Read | Item / field |
+|---|---|---|
+| Legal company options | `GET /v1/status` | every `legal_names[]` entry of the `kind: "booking_party"` items, in order |
+| Booking references default `BK-S-1042` | `GET /v1/events` | the first `kind: "money_entry"` with a `booking_ref` |
+| Recorded history `7 Nov · 13:15` / `Manual remaining ₹16,38,000` (time in bold), `7 Nov · 12:40` / `Customer receipt ₹12,00,000` | `GET /v1/events` | `kind: "money_entry"`: `at` (RFC 3339, Asia/Kolkata), `entry_type` (`remaining`, bold; `customer_receipt`; `supplier_payment`), `amount_paise` |
+
+"Save manual entry" only shows the prototype's toast. No payment record is
+created or sent.
+
+### Activity history (`src/screens/activity_history/`)
+
+| Figure | Read | Item / field |
+|---|---|---|
+| `DL-2041 · Shree Metals Pvt Ltd`, one panel per delivery | `GET /v1/pending` | `kind: "delivery"`: `delivery_ref`, `party_name` |
+| Step `BK-S-1042 · booking created · operator · source API · request demo-001` | `GET /v1/events` | `kind: "audit"` with the delivery's `delivery_ref`: `ref`, `action`, `actor`, `source`, `request_id` |
+| Steps `stock allocation · bar 000471 reserved / no active reservation`, `payment release decision`, `DO / pro forma`, `goods receipt` | `GET /v1/pending` + session | the delivery's `bar_ref`; `reserved`, `approved`, `issued`, `received` (through `deliveryView`) |
+
+"Open delivery record" goes to the Delivery Dashboard.
+
+### Settings (`src/screens/settings_page/`)
+
+The prototype's Settings page. The U1.93 `SettingsScreen` (`src/screens/settings/`:
+AI order, vaults, templates, unit changes) is unchanged and not mounted.
+
+| Figure | Read | Item / field |
+|---|---|---|
+| Business timezone `Asia/Kolkata` (read-only), Default GST % `3`, Applicable TDS % `0.1`, Profile effective date | `GET /v1/status` | the one `kind: "business_settings"`: `timezone`, `gst_percent`, `tds_percent` (decimal strings), `effective_date` (`YYYY-MM-DD`) |
+| `Illustrative client key · Active` / `No active key`; Create and Revoke disabled states | session | `apiKeyActive` |
+
+"Preview settings change" and "Account access settings" show the prototype's
+toasts; "Exit demo / reset" reloads the page, which clears the session flags.
+
+Reported to Lakshmana (kept as the prototype shows them, `evidence/CR-222/README.md`):
+all of Received & Due (payments are out of v1, `01-brd.md` §4); the API key
+states and the "API credentials" and "Access and recovery" panels (v1 has no API
+keys or login, and the contract has no key endpoint); the Documents "Known
+payment shortfall … Approval required" step with the shortfall decision and the
+chains it gates; and the Cancel dialog's "Accountant confirms cancellation of
+existing Tally invoice" step.
 
 ## Serving from toolaah-core (CR-207)
 
