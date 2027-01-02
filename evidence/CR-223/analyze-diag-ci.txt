@@ -1,0 +1,13 @@
+files: 3
+bench	class	n	p50_ms	p99_ms	max_ms	over_cap
+t5_t6	drop	140	13.28	78.05	194.11	3
+t5_t6	setup	209	15.41	54.09	62.43	4
+t5_t6	lock_ord	250	11.80	50.78	83.65	3
+t5_t6	bench	1	25.76	25.76	25.76	0
+t6_release	drop	145	13.90	97.76	192.95	2
+t6_release	setup	299	14.24	53.12	66.93	1
+t6_release	lock_ord	154	14.74	46.78	59.25	1
+t6_release	bench	2	8.13	17.08	17.08	0
+gate_close_20	drop	67	13.40	81.85	81.85	0
+gate_close_20	setup	111	17.20	114.33	162.76	2
+gate_close_20	lock_ord	422	9.67	25.56	115.20	1
